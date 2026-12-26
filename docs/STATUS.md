@@ -311,6 +311,35 @@ python3 tools/input_audit.py --source <candidate sources> --input <library> --ta
     --out <private audit.json> --summary <public summary.json>
 ```
 
+## Build report (M5 C3)
+
+`tools/build_report.py` assembles the public summaries of the other tools into one public
+report and states, for each measure, how its denominator was obtained. Bytes are counted
+once, authored and linker-produced coverage are kept apart, and a measure without an input
+is reported as unknown, never as zero. Current report, revision `m5-c2`:
+
+| Measure | Result | Numerator and denominator |
+| --- | --- | --- |
+| Exact functions over known functions | **10 of 16 027** (in the module's scope 10 of 29; 29 of 29 identical outside their relocation sites) | functions byte-identical in the linked images of two clean builds, over the eligible entries (jump-table targets and analyzer-defined functions); functions the analyzer never defined are in no denominator |
+| Exact code bytes over target code bytes | **473** authored function bytes and **295** bytes of linker-produced padding and filler, of 3 045 455 mapped code bytes (2 242 233 without padding) | ledger bytes with status exact, counted once, by origin; code section from the classification |
+| Library code located | 182 213 of 3 045 455, approximate and never exact | functions of the libraries searched located by their bytes |
+| Exact data bytes | **58** of 457 725 | ledger bytes with status exact and authored origin; read-only and writable data of the file |
+| Modules complete | **1**, confirmed in two clean builds that agree | one unit whose every function and data object was compared; the number of the game's translation units is not established |
+| Unresolved bytes | 2 886 862 of 4 024 320 | bytes in no exact or approximate ledger range: 1 907 997 in function bodies, 473 222 in data and imports, 265 745 in resources, 237 152 relocation records, 2 746 headers and fill |
+| Uncovered bytes | 918 316 | bytes in no ledger range at all: 732 700 of `INT3` filler, 70 227 of `NOP` padding, 115 389 of undiscovered code |
+| Regressions | **0** of 826 exact bytes of the previous revision; 0 reclassified, 0 gained | ledger comparison from `m5-c1` to `m5-c2` |
+| Differing file bytes | unknown | no build of the whole image exists |
+
+**Confirmed independently.** The first module's numbers were derived again from the stored
+outputs of its two clean builds with `tools/module_evidence.py`. Both full reports are
+identical to the record of M4, function by function and byte by byte, and the two builds
+agree with each other.
+
+**What this does not say.** One module of an unknown number is complete and 0.06% of the
+eligible functions are exact. The report makes the size of the remainder visible; it does
+not reduce it. The residual bytes above are the work list of the module cycle, tracked by
+class until each range is resolved.
+
 ## Ledger
 
 The private ledger for this build (`.local/ledger/`) has three layers. The base comes from
