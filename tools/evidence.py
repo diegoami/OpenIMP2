@@ -16,8 +16,8 @@ import re
 SCHEMA = "openimp2-evidence-1"
 SCHEMA_FILE = Path(__file__).resolve().parents[1] / "schema" / "evidence-1.json"
 MEASURES = ("function_discovery", "name_attribution", "type_evidence", "decompiler_success", "compilation",
-            "exact_function_match", "matching_code_bytes", "data_coverage", "file_classification", "binary_identity",
-            "regressions")
+            "exact_function_match", "matching_code_bytes", "data_coverage", "file_classification", "library_code",
+            "binary_identity", "regressions")
 STATUSES = ("verified", "failed", "untested", "unknown")
 CONFIDENCE = ("high", "medium", "low", "none")
 DIGEST = re.compile(r"^[0-9a-f]{64}$")

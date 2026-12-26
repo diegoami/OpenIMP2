@@ -43,7 +43,7 @@ class AssembleTests(unittest.TestCase):
         self.assertEqual(summary["function_discovery"]["numerator"], 100)
         self.assertEqual(summary["name_attribution"], {"status": "verified", "numerator": 5, "denominator": 12,
                                                       "fraction": 5 / 12})
-        for measure in ("compilation", "exact_function_match", "matching_code_bytes", "file_classification",
+        for measure in ("compilation", "exact_function_match", "matching_code_bytes", "file_classification", "library_code",
                         "binary_identity", "regressions"):
             self.assertEqual(summary[measure]["status"], "untested", measure)
         self.assertEqual(summary["type_evidence"]["status"], "unknown")
@@ -70,6 +70,24 @@ class AssembleTests(unittest.TestCase):
         self.assertEqual((record["numerator"], record["denominator"]), (400, {"count": 432, "unit": "bytes"}))
         self.assertIn("padding by the rules of classify.py", record["method"]["configuration"])
         self.assertIn("jump table: 3 stubs, 0 distinct targets; padding bytes: 80; unique body bytes: 400", record["detail"])
+
+    def test_library_record_counts_located_bytes_over_the_code_section(self):
+        build = {"sha256": DIGEST, "size": 1000}
+        self.assertEqual(m1_evidence.library_record(build, None, None)["status"], "untested")
+        library = {"target": build, "parameters": {"min_comparable": 8, "min_anchor": 6},
+                   "total": {"units": 40, "unique": 12, "shared": 3, "ambiguous": 5, "unmatched": 15, "too_short": 5,
+                             "nested": 2, "inside": 3, "image_bytes_located": 400},
+                   "located_bytes_by_class": {"code.function": 300, "code.undiscovered": 100},
+                   "versions": {"compared": 30, "identical": 25, "different": 5, "decisive": {"RTM:X.LIB": 4}, "both": 0, "undecidable": 1}}
+        code = {"jump_table_bytes": 50, "function_bytes": 900, "padding_bytes": 50, "undiscovered_bytes": 100, "unclassified_bytes": 0}
+        self.assertIn("No whole-file classification", m1_evidence.library_record(build, library, None)["detail"])
+        record = evidence.validate(m1_evidence.library_record(build, library, {"target": build, "code_section": code}))
+        self.assertEqual((record["status"], record["numerator"], record["denominator"]), ("verified", 400, {"count": 1100, "unit": "bytes"}))
+        self.assertIn("15 library functions located (12 at one place, 3 shared by several names) out of 40 compared", record["detail"])
+        self.assertIn("300 inside analyzed function bodies and 100 in undiscovered code", record["detail"])
+        self.assertIn("holds exactly one version for 4: RTM:X.LIB 4", record["detail"])
+        with self.assertRaises(evidence.EvidenceError):
+            m1_evidence.library_record(build, dict(library, target={"sha256": "cd" * 32, "size": 1000}), None)
 
     def test_missing_artifacts_degrade_to_unknown(self):
         image, _, baseline, _, _ = synthetic()

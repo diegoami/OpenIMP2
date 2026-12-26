@@ -172,6 +172,53 @@ def classification_record(build, classification):
                      "Bytes that exist only in memory have no file offset; they are reported apart from the file bytes."])
 
 
+def library_record(build, library, classification):
+    """Return the record of library code located in the image, from a libmatch.py summary.
+
+    The numerator is the number of code bytes that are functions of the libraries
+    searched, equal to the library's bytes outside their relocation sites; the
+    denominator is the size of the code section from the whole-file classification. It
+    is a lower bound: functions too short to attribute are not counted.
+    """
+    method = {"tool": "libmatch.py", "tool_version": "1", "reference": "library match summary"}
+    scope = "bytes of the code section that are functions of the static libraries searched, located by their bytes outside the relocation sites"
+    if not library:
+        return evidence.record(build, "library_code", "untested", scope=scope, method={"tool": "", "tool_version": "", "reference": ""})
+    if library.get("target") != build:
+        raise evidence.EvidenceError("The library match was measured on a different executable.")
+    code = classification["code_section"] if classification and classification.get("target") == build else None
+    if not code or library["total"]["units"] is None:
+        return evidence.record(build, "library_code", "unknown", scope=scope, method=method,
+                               detail="No whole-file classification of this executable supplied for the size of the code section.")
+    total, by_class = library["total"], library.get("located_bytes_by_class", {})
+    located = total["unique"] + total["shared"]
+    detail = ("%d library functions located (%d at one place, %d shared by several names) out of %d compared: %d too short "
+              "to attribute, %d ambiguous, %d found only inside other functions, %d not found; %d bytes located" % (
+                  located, total["unique"], total["shared"], total["units"], total["too_short"], total["ambiguous"],
+                  total.get("nested", 0) + total.get("inside", 0), total["unmatched"], total["image_bytes_located"]))
+    if by_class:
+        detail += ", of which %d inside analyzed function bodies and %d in undiscovered code" % (
+            by_class.get("code.function", 0), by_class.get("code.undiscovered", 0))
+    versions = library.get("versions")
+    if versions and versions["different"]:
+        detail += ". Of %d functions that differ between the library versions compared, the image holds exactly one " \
+                  "version for %d: %s" % (versions["different"], sum(versions["decisive"].values()),
+                                          ", ".join("%s %d" % (name, count) for name, count in sorted(versions["decisive"].items())) or "none")
+    return evidence.record(
+        build, "library_code", "verified", method=dict(method, configuration=json.dumps(library.get("parameters", {}), sort_keys=True)),
+        scope=scope, denominator={"count": sum(code[key] for key in ("jump_table_bytes", "function_bytes", "padding_bytes",
+                                                                     "undiscovered_bytes", "unclassified_bytes")),
+                                  "unit": "bytes"},
+        numerator=total["image_bytes_located"], confidence="medium", detail=detail,
+        limitations=["A function is attributed only when at least the minimum number of its comparable bytes is equal and it "
+                     "is found at one place; shorter and repeated functions stay unattributed, so the count is a lower bound.",
+                     "Equality is outside the bytes the linker fills in; it is not exact credit and does not show the "
+                     "link-dependent bytes are right.",
+                     "Only the libraries supplied are searched; other libraries are not told from the game's own code.",
+                     "Code the analyzer defined as part of a function is counted as inside function bodies even when the "
+                     "library function is longer than that body."])
+
+
 def regression_record(build, before, after):
     """Return the record of exact ranges lost between two ledger revisions of the target.
 
@@ -199,7 +246,7 @@ def regression_record(build, before, after):
 
 
 def assemble(fingerprint, baseline, mapsum, coverage, exe, revision, review=None, compares=None, modules=None, ledger_pair=None,
-             classification=None):
+             classification=None, library=None):
     """Return a validated Report for the build described by the fingerprint manifest."""
     with open(exe, "rb") as handle:
         image = peinfo.summarize(handle)
@@ -294,6 +341,7 @@ def assemble(fingerprint, baseline, mapsum, coverage, exe, revision, review=None
     report.add(evidence.record(build, "binary_identity", "untested", scope="whole file",
                                method={"tool": "", "tool_version": "", "reference": ""}))
     report.add(classification_record(build, classification))
+    report.add(library_record(build, library, classification))
     if ledger_pair:
         report.add(regression_record(build, *ledger_pair))
     else:
@@ -316,6 +364,7 @@ def main():
     parser.add_argument("--ledger-before", type=Path, help="ledger of the previous revision")
     parser.add_argument("--ledger-after", type=Path, help="ledger of the current revision")
     parser.add_argument("--classification", type=Path, help="public summary of classify.py for the same executable")
+    parser.add_argument("--library-match", type=Path, help="public summary of libmatch.py for the same executable")
     parser.add_argument("--revision", required=True, help="source revision the records describe")
     args = parser.parse_args()
     if bool(args.ledger_before) != bool(args.ledger_after):
@@ -326,7 +375,7 @@ def main():
             ledger_pair = (ledger.Ledger.load(args.ledger_before), ledger.Ledger.load(args.ledger_after))
         report = assemble(load(args.fingerprint), load(args.baseline), load(args.mapsum), load(args.coverage),
                           args.exe, args.revision, load(args.review), [load(path) for path in args.m3_compare],
-                          [load(path) for path in args.module], ledger_pair, load(args.classification))
+                          [load(path) for path in args.module], ledger_pair, load(args.classification), load(args.library_match))
     except (OSError, KeyError, ValueError) as exc:
         parser.error(str(exc))
     args.out.parent.mkdir(parents=True, exist_ok=True)

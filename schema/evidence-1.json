@@ -15,8 +15,8 @@
     },
     "measure": {
       "enum": ["function_discovery", "name_attribution", "type_evidence", "decompiler_success", "compilation",
-               "exact_function_match", "matching_code_bytes", "data_coverage", "file_classification", "binary_identity",
-               "regressions"]
+               "exact_function_match", "matching_code_bytes", "data_coverage", "file_classification", "library_code",
+               "binary_identity", "regressions"]
     },
     "status": {
       "enum": ["verified", "failed", "untested", "unknown"],
