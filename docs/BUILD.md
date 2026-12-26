@@ -27,7 +27,7 @@ Observed facts come from the pinned executable and its linker map, read with the
 | Compiled with Visual C++ 5.0 (Visual Studio 97), linked with LINK 5.10.7303 (VS97 SP3) | moderate | linker 5.10 in the header; no VC6 compiler stamps in the Rich header; public toolchain histories | a byte-identical recompilation of any function with that toolchain |
 | Service pack level of the compiler | low | none | comparison builds with each SP level |
 | MFC 4.2x and CRT linked statically from the VC5 CD libraries | moderate | `nafxcw:`/`libcmt:` object names in the map | matching MFC function bodies against the library objects |
-| Final link used `/INCREMENTAL` (jump table left in the image) | high | contiguous stub run at the start of `.text` | none needed; affects only how a match could be reproduced |
+| Final link used `/INCREMENTAL` | **high** | contiguous stub run at the start of `.text`; the same table, `NOP` padding and 32-byte slots appear when linking with `/INCREMENTAL:YES` | none needed |
 | Optimizations `/O2` or similar with `/Ob1`-style inlining | low | typical for the era; many 13-byte accessors exist | comparison builds |
 | GOG renamed the `WINMM` import to `_INMM` in the shipped file | moderate | equal-length names, map lists `WINMM`, no `WINMM` string in the image | a publisher-original 1.0.3 executable (not available) |
 
@@ -37,10 +37,54 @@ Observed facts come from the pinned executable and its linker map, read with the
 | --- | --- | --- | --- |
 | i686-w64-mingw32-gcc | 13-win32 | 32-bit PE | fixture builds; deterministic with `-Wl,--no-insert-timestamp` |
 | gcc | 15.2.0 | x86-64 ELF | fixture builds where no PE compiler exists |
-| Visual Studio 2026 Community | 18.11.12306, MSVC 14.51.36231, Windows SDK 10.0.26100.0 | x86 and x64 PE (`vcvars32.bat`), MFC available | modern-compiler experiments; **not** the reference toolchain |
+| Visual Studio 2026 Community | 18.11.12306, MSVC 14.51.36231, Windows SDK 10.0.26100.0 | x86 and x64 PE (`vcvars32.bat`), MFC available | modern-compiler comparisons; reproduces simple function bodies but not padding or link layout |
 | Ghidra | 12.2 PUBLIC on JDK 25.0.5.1 | analysis | [decompiler baseline](REPORT-M1.md#3-decompiler-baseline) |
 | GNU binutils | 2.46 | PE32 (objdump) | cross-checks |
-| Visual C++ 5.0 / VS97 SP3 | **not installed** | — | required for exact matching (M3 onward) |
+| Visual C++ 5.0 + VS97 SP3 | `LINK` 5.10.7303, `C2` 11.00.7303, `C1XX` 11.00.7303, `C1` 11.00.7113, `CL` 11.00.7022 | x86 PE, run under Wine 10 from a private folder | **the reference toolchain** (see below) |
+
+## Reference toolchain
+
+The reference toolchain is proprietary software and is not part of this repository. It was
+obtained by the owner from disc images of Visual C++ 5.0 Professional and of a Microsoft
+Select disc carrying Visual Studio 97 Service Pack 3, and it lives in a private folder
+outside the checkout. Nothing was installed; the compiler runs from a plain folder.
+
+**Integrity.** Before use, the disc images were checked against the checksum lists the
+archives publish, and the tools against SHA-256 digests that two other decompilation
+projects publish for the same files ([tr03](https://github.com/LostArtefacts/tr03) for the
+SP3 compiler and linker, [sdk-decomps](https://github.com/FWGS/sdk-decomps) for the disc
+image). Every compared file matched:
+
+| File | Version | SHA-256 (first 16) |
+| --- | --- | --- |
+| `LINK.EXE` | 5.10.7303 | `04c892989f4cc807` |
+| `C2.EXE` | 11.00.7303 | `e75aecaf4073b081` |
+| `C1XX.DLL` | 11.00.7303 | `e27df3bb9a37058c` |
+| `C1.DLL` | 11.00.7113 | `7f12a4a889c5a027` |
+| `CL.EXE` | 11.00.7022 | `bf9f9c74f756fed9` |
+| `MSPDB50.DLL` | 5.00.7113 | `730497a2cc447ad0` |
+
+**Assembly.** The base product supplies headers, MFC and CRT libraries and the run-time
+tools; the service pack's compiler front ends, code generator, linker, headers and libraries
+are laid over it, as an installed system would have them. `MSVCP50.DLL` must sit next to the
+linker because its disassembler module imports it. Both the RTM and the SP3 library sets are
+kept: which one the game was linked against is an open question. A raw disc image in Media
+Descriptor format is converted with `tools/mdf_to_iso.py`, which copies only the 2048 data
+bytes of each Mode 1 sector.
+
+**Running it.** Under Wine, from the toolchain folder, with `INCLUDE` and `LIB` pointing at
+its header and library folders:
+
+```sh
+wine BIN/CL.EXE /nologo /W3 /GX /O2 /MT /c candidate.cpp host.cpp
+wine BIN/LINK.EXE /NOLOGO /INCREMENTAL:YES /MAP:host.map /OUT:host.exe candidate.obj host.obj
+```
+
+Two clean builds differ in one byte, the link timestamp written by the linker; a fixed
+clock (`libfaketime`, not yet installed) will be needed to pin it for whole-file identity.
+The linker's output also depends on the C run-time it runs on (it sorts import names and
+folds identical functions with a library `qsort`), so final links must use the period
+`MSVCRT.DLL` rather than Wine's built-in one.
 
 ## Versioned build manifest
 
@@ -80,14 +124,17 @@ gains per label. Ledgers and their evidence live under `.local/`.
 
 ## Constraints on exact matching
 
-- **Compiler.** The reference code was produced by a 1999 compiler. A modern compiler emits
-  different code for the same source, so exact function matches require the original
-  toolchain, which is not installed. Until it is available, compilation results are
-  reported as failed matches, never as progress toward identity.
-- **Incremental link table.** The image keeps 7 846 jump stubs whose order follows the
-  developer's incremental link history. A clean link cannot recreate that history; whether
-  a fresh `/INCREMENTAL` link reproduces the same order is an open research question.
-- **Library code.** MFC and CRT code is linked from binary libraries. Matching it needs the
-  same library files, not reconstructed source; it is tracked as library origin.
+- **Compiler.** Resolved for the code tried so far: five functions, their padding and the
+  slot layout come out byte-identical with the reference toolchain. Functions that call
+  other code or load data addresses carry link-dependent bytes and can only be verified
+  inside a link that places those targets at the game's addresses.
+- **Link order and jump table.** The image keeps 7 846 jump stubs and orders functions by
+  the original build's link history. A small incremental link reproduces the *structure*;
+  reproducing the *order* of the real build is the next research question.
+- **Library set.** MFC and CRT code comes from binary libraries. Matching it needs the
+  same library files, kept as library origin; whether the RTM or the SP3 set was used is
+  open. The game's Rich header records no SP3 resource converter, which hints at a mixed
+  installation.
+- **Timestamps.** The PE time stamp and other link times must be fixed to the original's.
 - **GOG modification.** The pinned file imports `_INMM.dll`. A build must use that import
-  name to match the pinned file, which differs from a publisher-original executable.
+  name to match the pinned file.

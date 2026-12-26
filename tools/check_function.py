@@ -64,18 +64,27 @@ def symbol_span(nm, build, symbol):
     return start, following[0] if following else start + 1
 
 
-def compare(target_bytes, built_bytes):
-    """Return aggregate and diagnostic comparison over the target length."""
+def compare(target_bytes, built_bytes, masks=()):
+    """Return aggregate and diagnostic comparison over the target length.
+
+    Masks are (offset, length) ranges holding addresses that depend on the final link; they are
+    reported separately as a diagnostic and never count toward exact credit.
+    """
     length = len(target_bytes)
     built = built_bytes[:length]
     equal = sum(1 for index in range(min(length, len(built))) if target_bytes[index] == built[index])
     first = next((index for index in range(min(length, len(built))) if target_bytes[index] != built[index]), None)
+    masked = {index for offset, count in masks for index in range(offset, offset + count) if index < length}
+    unmasked = [index for index in range(min(length, len(built))) if index not in masked]
+    equal_unmasked = sum(1 for index in unmasked if target_bytes[index] == built[index])
     return {"target_length": length, "built_length_available": len(built_bytes), "equal_bytes": equal,
             "differing_bytes": length - equal, "similarity": equal / length if length else None,
-            "first_difference": first, "exact": length > 0 and len(built) == length and equal == length}
+            "first_difference": first, "exact": length > 0 and len(built) == length and equal == length,
+            "masked_bytes": len(masked), "equal_unmasked_bytes": equal_unmasked, "compared_unmasked_bytes": len(unmasked),
+            "exact_outside_masks": bool(unmasked) and len(built) == length and equal_unmasked == len(unmasked)}
 
 
-def check(target, start, end, build, symbol=None, nm=None, build_range=None):
+def check(target, start, end, build, symbol=None, nm=None, build_range=None, masks=()):
     """Compare target[start:end] with the built function; return the report and the bytes."""
     target_bytes, target_image = read_range(target, start, end)
     if build_range:
@@ -86,7 +95,7 @@ def check(target, start, end, build, symbol=None, nm=None, build_range=None):
             raise LookupError("Symbol not found in the build.")
         built_end = built_start + (end - start)
     built_bytes, built_image = read_range(build, built_start, max(built_end, built_start + (end - start)))
-    report = compare(target_bytes, built_bytes)
+    report = compare(target_bytes, built_bytes, masks)
     report.update({
         "target": {"start": "%08x" % start, "end": "%08x" % end, "sha256": None},
         "build": {"start": "%08x" % built_start, "symbol": symbol},
@@ -104,12 +113,18 @@ def main():
     parser.add_argument("--nm", default="i686-w64-mingw32-nm", help="nm-style command for the build")
     parser.add_argument("--build-range", help="START:END in the build instead of a symbol")
     parser.add_argument("--out", type=Path, help="private JSON report including both byte strings")
+    parser.add_argument("--mask", action="append", default=[], help="OFFSET:LEN of link-dependent bytes (diagnostic only)")
     args = parser.parse_args()
     if not args.symbol and not args.build_range:
         parser.error("Give --symbol or --build-range.")
     try:
+        masks = [tuple(int(part, 16) for part in item.split(":")) for item in args.mask]
+    except ValueError:
+        parser.error("--mask takes OFFSET:LEN pairs.")
+    try:
         start, end = (int(part, 16) for part in args.range.split(":"))
-        report, target_bytes, built_bytes = check(args.target, start, end, args.build, args.symbol, args.nm, args.build_range)
+        report, target_bytes, built_bytes = check(args.target, start, end, args.build, args.symbol, args.nm,
+                                                  args.build_range, masks)
     except ValueError as exc:
         parser.error(str(exc))
     except (OSError, LookupError):

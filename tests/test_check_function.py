@@ -44,6 +44,10 @@ class CheckFunctionTests(unittest.TestCase):
         self.assertEqual((report["equal_bytes"], report["differing_bytes"], report["first_difference"],
                           report["similarity"], report["exact"]), (3, 1, 2, 0.75, False))
         self.assertTrue(check_function.compare(b"\xc3", b"\xc3\x90")["exact"])
+        masked = check_function.compare(b"\xb8\x11\x22\x33\x00\xc3", b"\xb8\xaa\xbb\xcc\xdd\xc3", masks=[(1, 4)])
+        self.assertEqual((masked["exact"], masked["exact_outside_masks"], masked["equal_unmasked_bytes"],
+                          masked["compared_unmasked_bytes"], masked["masked_bytes"]), (False, True, 2, 2, 4))
+        self.assertFalse(check_function.compare(b"\xb8\x00\xc3", b"\xb8\x00\x90", masks=[(1, 1)])["exact_outside_masks"])
         with self.assertRaises(LookupError):
             check_function.check(self.a, *check_function.symbol_span(NM, self.a, "toy_clamp"), self.a, "nope", NM)
 
