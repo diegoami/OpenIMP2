@@ -42,7 +42,7 @@ def rich_header(pairs, key=0x1234ABCD, leading_pad=0, trailing_pad=0):
 
 def build_pe32(timestamp=0x20000000, linker=(6, 0), image_base=0x400000, machine=0x14C, entry_rva=0x1000,
                rich=None, version=True, import_dlls=0, export_functions=0, subsystem=2, trailing=b"",
-               file_version=(1, 2, 3, 4), product_version=(1, 2, 0, 0)):
+               file_version=(1, 2, 3, 4), product_version=(1, 2, 0, 0), text=None):
     """Return a small invented PE32 image with .text, optional .rsrc and optional .idata sections."""
     sections = [(".text", 0x1000, 0x200, 0x60000020)]
     if version:
@@ -79,7 +79,7 @@ def build_pe32(timestamp=0x20000000, linker=(6, 0), image_base=0x400000, machine
         image += b"\0" * 12 + struct.pack("<I", flags)
         offset += raw_size
     image += b"\0" * (HEADER_SIZE - len(image))
-    image += b"\0" * sections[0][2]
+    image += (text or b"").ljust(sections[0][2], b"\0")
     if version:
         blob = version_blob(file_version=file_version, product_version=product_version)
         resource = struct.pack("<IIHHHH", 0, 0, 0, 0, 0, 1) + struct.pack("<II", 16, 0x80000018)
