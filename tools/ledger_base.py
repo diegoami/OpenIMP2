@@ -10,6 +10,11 @@ is unresolved. Verified ranges come on top from the comparison tools and stay pr
 Padding and undiscovered bytes are left out on purpose: they are gaps, and
 tools/reconcile.py names them by class.
 
+Library functions located in the image by their bytes (tools/libmatch.py) can be passed
+in: each becomes a range with library origin and status approximate (equal to the
+library's own bytes outside the relocation sites, which is not exact credit), and is cut
+out of the function-body range it lies in, so that every byte keeps one base owner.
+
 The ledger's regions are the layout regions of the file, so uncovered bytes are
 reported per section. The console prints counts only. Standard library only.
 
@@ -64,10 +69,17 @@ def regions(data, layout_pe):
     return out
 
 
-def build(data, layout_pe, functions, target, revision, evidence, filler_min=classify.DEFAULT_FILLER_MIN):
-    """Return the base Ledger of one target from the image bytes and the function listing."""
+def build(data, layout_pe, functions, target, revision, evidence, filler_min=classify.DEFAULT_FILLER_MIN, located=()):
+    """Return the base Ledger of one target from the image bytes and the function listing.
+
+    located: [(start, end, label, evidence)] of library functions located in the image. Only
+    their bytes that are function or undiscovered code become ranges: the padding a unit
+    may carry at its end stays padding.
+    """
     part = classify.partition(data, layout_pe, functions, filler_min)
     value = ledger.Ledger(target, revision, regions(data, layout_pe))
+    located = sorted(located)
+    covers = [(low, high) for low, high, _, _ in located]
     for start, end, cls, info in part["intervals"]:
         if cls not in BASE:
             continue
@@ -89,7 +101,16 @@ def build(data, layout_pe, functions, target, revision, evidence, filler_min=cla
             label = "overlay"
         else:
             label = "section:%s" % holder
+        if cls == classify.CODE_FUNCTION and located:
+            for low, high in classify.subtract([(start, end)], covers):
+                value.add(low, high, kind, origin, status, label, evidence)
+            continue
         value.add(start, end, kind, origin, status, label, evidence)
+    code_spans = classify.merge([(start, end) for start, end, cls, _ in part["intervals"]
+                                 if cls in (classify.CODE_FUNCTION, classify.CODE_UNDISCOVERED)])
+    for low, high, name, reference in located:
+        for piece_low, piece_high in classify.intersect([(low, high)], code_spans):
+            value.add(piece_low, piece_high, "code", "library", "approximate", name, reference)
     return value
 
 

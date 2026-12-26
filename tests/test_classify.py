@@ -126,6 +126,23 @@ class PartitionTests(unittest.TestCase):
         longer = classify.partition(data, layout_pe, [], filler_min=64)["intervals"]   # 54 bytes no longer count
         self.assertEqual(spans(longer, TEXT + 0x1B0, TEXT + 0x200), [(0x5B0, 0x5FD, UND), (0x5FD, 0x600, PAD3)])
 
+    def test_import_thunks_are_counted_where_the_code_jumps_through_the_iat(self):
+        blob = bytearray(code_blob())
+        struct.pack_into("<6s", blob, 0x1C0, b"\xff\x25" + struct.pack("<I", 0x402100))  # a thunk inside a listed body
+        struct.pack_into("<6s", blob, 0x1D0, b"\xff\x25" + struct.pack("<I", 0x402104))  # a thunk in undiscovered code
+        struct.pack_into("<6s", blob, 0x1B0, b"\xff\x25" + struct.pack("<I", 0x402200))  # jumps outside the IAT
+        struct.pack_into("<6s", blob, 0x1A0, b"\xff\x15" + struct.pack("<I", 0x402100))  # a call, not a thunk
+        data = bytearray(synth.build_pe32(text=bytes(blob), import_dlls=2))
+        struct.pack_into("<II", data, IAT_DIRECTORY, 0x2100, 8)                         # two IAT slots
+        data = bytes(data)
+        layout_pe = peinfo.read_headers(io.BytesIO(data))
+        result = classify.partition(data, layout_pe, LISTING + [(0x4011C0, 6, "ok")])
+        self.assertEqual(result["stats"]["import_thunks"], {"code.function": 1, "code.undiscovered": 1})
+        summary = classify.summarize(result["intervals"], data, *layout_pe[1:3], result["stats"], {"filler_min": 16})
+        self.assertEqual(summary["import_thunks"], {"count": 2, "bytes": 12, "by_class": {"code.function": 1, "code.undiscovered": 1}})
+        without = classify.partition(data, layout_pe, [])
+        self.assertEqual(classify.import_thunks(without["intervals"], data, 0x400000, [(0, 0)] * 13), {})
+
     def test_without_a_listing_code_bytes_stay_unclassified(self):
         data, layout_pe = image()
         result = classify.partition(data, layout_pe, None)

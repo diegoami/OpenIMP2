@@ -38,6 +38,23 @@ class BaseLedgerTests(unittest.TestCase):
         self.assertEqual(summary["unique_bytes_by_status"], {"exact": 0, "approximate": 15, "unresolved": 3164})
         self.assertEqual((summary["overlaps"], summary["gap_bytes"]), (0, 407))
 
+    def test_located_library_code_is_cut_out_of_the_function_bodies(self):
+        data, layout = image()
+        target = {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
+        located = [(0x4A0, 0x4B0, "lib:x", "libmatch"),        # exactly the first part of function X
+                   (0x442, 0x446, "lib:und", "libmatch"),      # inside undiscovered code
+                   (0x4D8, 0x4E0, "lib:pad", "libmatch")]      # INT3 filler: claims nothing
+        value = ledger_base.build(data, layout, LISTING, target, "r1", "listing", located=located)
+        library = [(entry["start"], entry["end"], entry["label"], entry["status"], entry["origin"], entry["evidence"])
+                   for entry in value.ranges if entry["origin"] == "library"]
+        self.assertEqual(library, [(0x442, 0x446, "lib:und", "approximate", "library", "libmatch"),
+                                   (0x4A0, 0x4B0, "lib:x", "approximate", "library", "libmatch")])
+        self.assertEqual(sorted((entry["start"], entry["end"]) for entry in value.ranges if entry["label"] == "fn:004010a0"),
+                         [(0x4B8, 0x4D0)])
+        self.assertEqual(value.summary()["overlaps"], 0)
+        result = reconcile.reconcile(value, classification_of(data, layout))
+        self.assertTrue(all(row["agree"] for row in result["ranges"]))
+
     def test_base_ranges_agree_with_the_classes_and_gaps_are_padding_and_undiscovered(self):
         data, layout = image()
         target = {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}

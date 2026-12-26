@@ -288,6 +288,28 @@ def jump_table(data, sections, size_of_headers, image_base):
     return start, end, len(targets)
 
 
+def import_thunks(intervals, data, image_base, entries):
+    """Return {class: count} of the import thunks in the code: jmp [IAT slot] (FF 25, six bytes).
+
+    The IAT directory (12) names the slots the loader fills with imported addresses. A
+    thunk that jumps through one of them is the linker's stand-in for an imported
+    function; it counts as code and is not told apart from other code by the classes.
+    """
+    if len(entries) <= 12 or not entries[12][0] or not entries[12][1]:
+        return {}
+    low, high = image_base + entries[12][0], image_base + entries[12][0] + entries[12][1]
+    found = {}
+    for start, end, cls, info in intervals:
+        if cls not in (CODE_ILT, CODE_FUNCTION, CODE_UNDISCOVERED, CODE_UNCLASSIFIED):
+            continue
+        position = data.find(b"\xff\x25", start, end - 4)   # the whole six-byte instruction must lie inside
+        while position >= 0:
+            if low <= struct.unpack_from("<I", data, position + 2)[0] < high:
+                found[cls] = found.get(cls, 0) + 1
+            position = data.find(b"\xff\x25", position + 1, end - 4)
+    return found
+
+
 def partition(data, layout_pe, functions=None, filler_min=DEFAULT_FILLER_MIN):
     """Return {"intervals": [(start, end, class, info)], "stats": {...}} covering the file exactly.
 
@@ -337,7 +359,9 @@ def partition(data, layout_pe, functions=None, filler_min=DEFAULT_FILLER_MIN):
         stats["overlaps"].extend([low, high, list(entries)] for low, high, entries in overlaps)
     stats["functions"]["overlap_pairs"] = len(stats["overlaps"])
     stats["functions"]["overlapped_bytes"] = sum(high - low for low, high, _ in stats["overlaps"])
-    return {"intervals": assemble(intervals, size, stats), "stats": stats}
+    intervals = assemble(intervals, size, stats)
+    stats["import_thunks"] = import_thunks(intervals, data, base, entries)
+    return {"intervals": intervals, "stats": stats}
 
 
 def assemble(intervals, size, stats):
@@ -416,6 +440,8 @@ def summarize(intervals, data, fields, sections, stats, parameters):
                             "fill_bytes": row["fill_bytes"] + row["fill_before_bytes"]} for row in memory],
             "size_of_image": fields["size_of_image"], "accounted_image_bytes": accounted,
             "matches_size_of_image": accounted == fields["size_of_image"]},
+        "import_thunks": {"count": sum(stats["import_thunks"].values()), "bytes": 6 * sum(stats["import_thunks"].values()),
+                          "by_class": dict(sorted(stats["import_thunks"].items()))},
         "on_disk_only_bytes": sum(by_class.get(cls, 0) for cls in (HEADERS_PAD, ALIGN_GAP, ALIGN_SECTION, OVERLAY)),
         "checks": {"covers_file": sum(by_class.values()) == len(data), "unassigned_bytes": stats["unassigned_bytes"],
                    "overlapping_body_bytes": stats["functions"]["overlapped_bytes"]},
