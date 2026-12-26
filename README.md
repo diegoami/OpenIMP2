@@ -2,7 +2,7 @@
 
 OpenIMP2 aims for a **full matching decompilation** of one identified Windows GOG release of *Imperialism II: Age of Exploration*. The goal is a reproducible build from source whose executable matches the reference byte for byte. The feasibility report in issue #7 is the first checkpoint. Work continues through matching and independent verification.
 
-[Matching roadmap](docs/PLAN.md) · [Issue queue](https://github.com/diegoami/OpenIMP2/issues) · [Local session prompt](docs/LOCAL_SESSION.md) · [Rights and provenance](NOTICE.md)
+[Matching roadmap](docs/PLAN.md) · [Research references](docs/REFERENCES.md) · [Issue queue](https://github.com/diegoami/OpenIMP2/issues) · [Local session prompt](docs/LOCAL_SESSION.md) · [Rights and provenance](NOTICE.md)
 
 ## State of the project
 
