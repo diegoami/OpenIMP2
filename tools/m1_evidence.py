@@ -65,64 +65,113 @@ def m3_records(build, compares):
                             numerator=equal_bytes, confidence="high", limitations=["Unique bytes of the compared functions only."])]
 
 
+def module_labels(items):
+    """Return [(label, path)] for --module items of the form [LABEL=]PATH.
+
+    The clean builds of one module share a label. Without labels every item is one build of
+    a single module; a mixture of labelled and unlabelled items is a usage error, because
+    an unlabelled build could then be counted as a module of its own.
+    """
+    labelled = ["=" in item for item in items]
+    if any(labelled) and not all(labelled):
+        raise ValueError("Label every --module (LABEL=PATH) or none.")
+    return [(item.rpartition("=")[0], item.rpartition("=")[2]) if labelled[0] else ("", item) for item in items]
+
+
+def labelled(modules):
+    """Return [(label, report)]; a bare report is a build of one unlabelled module."""
+    return [item if isinstance(item, tuple) else ("", item) for item in modules]
+
+
 def m4_records(build, modules):
     """Return module-level records from module_evidence.py reports of the clean builds.
 
-    All reports must describe the compared target. The linked comparisons of the builds
-    must agree; otherwise the module is recorded as regressed. The object-file diagnostic
-    (identical outside relocations) is reported in the detail and never as exact credit.
+    `modules` is a list of (label, report) or of bare reports (one unlabelled module). All
+    reports must describe the compared target.
+    The linked comparisons of the builds of one label must agree; otherwise a failed
+    regressions record is returned instead of the module records. Every module record then
+    sums all modules, and its detail states each module apart; the clean builds of one
+    module are counted once. The object-file diagnostic (identical outside relocations) is
+    reported in the detail and never as exact credit.
     """
     method = {"tool": "module_evidence.py", "tool_version": "1", "reference": "module evidence reports",
               "configuration": "object file: relocation sites masked (diagnostic); linked image: raw comparison"}
-    for report in modules:
+    groups, order = {}, []
+    for label, report in labelled(modules):
         if report["target"]["sha256"] != build["sha256"]:
             raise evidence.EvidenceError("A module report was measured on a different executable.")
-    summary = modules[0]["summary"]
-    if len({json.dumps(report["summary"], sort_keys=True) for report in modules}) != 1:
-        return [evidence.record(build, "regressions", "failed", method=method, scope="clean builds of one module",
-                                denominator={"count": summary["functions"], "unit": "functions"},
-                                numerator=abs(modules[0]["summary"]["linked"]["exact"] - modules[-1]["summary"]["linked"]["exact"]),
-                                detail="The clean builds do not produce the same linked comparisons.",
-                                confidence="high", limitations=["Only the linked exact counts are compared."])]
-    functions, obj, linked, data = summary["functions"], summary["object"], summary["linked"], summary["data"]
-    code = [row for row in modules[0]["members"] if row["kind"] == "code"]
-    equal = sum(row["linked"]["equal_bytes"] for row in code if row["linked"])
-    total = sum(row["size"] for row in code)
+        name = label or "module"
+        if name not in groups:
+            groups[name] = []
+            order.append(name)
+        groups[name].append(report)
+    parts = []
+    for name in order:
+        reports = groups[name]
+        summary = reports[0]["summary"]
+        if len({json.dumps(report["summary"], sort_keys=True) for report in reports}) != 1:
+            return [evidence.record(build, "regressions", "failed", method=method, scope="clean builds of one module",
+                                    denominator={"count": summary["functions"], "unit": "functions"},
+                                    numerator=abs(reports[0]["summary"]["linked"]["exact"] - reports[-1]["summary"]["linked"]["exact"]),
+                                    detail="The clean builds of %s do not produce the same linked comparisons." % name,
+                                    confidence="high", limitations=["Only the linked exact counts are compared."])]
+        parts.append((name, summary, reports[0]["members"]))
+    count = len(parts)
+    word = "modules" if count > 1 else "module"
+    obj = [part[1]["object"] for part in parts]
+    linked = [part[1]["linked"] for part in parts]
+    data = [part[1]["data"] for part in parts if part[1]["data"]]
+    total = lambda values: sum(values)  # noqa: E731
+    compilation_detail = "; ".join(
+        "%s: %d of %d compiled functions identical outside their relocation sites (%d of %d compared bytes over %d "
+        "relocation sites)" % (name, part[1]["object"]["exact_outside_relocations"], part[1]["object"]["compared"],
+                               part[1]["object"]["bytes_equal"], part[1]["object"]["bytes_compared"],
+                               part[1]["object"]["relocation_bytes"] // 4) for name, part in zip((p[0] for p in parts), parts))
+    exact, compared = total(item["exact"] for item in linked), total(item["compared"] for item in linked)
+    exact_detail = "; ".join("%s: %d of %d exact" % (part[0], item["exact"], item["compared"]) for part, item in zip(parts, linked))
+    if exact != compared:
+        exact_detail = ("%d of %d functions contain addresses the linker fills in (vtable addresses, call targets); they "
+                        "cannot match before the whole image is linked at the original addresses. %d functions are exact "
+                        "including their NOP padding (%d bytes). Per module: %s." % (
+                            compared - exact, compared, total(item["exact_with_padding"] for item in linked),
+                            total(item["exact_with_padding_bytes"] for item in linked), exact_detail))
+    else:
+        exact_detail = "All compared functions are exact; %d including their NOP padding (%d bytes). Per module: %s." % (
+            total(item["exact_with_padding"] for item in linked), total(item["exact_with_padding_bytes"] for item in linked),
+            exact_detail)
+    equal = sum(row["linked"]["equal_bytes"] for name, _, members in parts for row in members
+                if row["kind"] == "code" and row["linked"])
+    sizes = sum(row["size"] for name, _, members in parts for row in members if row["kind"] == "code")
     records = [
         evidence.record(build, "compilation", "verified", method=method,
-                        scope="functions of one module compiled with the reference toolchain into one object",
-                        denominator={"count": functions, "unit": "functions"}, numerator=obj["compared"], confidence="high",
-                        detail="%d of %d compiled functions identical outside their relocation sites (%d of %d compared "
-                               "bytes over %d relocation sites); a diagnostic that is not exact credit" % (
-                                   obj["exact_outside_relocations"], obj["compared"], obj["bytes_equal"], obj["bytes_compared"],
-                                   obj["relocation_bytes"] // 4),
+                        scope="functions of %d %s compiled with the reference toolchain, one object per module" % (count, word),
+                        denominator={"count": total(item["functions"] for item in (p[1] for p in parts)), "unit": "functions"},
+                        numerator=total(item["compared"] for item in obj), confidence="high",
+                        detail=compilation_detail + "; a diagnostic that is not exact credit",
                         limitations=["Identical outside relocations does not mean the linked function will match.",
                                      "Member types are reconstructed from observed code; they are not recovered from debug information."]),
-        evidence.record(build, "exact_function_match", "verified" if linked["exact"] == linked["compared"] else "failed",
-                        method=method, scope="functions of one module compared in the linked images of the clean builds",
-                        denominator={"count": linked["compared"], "unit": "functions"}, numerator=linked["exact"],
-                        detail="%d of %d functions contain addresses the linker fills in (vtable addresses, call targets); "
-                               "they cannot match before the whole image is linked at the original addresses. %d functions "
-                               "are exact including their NOP padding (%d bytes)." % (
-                                   linked["compared"] - linked["exact"], linked["compared"], linked["exact_with_padding"],
-                                   linked["exact_with_padding_bytes"]) if linked["exact"] != linked["compared"] else
-                        "All compared functions are exact; %d including their NOP padding (%d bytes)." % (
-                            linked["exact_with_padding"], linked["exact_with_padding_bytes"]),
-                        confidence="high", limitations=["Exact means raw byte equality of the function's target range.",
-                                                        "INT3 filler between functions and all link-dependent bytes are outside the match."]),
-        evidence.record(build, "matching_code_bytes", "verified" if equal == total else "failed", method=method,
-                        scope="bytes of the target ranges of one module's functions", denominator={"count": total, "unit": "bytes"},
-                        numerator=equal, confidence="high",
+        evidence.record(build, "exact_function_match", "verified" if exact == compared else "failed",
+                        method=method, scope="functions of %d %s compared in the linked images of the clean builds" % (count, word),
+                        denominator={"count": compared, "unit": "functions"}, numerator=exact,
+                        detail=exact_detail, confidence="high",
+                        limitations=["Exact means raw byte equality of the function's target range.",
+                                     "INT3 filler between functions and all link-dependent bytes are outside the match."]),
+        evidence.record(build, "matching_code_bytes", "verified" if equal == sizes else "failed", method=method,
+                        scope="bytes of the target ranges of the functions of %d %s" % (count, word),
+                        denominator={"count": sizes, "unit": "bytes"}, numerator=equal, confidence="high",
                         detail="equal bytes include those inside functions that are not exact",
                         limitations=["Bytes inside link-dependent addresses count only when they happen to be equal."])]
     if data:
         records.append(evidence.record(
             build, "data_coverage", "verified", method=method,
-            scope="data objects owned by one module (runtime-class records, vtables, string literals)",
-            denominator={"count": data["objects"], "unit": "data objects"}, numerator=data["objects"] - data["missing"],
-            detail="%d byte-exact; %d exact outside their pointer fields (%d of %d compared bytes); the rest are present "
-                   "with every entry a link-dependent address" % (data["exact"], data["exact_outside_relocations"],
-                                                                   data["bytes_equal"], data["bytes_compared"]),
+            scope="data objects owned by %d %s (runtime-class records, vtables, string literals)" % (count, word),
+            denominator={"count": total(item["objects"] for item in data), "unit": "data objects"},
+            numerator=total(item["objects"] - item["missing"] for item in data),
+            detail="; ".join("%s: %d byte-exact; %d exact outside their pointer fields (%d of %d compared bytes); the rest "
+                             "are present with every entry a link-dependent address" % (
+                                 part[0], part[1]["data"]["exact"], part[1]["data"]["exact_outside_relocations"],
+                                 part[1]["data"]["bytes_equal"], part[1]["data"]["bytes_compared"])
+                             for part in parts if part[1]["data"]),
             confidence="medium",
             limitations=["Whole-program data coverage is not measured.",
                          "Pointer fields are compared only structurally; their values depend on the final link."]))
@@ -332,12 +381,6 @@ def assemble(fingerprint, baseline, mapsum, coverage, exe, revision, review=None
     report.add(evidence.record(build, "type_evidence", "unknown", scope="no type recovery attempted",
                                method={"tool": "", "tool_version": "", "reference": ""},
                                detail="No parameter, return or structure types have been proposed or checked."))
-    for value in (m4_records(build, modules) if modules else m3_records(build, compares)):
-        report.add(value)
-    if not (modules and modules[0]["summary"]["data"]):
-        report.add(evidence.record(build, "data_coverage", "unknown", scope="data sections",
-                                   method={"tool": "", "tool_version": "", "reference": ""},
-                                   detail="No data layout has been recovered."))
     report.add(evidence.record(build, "binary_identity", "untested", scope="whole file",
                                method={"tool": "", "tool_version": "", "reference": ""}))
     report.add(classification_record(build, classification))
@@ -347,6 +390,13 @@ def assemble(fingerprint, baseline, mapsum, coverage, exe, revision, review=None
     else:
         report.add(evidence.record(build, "regressions", "untested", scope="ledger comparisons",
                                    method={"tool": "", "tool_version": "", "reference": ""}))
+    if not any(report_["summary"]["data"] for _, report_ in labelled(modules or [])):
+        report.add(evidence.record(build, "data_coverage", "unknown", scope="data sections",
+                                   method={"tool": "", "tool_version": "", "reference": ""},
+                                   detail="No data layout has been recovered."))
+    # last: a module whose clean builds disagree replaces the ledger's regression record
+    for value in (m4_records(build, modules) if modules else m3_records(build, compares)):
+        report.add(value)
     return report
 
 
@@ -359,8 +409,9 @@ def main():
     parser.add_argument("--review", type=Path, help="verdicts of a manually reviewed sample")
     parser.add_argument("--m3-compare", type=Path, action="append", default=[],
                         help="check_function.py report of one clean build (repeatable)")
-    parser.add_argument("--module", type=Path, action="append", default=[],
-                        help="module_evidence.py report of one clean build (repeatable); replaces --m3-compare")
+    parser.add_argument("--module", action="append", default=[], metavar="[LABEL=]PATH",
+                        help="module_evidence.py report of one clean build (repeatable); the clean builds of one module "
+                             "share LABEL; replaces --m3-compare")
     parser.add_argument("--ledger-before", type=Path, help="ledger of the previous revision")
     parser.add_argument("--ledger-after", type=Path, help="ledger of the current revision")
     parser.add_argument("--classification", type=Path, help="public summary of classify.py for the same executable")
@@ -375,7 +426,8 @@ def main():
             ledger_pair = (ledger.Ledger.load(args.ledger_before), ledger.Ledger.load(args.ledger_after))
         report = assemble(load(args.fingerprint), load(args.baseline), load(args.mapsum), load(args.coverage),
                           args.exe, args.revision, load(args.review), [load(path) for path in args.m3_compare],
-                          [load(path) for path in args.module], ledger_pair, load(args.classification), load(args.library_match))
+                          [(label, load(path)) for label, path in module_labels(args.module)], ledger_pair,
+                          load(args.classification), load(args.library_match))
     except (OSError, KeyError, ValueError) as exc:
         parser.error(str(exc))
     args.out.parent.mkdir(parents=True, exist_ok=True)

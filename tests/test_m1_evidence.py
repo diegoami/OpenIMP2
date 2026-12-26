@@ -154,6 +154,52 @@ class AssembleTests(unittest.TestCase):
         with self.assertRaises(evidence.EvidenceError):
             m1_evidence.m4_records(build, [other])
 
+    def test_several_modules_are_summed_and_stated_apart(self):
+        build = {"sha256": DIGEST, "size": 100}
+        complete, partial = self.module_report(True), self.module_report(False)
+        self.assertEqual(m1_evidence.module_labels(["a.json", "b.json"]), [("", "a.json"), ("", "b.json")])
+        self.assertEqual(m1_evidence.module_labels(["m=x/a.json", "n=y/b.json"]), [("m", "x/a.json"), ("n", "y/b.json")])
+        with self.assertRaises(ValueError):
+            m1_evidence.module_labels(["m=x/a.json", "b.json"])
+        modules = [("first", partial), ("first", self.module_report(False)), ("second", complete), ("second", self.module_report(True))]
+        records = [evidence.validate(r) for r in m1_evidence.m4_records(build, modules)]
+        # two builds of each module: every module is counted once, both are summed
+        self.assertEqual([(r["measure"], r["status"], r["numerator"], r["denominator"]["count"]) for r in records],
+                         [("compilation", "verified", 4, 4), ("exact_function_match", "failed", 3, 4),
+                          ("matching_code_bytes", "failed", 55, 60), ("data_coverage", "verified", 2, 2)])
+        self.assertIn("2 modules", records[0]["scope"])
+        self.assertIn("first: 1 of 2 exact", records[1]["detail"])
+        self.assertIn("second: 2 of 2 exact", records[1]["detail"])
+        self.assertIn("second: 1 byte-exact", records[3]["detail"])
+        one = m1_evidence.m4_records(build, [("only", complete), ("only", self.module_report(True))])
+        self.assertEqual([(r["measure"], r["numerator"], r["denominator"]["count"]) for r in one][:2],
+                         [("compilation", 2, 2), ("exact_function_match", 2, 2)])
+        self.assertIn("1 module", one[0]["scope"])
+        # the clean builds of one module that disagree stop the module records for all of them
+        disagree = m1_evidence.m4_records(build, [("first", complete), ("first", partial), ("second", complete)])
+        self.assertEqual([(r["measure"], r["status"], r["numerator"]) for r in disagree], [("regressions", "failed", 1)])
+        self.assertIn("first", disagree[0]["detail"])
+
+    def test_a_disagreeing_module_replaces_the_ledger_regression_record(self):
+        image, _, baseline, coverage, mapsum = synthetic()
+        target = {"sha256": DIGEST, "size": len(image)}
+        def ledger_with(revision):
+            value = ledger.Ledger(target, revision, [(0, len(image), "file")])
+            value.add(0, 16, "code", "authored", "exact", "f1")
+            return value
+        same, later = ledger_with("rev0"), ledger_with("rev1")
+        with tempfile.TemporaryDirectory() as tmp:
+            exe = Path(tmp) / "toy.exe"
+            exe.write_bytes(image)
+            report = m1_evidence.assemble(target, baseline, mapsum, coverage, exe, "rev1", None, [],
+                                          [("m", self.module_report(True)), ("m", self.module_report(False))], (same, later))
+            self.assertEqual((report.records["regressions"]["status"], report.summary()["compilation"]["status"]),
+                             ("failed", "untested"))
+            quiet = m1_evidence.assemble(target, baseline, mapsum, coverage, exe, "rev1", None, [],
+                                         [("m", self.module_report(True)), ("m", self.module_report(True))], (same, later))
+            self.assertEqual((quiet.records["regressions"]["status"], quiet.records["exact_function_match"]["numerator"]),
+                             ("verified", 2))
+
     def test_regression_record_counts_exact_bytes_lost(self):
         build, target = {"sha256": DIGEST, "size": 1000}, {"sha256": "ef" * 32, "size": 1000}
         def ledger_with(ranges):
