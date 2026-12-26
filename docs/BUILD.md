@@ -24,11 +24,11 @@ Observed facts come from the pinned executable and its linker map, read with the
 
 | Hypothesis | Confidence | Basis | What would confirm it |
 | --- | --- | --- | --- |
-| Compiled with Visual C++ 5.0 (Visual Studio 97), linked with LINK 5.10.7303 (VS97 SP3) | moderate | linker 5.10 in the header; no VC6 compiler stamps in the Rich header; public toolchain histories | a byte-identical recompilation of any function with that toolchain |
+| Compiled with Visual C++ 5.0 (Visual Studio 97), linked with LINK 5.10.7303 (VS97 SP3) | **high** | linker 5.10 in the header; with this toolchain all 29 functions of one module are identical outside their relocation sites and the 10 that hold no address are byte-identical with their padding and slot layout | none needed for the code tried; library code is still open |
 | Service pack level of the compiler | low | none | comparison builds with each SP level |
-| MFC 4.2x and CRT linked statically from the VC5 CD libraries | moderate | `nafxcw:`/`libcmt:` object names in the map | matching MFC function bodies against the library objects |
+| MFC 4.2x and CRT linked statically from the VC5 CD libraries | moderate | `nafxcw:`/`libcmt:` object names in the map. The MFC *headers* of the toolchain match the game: a compiled `CDialog` vtable has the game's 56 slots and `CRuntimeClass` its six fields | matching MFC function bodies against the library objects; which library set (RTM or SP3) |
 | Final link used `/INCREMENTAL` | **high** | contiguous stub run at the start of `.text`; the same table, `NOP` padding and 32-byte slots appear when linking with `/INCREMENTAL:YES` | none needed |
-| Optimizations `/O2` or similar with `/Ob1`-style inlining | low | typical for the era; many 13-byte accessors exist | comparison builds |
+| Optimizations `/O2` with inlining of functions not marked `inline` (`/Ob2`, or `/Ox`) | **high** | with `/Ob2` all 29 functions of one module are identical outside their relocation sites; with the `/Ob1` that `/O2` implies, four members differ and the compiler emits no standalone constructor, which the game's object has | none needed for this module |
 | GOG renamed the `WINMM` import to `_INMM` in the shipped file | moderate | equal-length names, map lists `WINMM`, no `WINMM` string in the image | a publisher-original 1.0.3 executable (not available) |
 
 ## Available tools (observed 2026-12-26)
@@ -76,8 +76,8 @@ bytes of each Mode 1 sector.
 its header and library folders:
 
 ```sh
-wine BIN/CL.EXE /nologo /W3 /GX /O2 /MT /c candidate.cpp host.cpp
-wine BIN/LINK.EXE /NOLOGO /INCREMENTAL:YES /MAP:host.map /OUT:host.exe candidate.obj host.obj
+wine BIN/CL.EXE /nologo /W3 /GX /O2 /Ob2 /MT /c candidate.cpp host.cpp   # INCLUDE and LIB also cover MFC
+wine BIN/LINK.EXE /NOLOGO /INCREMENTAL:YES /MAP:host.map /OUT:host.exe candidate.obj host.obj nafxcw.lib
 ```
 
 Two clean builds differ in one byte, the link timestamp written by the linker; a fixed
@@ -85,6 +85,28 @@ clock (`libfaketime`, not yet installed) will be needed to pin it for whole-file
 The linker's output also depends on the C run-time it runs on (it sorts import names and
 folds identical functions with a library `qsort`), so final links must use the period
 `MSVCRT.DLL` rather than Wine's built-in one.
+
+**Facts about this compiler and linker, observed while reproducing one module.**
+
+- Functions are emitted in source order, each in its own COMDAT section, and the linker
+  keeps that order inside an object's block. The initializers of a unit's global objects
+  come first; they are static, so no map and no jump-table stub names them.
+- A unit's class records, named constants and floating-point literals are written to one
+  read-only data section ahead of its code; its vtables follow the first function that
+  needs them. An unused file-scope `const` is not emitted.
+- With `/INCREMENTAL:YES` every function is padded with `NOP` to a multiple of 16 bytes and
+  followed by at least 16 bytes of `INT3`; each also gets a five-byte jump-table stub.
+- A class with a virtual destructor gets one scalar deleting destructor; the vector deleting
+  destructor is emitted as an alias of it, so both names share one address.
+- A constructor or destructor defined outside the class is still inlined at every use under
+  `/Ob2`, but its standalone copy is emitted as well. A member function defined inside the
+  class is not emitted at all when every use is inlined.
+- Identical branches are merged but the comparison that selected them is left behind as a
+  dead flag-setting instruction.
+- Comparing a function in the object file masks exactly the positions in its relocation
+  table (`check_function.py --object`, `tools/coff.py`); comparing a data object in a
+  linked image masks the fields the target's base relocation table lists
+  (`tools/peinfo.py`, used by `module_evidence.py`). Both are diagnostics, never exact credit.
 
 ## Versioned build manifest
 
@@ -124,10 +146,11 @@ gains per label. Ledgers and their evidence live under `.local/`.
 
 ## Constraints on exact matching
 
-- **Compiler.** Resolved for the code tried so far: five functions, their padding and the
-  slot layout come out byte-identical with the reference toolchain. Functions that call
-  other code or load data addresses carry link-dependent bytes and can only be verified
-  inside a link that places those targets at the game's addresses.
+- **Compiler.** Resolved for the code tried so far: with the reference toolchain and
+  `/O2 /Ob2`, all 29 functions of one module are identical outside their relocation sites
+  and the 10 that contain no address are byte-identical with their padding and filler.
+  Functions that call other code or load data addresses carry link-dependent bytes and can
+  only be verified inside a link that places those targets at the game's addresses.
 - **Link order and jump table.** The image keeps 7 846 jump stubs and orders functions by
   the original build's link history. A small incremental link reproduces the *structure*;
   reproducing the *order* of the real build is the next research question.

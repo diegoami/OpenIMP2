@@ -118,7 +118,7 @@ The following IDs are repository tasks. Use them in the private session log and 
 
 - [x] **U1** Select one module and enumerate all known code, data, cross-references and uncertain ranges.
 - [x] **U2** Track the source and build origin of each range. Resolve dependencies and recheck all previous exact results after shared changes.
-- [ ] **U3** Verify the complete linked module. Reopen any regressed ranges. Repeat for the next unverified module.
+- [x] **U3** Verify the complete linked module. Reopen any regressed ranges. Done for the first module ([STATUS.md](STATUS.md#first-complete-module-m4)): 29 functions and 8 data objects accounted for, 10 functions byte-identical in two clean builds, no regression. The cycle continues module by module under M5.
 
 ### M5 · Complete coverage
 
