@@ -24,10 +24,11 @@ ARCHIVE_MAGIC = b"!<arch>\n"
 IMPORT_OBJECT = b"\x00\x00\xff\xff"  # signature of an import-library member, which is not a COFF object
 
 
-def read_library(data):
+def read_library(data, keep_import_objects=False):
     """Return [(name, bytes)] of the members of a static library that could be objects.
 
-    Linker members and the long-name table are consumed, import objects are skipped.
+    Linker members and the long-name table are consumed. Import objects, the short records
+    of an import library, are skipped unless keep_import_objects is set.
     """
     if data[:8] != ARCHIVE_MAGIC:
         raise CoffError("Not a static library: missing the archive signature.")
@@ -36,7 +37,13 @@ def read_library(data):
         header = data[position:position + 60]
         if header[58:60] != b"`\n":
             raise CoffError("Not a static library: bad member header at %d." % position)
-        name, size = header[:16].rstrip(b" ").decode("latin-1"), int(header[48:58])
+        name = header[:16].rstrip(b" ").decode("latin-1")
+        try:
+            size = int(header[48:58])
+        except ValueError:
+            raise CoffError("Not a static library: member size at %d is not decimal." % position) from None
+        if position + 60 + size > len(data):
+            raise CoffError("Not a static library: member at %d runs past the end." % position)
         body = data[position + 60:position + 60 + size]
         if name == "//":
             long_names = body
@@ -47,7 +54,7 @@ def read_library(data):
                 name = long_names[start:end].rstrip(b"/").decode("latin-1")
             else:
                 name = name.rstrip("/")
-            if body[:4] != IMPORT_OBJECT:
+            if keep_import_objects or body[:4] != IMPORT_OBJECT:
                 members.append((name, body))
         position += 60 + size + size % 2
     return members

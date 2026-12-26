@@ -37,13 +37,17 @@ MODULE = {"target": TARGET, "summary": {"linked": {"exact": 10, "compared": 29},
           "tool": "module_evidence.py"}   # several keys, so that a count of builds can never pass by counting keys
 COVERAGE = {"function_discovery": {"eligible_entries": 100, "decompiler_entries": 20}}
 LIBRARY = {"target": TARGET, "total": {"image_bytes_located": 200}, "versions": {"different": 3, "decisive": {"RTM": 3}}}
+IMPORTS = {"target": TARGET, "imports_by_name": 2, "imports_by_ordinal": 1,
+           "import_thunks": {"count": 5, "resolved_to_import_slot": 4, "distinct_import_slots": 3},
+           "iat": {"slots_total": 8, "slots_by_kind": {"import": 3, "terminator": 2, "padding": 3, "unmapped": 0},
+                   "padding_rule": "rule", "dlls_following_padding_rule": 1, "dlls_checked_for_padding": 2}}
 
 
 class BuildReportTests(unittest.TestCase):
     def args(self, **overrides):
         values = dict(classification=classification(), reconciliation=reconciliation(), module=[("m4", MODULE), ("m4", MODULE)],
                       library_match=LIBRARY,
-                      coverage=COVERAGE, ledger_before=None, ledger_after=None, revision="r1")
+                      coverage=COVERAGE, ledger_before=None, ledger_after=None, revision="r1", imports=None)
         values.update(overrides)
         return argparse.Namespace(**values)
 
@@ -64,6 +68,17 @@ class BuildReportTests(unittest.TestCase):
         self.assertEqual(measures["unresolved_bytes"]["by_class"], {"code.function": 1400, "data.rdata": 995, "reloc": 1000})
         self.assertEqual((measures["unresolved_bytes"]["numerator"], measures["uncovered_bytes"]["numerator"]), (3395, 420))
         self.assertEqual(measures["differing_file_bytes"]["status"], "unknown")
+        self.assertEqual(measures["import_thunks_attributed"]["status"], "unknown")
+        self.assertEqual(measures["iat_slots_accounted"]["reason"], "no imports summary supplied")
+        imports = build_report.report(self.args(imports=IMPORTS))["measures"]
+        self.assertEqual((imports["import_thunks_attributed"]["numerator"], imports["import_thunks_attributed"]["denominator"],
+                          imports["import_thunks_attributed"]["distinct_import_slots"]), (4, 5, 3))
+        accounted = imports["iat_slots_accounted"]
+        self.assertEqual((accounted["numerator"], accounted["denominator"], accounted["imports_by_name"],
+                          accounted["imports_by_ordinal"], accounted["padding_slots"], accounted["padding_rule"]["dlls_following_it"]),
+                         (8, 8, 2, 1, 3, 1))
+        with self.assertRaises(ValueError):
+            build_report.report(self.args(imports=dict(IMPORTS, target={"sha256": "cd" * 32, "size": 1})))
         self.assertEqual(measures["regressions"], {"status": "unknown", "numerator": None, "denominator": None,
                                                    "reason": "no pair of ledger revisions supplied"})
         self.assertEqual(measures["library_versions"], LIBRARY["versions"])

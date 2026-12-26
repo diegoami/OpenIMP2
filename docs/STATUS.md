@@ -19,7 +19,8 @@ produced a number; raw evidence stays in the private ledger under `.local/`.
 | Whole-file classification | measured | every one of the 4 024 320 file bytes is in exactly one of 14 classes; the 70 468 bytes of zero-initialized memory are accounted apart from the file | `classify.py`, `reconcile.py` |
 | Library code | measured, a lower bound | **2 984** functions of the toolchain's MFC and run-time libraries located in the code by their bytes outside the relocation sites: **182 213 bytes**, 6.0% of the code section. The image holds the RTM versions of the libraries: of 104 functions present whose bytes differ between the RTM and SP3 sets, all 104 are RTM | `libmatch.py` |
 | Build inputs | audited for two modules | no literal bytes in the candidate sources of either module; 7 stand-in bodies, all in the host files and marked | `input_audit.py` |
-| Whole-file identity | not attempted | open: function and jump-table order, link-dependent addresses, import rename, link timestamp. The library set is settled (RTM) | [BUILD.md](BUILD.md) |
+| Whole-file identity | not attempted | open: function and jump-table order, link-dependent addresses, link timestamp. Settled: the library set (RTM) and the import libraries (VC 5 system libraries and the DirectX 6 SDK) | [BUILD.md](BUILD.md) |
+| Imports | measured | 483 imports of 14 DLLs (478 by name, 5 by ordinal); 727 of 727 table slots accounted (483 imports, 14 terminators, 230 padding slots that follow one rule); 490 of 490 thunks and 1 896 of 1 896 call sites attributed to an import; `_INMM.dll` is the renamed `WINMM` (18 of 18 hints) | `imports.py` |
 | Outstanding regressions | 0 | no exact byte lost coverage that was not declared (40 062 bytes compared at `m5-c1`, 826 at `m5-c2` and at `m5-mod3`). The jump table's 39 236 bytes were reclassified from exact to approximate: they had never been compared with a build | `ledger.py` |
 
 ## Toolchain (obtained 2026-12-26, after the M1 measurements)
@@ -307,9 +308,27 @@ function body or an undiscovered stretch starts.
 run-time's initialization and exit path (`__cinit`, `_initterm`, `_exit`, `__exit`,
 `_doexit`) is located as well.
 
-**Imports.** 14 DLLs, 727 slots in the import address table (2 908 bytes) and a
-15 497-byte import section. In the code, 490 six-byte thunks jump through that table
-(2 940 bytes); the analyzer had defined only 3 of them as functions.
+**Imports.** `tools/imports.py` accounts for the whole import section: a 15 497-byte
+section, 14 DLLs, 483 imports (478 by name with their hint values, 5 by ordinal), and 727
+slots in the import address table (2 908 bytes): the 483 imports, 14 terminators and 230
+zero slots of padding. The padding follows one rule for all 14 DLLs: after each DLL's
+imports the incremental link left `10 + floor(entries / 5)` zero slots. The descriptor
+table is not in memory order. In the code, 490 six-byte thunks jump through that table
+(2 940 bytes) and 1 896 call sites call through it; every one resolves to an import, so
+each has a DLL and a function or ordinal. The analyzer had defined only 3 of the thunks as
+functions.
+
+**Which import libraries.** Hint values and by-ordinal imports are set by the import
+libraries the game was linked from, so they identify them. The ten system DLLs match the
+import libraries of Visual C++ 5.0: 458 of 458 named hints and 3 of 3 ordinals. The three
+DirectX DLLs match the **DirectX 6 SDK** and no other set tried: its DirectDraw library
+carries the two hint values found in the image, one of the two functions does not exist in
+the DirectX 5 libraries, and DirectSound is imported by ordinal there as in the image,
+whereas the DirectX 5 and the VC 5 libraries import it by name. `_INMM.dll` is `WINMM`: all
+18 of its hint values equal those of the VC 5 `WINMM` library, and the image holds no other
+trace of the name. A matching link therefore needs the VC 5 system import libraries and
+the DirectX 6 SDK import libraries. Checked here on the original packages and again, with
+the same result, on the second site.
 
 **Resources.** 303 entries in nine types: 143 cursors and 142 cursor groups, 8 icons and
 3 icon groups, 1 bitmap, 1 menu, 4 dialogs, 4 string tables and the version information.
@@ -353,6 +372,8 @@ is reported as unknown, never as zero. Current report, revision `m5-mod3`:
 | Exact functions over known functions | **12 of 16 027** (in the two modules' scope 12 of 42; 42 of 42 identical outside their relocation sites) | functions byte-identical in the linked images of two clean builds, over the eligible entries (jump-table targets and analyzer-defined functions); functions the analyzer never defined are in no denominator |
 | Exact code bytes over target code bytes | **504** authored function bytes and **328** bytes of linker-produced padding and filler, of 3 045 455 mapped code bytes (2 242 233 without padding) | ledger bytes with status exact, counted once, by origin; code section from the classification |
 | Library code located | 182 213 of 3 045 455, approximate and never exact | functions of the libraries searched located by their bytes |
+| Import thunks attributed | **490 of 490** (483 distinct import slots) | thunks in the code that jump through an import slot, over such thunks found; `imports.py` |
+| Import-table slots accounted | **727 of 727**: 483 imports, 14 terminators, 230 padding slots | slots that are an import, a terminator or zero padding, over the slots of the directory; `imports.py` |
 | Exact data bytes | **59** of 457 725 | ledger bytes with status exact and authored origin; read-only and writable data of the file |
 | Modules complete | **2**, each confirmed in two clean builds that agree | one unit whose every function and data object was compared; the number of the game's translation units is not established |
 | Unresolved bytes | 2 886 862 of 4 024 320 | bytes in no exact or approximate ledger range: 1 907 997 in function bodies, 473 222 in data and imports, 265 745 in resources, 237 152 relocation records, 2 746 headers and fill |

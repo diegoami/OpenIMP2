@@ -3,9 +3,10 @@
 Assembles the public aggregates of the other tools into one public report: exact functions
 over known functions, exact code bytes over target code bytes (authored origin apart from
 linker-produced padding), library code located (approximate, never exact), data bytes exact,
-modules complete, unresolved bytes and uncovered bytes by class, regressions between two
-ledger revisions, and the file bytes that differ from a build of the whole image, which is
-unknown until such a build exists. Bytes are counted once. Nothing is inferred: a measure
+modules complete, import thunks attributed and import-table slots accounted, unresolved
+bytes and uncovered bytes by class, regressions between two ledger revisions, and the file
+bytes that differ from a build of the whole image, which is unknown until such a build
+exists. Bytes are counted once. Nothing is inferred: a measure
 whose input is not supplied is reported as unknown with the reason, never as zero.
 
 Every input is a public summary (counts and byte totals), so the report can be published.
@@ -60,7 +61,8 @@ def report(args):
         raise ValueError("A classification summary and a reconciliation summary are required.")
     target = classification["target"]
     if reconciliation.get("target") != target or any(
-            other and other.get("target") != target for other in [summary for _, summary in args.module] + [args.library_match]):
+            other and other.get("target") != target
+            for other in [summary for _, summary in args.module] + [args.library_match, args.imports]):
         raise ValueError("Every input must describe the same executable.")
     if args.coverage and classification["functions"]["listed"] != args.coverage["function_discovery"]["decompiler_entries"]:
         raise ValueError("The coverage report and the classification do not describe the same function listing.")
@@ -143,6 +145,30 @@ def report(args):
     }
     if args.library_match and "versions" in args.library_match:
         measures["library_versions"] = args.library_match["versions"]
+    thunks, iat = (args.imports or {}).get("import_thunks"), (args.imports or {}).get("iat")
+    if thunks and iat:
+        kinds = iat["slots_by_kind"]
+        measures["import_thunks_attributed"] = {
+            "status": "measured", "numerator": thunks["resolved_to_import_slot"], "denominator": thunks["count"],
+            "distinct_import_slots": thunks["distinct_import_slots"],
+            "how": "numerator: thunks in the code section that jump through an import slot, so that the imported DLL and "
+                   "its function or ordinal is known; denominator: such thunks found; tools/imports.py",
+        }
+        measures["iat_slots_accounted"] = {
+            "status": "measured",
+            "numerator": kinds.get("import", 0) + kinds.get("terminator", 0) + kinds.get("padding", 0),
+            "denominator": iat["slots_total"],
+            "imports": kinds.get("import", 0), "imports_by_name": args.imports["imports_by_name"],
+            "imports_by_ordinal": args.imports["imports_by_ordinal"], "terminators": kinds.get("terminator", 0),
+            "padding_slots": kinds.get("padding", 0),
+            "padding_rule": {"rule": iat["padding_rule"], "dlls_following_it": iat["dlls_following_padding_rule"],
+                             "dlls_checked": iat["dlls_checked_for_padding"]},
+            "how": "numerator: slots of the import address table that are an import, a DLL's terminator or zero padding; "
+                   "denominator: slots of the directory; tools/imports.py",
+        }
+    else:
+        measures["import_thunks_attributed"] = {**UNKNOWN, "reason": "no imports summary supplied"}
+        measures["iat_slots_accounted"] = {**UNKNOWN, "reason": "no imports summary supplied"}
     if args.ledger_before and args.ledger_after:
         before, after = ledger.Ledger.load(args.ledger_before), ledger.Ledger.load(args.ledger_after)
         compared = after.compare(before)
@@ -170,6 +196,7 @@ def main():
     parser.add_argument("--module", action="append", default=[], metavar="[LABEL=]PATH",
                         help="public summary of module_evidence.py, one label per module (repeatable)")
     parser.add_argument("--library-match", type=Path, help="public summary of libmatch.py")
+    parser.add_argument("--imports", type=Path, help="public summary of imports.py")
     parser.add_argument("--coverage", type=Path, help="report of coverage.py (function discovery)")
     parser.add_argument("--ledger-before", type=Path, help="ledger of the previous revision")
     parser.add_argument("--ledger-after", type=Path, help="ledger of the current revision")
@@ -179,7 +206,7 @@ def main():
     if bool(args.ledger_before) != bool(args.ledger_after):
         parser.error("Give both ledgers or neither.")
     try:
-        for name in ("classification", "reconciliation", "library_match", "coverage"):
+        for name in ("classification", "reconciliation", "library_match", "coverage", "imports"):
             setattr(args, name, load(getattr(args, name)))
         pairs = []
         for item in args.module:

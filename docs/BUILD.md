@@ -22,15 +22,19 @@ Observed facts come from the pinned executable and its linker map, read with the
 | Map lists `nafxcw` (MFC), `libcmt`/`libcimt` (CRT) as static libraries, plus `dxguid`, `strmbase` and system import libraries | linker map | `mapsum.py` |
 | Map segments named `.text$AFX_*`, `.text$x`, `.rdata$r`, `.xdata$x`, `.CRT$XC*` | linker map | `mapsum.py` |
 | Imports `WINMM` in the January map; the shipped image imports `_INMM` instead | map, image | `mapsum.py`, `inspect_inputs.py` |
+| The import address table holds 483 imports (478 by name with hint values, 5 by ordinal), 14 terminators and 230 zero padding slots (727 in all); after every DLL's imports the padding is `10 + floor(entries / 5)` slots; the descriptor table is not in memory order | import section | `imports.py` |
+| 490 thunks and 1 896 call sites in the code go through the import table, and every one resolves to one import | code bytes, import section | `imports.py` |
+| The hint values and ordinal imports of the ten system DLLs equal those of the VC 5 import libraries (458 of 458, 3 of 3); those of the three DirectX DLLs equal the DirectX 6 SDK libraries only; `_INMM.dll` carries the 18 hints of the VC 5 `WINMM` library | import section, import libraries | `imports.py` |
 
 | Hypothesis | Confidence | Basis | What would confirm it |
 | --- | --- | --- | --- |
-| Compiled with Visual C++ 5.0 (Visual Studio 97), linked with LINK 5.10.7303 (VS97 SP3) | **high** | linker 5.10 in the header; with this toolchain all 29 functions of one module are identical outside their relocation sites and the 10 that hold no address are byte-identical with their padding and slot layout | none needed for the code tried; library code is still open |
+| Compiled with Visual C++ 5.0 (Visual Studio 97), linked with LINK 5.10.7303 (VS97 SP3) | **high** | linker 5.10 in the header; with this toolchain all 42 functions of two modules are identical outside their relocation sites and the 12 that hold no address are byte-identical with their padding and slot layout | none needed for the code tried; library code is still open |
 | Service pack level of the compiler | low | none | comparison builds with each SP level |
 | MFC 4.2x and CRT linked statically from the VC5 CD libraries, the RTM set | **high** | `nafxcw:`/`libcmt:` object names in the map. The MFC *headers* of the toolchain match the game: a compiled `CDialog` vtable has the game's 56 slots and `CRuntimeClass` its six fields. 2 984 library functions are located in the image by their bytes, and where the RTM and SP3 libraries differ the image always holds the RTM bytes (104 of 104 such functions present) | none for the library set ([STATUS.md](STATUS.md#libraries-run-time-imports-resources-and-build-inputs-m5-c2)); the service pack level of the *compiler* is still open |
 | Final link used `/INCREMENTAL` | **high** | contiguous stub run at the start of `.text`; the same table, `NOP` padding and 32-byte slots appear when linking with `/INCREMENTAL:YES` | none needed |
 | Optimizations `/O2` with inlining of functions not marked `inline` (`/Ob2`, or `/Ox`) | **high** | with `/Ob2` all 29 functions of one module are identical outside their relocation sites; with the `/Ob1` that `/O2` implies, four members differ and the compiler emits no standalone constructor, which the game's object has | none needed for this module |
-| GOG renamed the `WINMM` import to `_INMM` in the shipped file | moderate | equal-length names, map lists `WINMM`, no `WINMM` string in the image | a publisher-original 1.0.3 executable (not available) |
+| Linked with the import libraries of Visual C++ 5.0 and of the DirectX 6 SDK | **high** | 458 of 458 named hints and 3 of 3 ordinals of the system DLLs equal the VC 5 libraries; the three DirectX DLLs equal the DirectX 6 libraries and differ from the DirectX 5 and the VC 5 ones | a link with these libraries that reproduces the import section (`imports.py`) |
+| GOG renamed the `WINMM` import to `_INMM` in the shipped file | **high** for the library: all 18 hint values equal the VC 5 `WINMM` library's and the image holds no `WINMM` string. Who renamed it is inferred from the equal-length names and the January map | `imports.py`, `mapsum.py` | a publisher-original 1.0.3 executable (not available) |
 
 ## Available tools (observed 2026-12-26)
 
@@ -190,8 +194,8 @@ bytes and strings copied from the reference.
 ## Constraints on exact matching
 
 - **Compiler.** Resolved for the code tried so far: with the reference toolchain and
-  `/O2 /Ob2`, all 29 functions of one module are identical outside their relocation sites
-  and the 10 that contain no address are byte-identical with their padding and filler.
+  `/O2 /Ob2`, all 42 functions of two modules are identical outside their relocation sites
+  and the 12 that contain no address are byte-identical with their padding and filler.
   Functions that call other code or load data addresses carry link-dependent bytes and can
   only be verified inside a link that places those targets at the game's addresses.
 - **Link order and jump table.** The image keeps 7 846 jump stubs and orders functions by
@@ -203,5 +207,12 @@ bytes and strings copied from the reference.
   only be exact inside a link at the game's addresses. The game's Rich header records no
   SP3 resource converter although the linker is the SP3 one: a mixed installation.
 - **Timestamps.** The PE time stamp and other link times must be fixed to the original's.
-- **GOG modification.** The pinned file imports `_INMM.dll`. A build must use that import
-  name to match the pinned file.
+- **Import libraries.** The import section carries the hint values and ordinal imports of
+  the libraries it was linked from: the Visual C++ 5.0 system import libraries and, for the
+  three DirectX DLLs, the DirectX 6 SDK libraries (`tools/imports.py`). A matching link
+  needs exactly those. The import address table follows the incremental link's layout:
+  `10 + floor(entries / 5)` zero slots after each DLL's imports, and a descriptor order
+  that is the linker's own sort.
+- **GOG modification.** The pinned file imports `_INMM.dll`, which is the `WINMM` import
+  under another name (all 18 hint values equal the VC 5 `WINMM` library's). A build must
+  use that import name to match the pinned file.

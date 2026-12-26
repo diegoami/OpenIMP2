@@ -24,6 +24,14 @@ class CoffTests(unittest.TestCase):
         self.assertEqual(obj.sections[0]["name"], ".text")
         self.assertEqual([s["name"] for s in obj.symbols if s["type"] == 0x20], ["f", "g"])
 
+    def test_import_records_are_kept_only_on_request(self):
+        record = coff.IMPORT_OBJECT + b"\0" * 16                      # the short record of an import library
+        archive = synth.build_archive([("unit.obj", synth.build_coff(TEXT, [("f", 0, True)], [])), ("record.obj", record)])
+        self.assertEqual([name for name, _ in coff.read_library(archive)], ["unit.obj"])
+        kept = coff.read_library(archive, keep_import_objects=True)
+        self.assertEqual([name for name, _ in kept], ["unit.obj", "record.obj"])
+        self.assertEqual(kept[1][1], record)
+
     def test_function_length_from_the_next_symbol_and_errors(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = self.write(tmp, relocations=[])
