@@ -103,9 +103,11 @@ unit's global objects ahead of every other function, and the linker lists none o
 eight short functions directly before the module's first function are such initializers:
 two 8-byte and two 16-byte objects zeroed member by member, one 4-byte object, two periods
 of one sixty-fourth of a second and a `short` computed from one of them. Their constants sit
-in the unit's read-only data right after the class records. The same initializers, in the
-same place, exist in the January build. A 16-byte initializer directly after the module's
-last function belongs to the next unit by the same rule.
+in the unit's read-only data right after the class records. The January map leaves the same
+496 bytes between the preceding unit's last listed function and this unit's first, which
+fits the same initializers in that build; its image is not available to confirm it. By the
+same rule, the 16-byte function directly after the module's last function is the next
+unit's first initializer.
 
 **Compiler options.** `/O2` alone does not reproduce the module. The option that matters is
 inlining of functions *not* marked `inline` (`/Ob2`, also part of `/Ox`): both constructors
