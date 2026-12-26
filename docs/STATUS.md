@@ -79,9 +79,11 @@ difference is what identified the padding as toolchain behaviour and is now reso
 **What does not match yet.**
 - Functions that call other code or load data addresses: their bytes depend on link
   layout (the constructor above is the simplest example).
-- Two placements are contradicted by behavior: the map's destructors of both classes are
-  placed on 7-byte functions that load a vtable address differing from the one their own
-  constructors load. They stay unresolved in the ledger.
+- Two placements are stale: the map's destructors of both classes land on 7-byte functions
+  that load the *base* class's vtable and have no body. The vtables show one shared base
+  class; in the newer build the derived destructors were evidently inlined into their
+  deleting destructors, which call the base destructor directly through the jump table. The
+  functions are recorded as unresolved under their real role, not under the stale names.
 - The order of functions inside the image and the contents of the jump table depend on
   the link history of the original build.
 
