@@ -42,6 +42,9 @@ class LedgerTests(unittest.TestCase):
                                                  {"label": "gone", "bytes": [(600, 640)]}])
         self.assertEqual(result["gains"], [{"label": "new", "bytes": [(500, 560)]}])
         self.assertEqual(old.compare(old), {"revision": ["r0", "r0"], "regressions": [], "gains": []})
+        renamed = build("r1", [(0, 100, "code", "authored", "exact", "renamed"), (600, 640, "data", "authored", "exact", "gone")])
+        result = renamed.compare(old)  # same bytes under another label: neither a regression nor a gain
+        self.assertEqual(result, {"revision": ["r0", "r1"], "regressions": [{"label": "f1", "bytes": [(300, 400)]}], "gains": []})
         regressed = build("r1", [(300, 400, "code", "authored", "approximate", "f1")]).compare(old)["regressions"]
         self.assertEqual(regressed, [{"label": "f1", "bytes": [(0, 100), (300, 400)]},
                                      {"label": "gone", "bytes": [(600, 640)]}])

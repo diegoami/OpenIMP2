@@ -5,7 +5,7 @@ carry a kind (code, data, stub, padding, header, resource, unknown), an origin (
 source, library, runtime, linker, resource, unknown), a status (exact, approximate,
 unresolved), a label and an evidence reference. Overlapping ownership and aliases are
 reported rather than merged. Comparing two ledgers of the same target lists regressions
-(exact ranges that lost exact coverage) and gains. Uncovered bytes stay visible as gaps.
+(exact bytes that lost exact coverage) and gains. Uncovered bytes stay visible as gaps.
 
 Ledgers are evidence and stay private. Standard library only.
 """
@@ -99,15 +99,21 @@ class Ledger:
                        if r["status"] == "exact" and (label is None or r["label"] == label)])
 
     def compare(self, other):
-        """Regressions and gains against another ledger of the same target (labels only)."""
+        """Regressions and gains against another ledger of the same target.
+
+        Bytes count, not labels: a range that is still exact under a new label is no
+        regression. Each label reports the exact bytes it lost or gained.
+        """
         if self.target != other.target:
             raise LedgerError("Ledgers describe different targets.")
         result = {"revision": [other.revision, self.revision], "regressions": [], "gains": []}
+        before_all = _union([(r["start"], r["end"]) for r in other.ranges if r["status"] == "exact"])
+        after_all = self.exact_cover()
+        lost_all, gained_all = _subtract(before_all, after_all), _subtract(after_all, before_all)
         labels = {r["label"] for r in other.ranges} | {r["label"] for r in self.ranges}
         for label in sorted(labels):
-            before, after = other.exact_cover(label), self.exact_cover(label)
-            lost = _subtract(before, after)
-            gained = _subtract(after, before)
+            lost = _intersect(other.exact_cover(label), lost_all)
+            gained = _intersect(self.exact_cover(label), gained_all)
             if lost:
                 result["regressions"].append({"label": label, "bytes": lost})
             if gained:
@@ -169,6 +175,11 @@ def _subtract(spans, remove):
         if cursor < end:
             result.append((cursor, end))
     return result
+
+
+def _intersect(spans, other):
+    """Return the parts of spans that are covered by other."""
+    return _subtract(spans, _subtract(spans, other))
 
 
 def _gaps(ranges, regions):

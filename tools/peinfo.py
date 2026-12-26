@@ -92,6 +92,29 @@ def read_headers(f):
     return e_lfanew, fields, sections, entries
 
 
+def relocated_addresses(f):
+    """Return the sorted RVAs of the address fields the loader patches (base relocation table).
+
+    These are the absolute addresses in the image: pointers in data and address operands in
+    code. Everything else is position-independent. An image without a table returns [].
+    """
+    _, fields, sections, entries = read_headers(f)
+    if len(entries) < 6 or not entries[5][0]:
+        return []
+    table = _read(f, rva_to_offset(sections, fields["size_of_headers"], entries[5][0]), entries[5][1])
+    found, position = [], 0
+    while position + 8 <= len(table):
+        page, block_size = struct.unpack_from("<II", table, position)
+        if block_size < 8 or position + block_size > len(table):
+            break
+        for offset in range(position + 8, position + block_size, 2):
+            kind, delta = divmod(_u16(table, offset), 0x1000)
+            if kind in (1, 2, 3, 10):  # HIGH, LOW, HIGHLOW, DIR64: the kinds that carry addresses
+                found.append(page + delta)
+        position += block_size
+    return sorted(found)
+
+
 def rva_to_offset(sections, size_of_headers, rva):
     for section in sections:
         span = max(section["virtual_size"], section["raw_size"])

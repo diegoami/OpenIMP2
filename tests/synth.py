@@ -40,15 +40,30 @@ def rich_header(pairs, key=0x1234ABCD, leading_pad=0, trailing_pad=0):
     return b"".join(struct.pack("<I", word ^ key) for word in words) + b"Rich" + struct.pack("<I", key)
 
 
+def relocation_table(rvas):
+    """Return an invented base relocation table patching the given RVAs (HIGHLOW entries)."""
+    blocks = b""
+    for page in sorted({rva & ~0xFFF for rva in rvas}):
+        entries = [struct.pack("<H", 0x3000 | (rva & 0xFFF)) for rva in sorted(rvas) if rva & ~0xFFF == page]
+        if len(entries) % 2:
+            entries.append(b"\0\0")  # ABSOLUTE entry padding to a 4-byte block size
+        blocks += struct.pack("<II", page, 8 + 2 * len(entries)) + b"".join(entries)
+    return blocks
+
+
 def build_pe32(timestamp=0x20000000, linker=(6, 0), image_base=0x400000, machine=0x14C, entry_rva=0x1000,
                rich=None, version=True, import_dlls=0, export_functions=0, subsystem=2, trailing=b"",
-               file_version=(1, 2, 3, 4), product_version=(1, 2, 0, 0), text=None):
-    """Return a small invented PE32 image with .text, optional .rsrc and optional .idata sections."""
+               file_version=(1, 2, 3, 4), product_version=(1, 2, 0, 0), text=None, relocations=()):
+    """Return a small invented PE32 image with .text, optional .rsrc, optional .idata and
+    optional .reloc sections. `relocations` lists the RVAs of 32-bit address fields."""
     sections = [(".text", 0x1000, 0x200, 0x60000020)]
     if version:
         sections.append((".rsrc", 0x2000, 0x400, 0x40000040))
     if import_dlls or export_functions:
         sections.append((".idata", 0x3000, 0x200, 0xC0000040))
+    if relocations:
+        rva = 0x1000 + sum(0x200 if name != ".rsrc" else 0x400 for name, _, _, _ in sections[1:])
+        sections.append((".reloc", rva, 0x200, 0x42000040))
     optional_size = 224
     dos = bytearray(0x40)
     dos[:2] = b"MZ"
@@ -61,6 +76,8 @@ def build_pe32(timestamp=0x20000000, linker=(6, 0), image_base=0x400000, machine
     directories = {2: (0x2000, 0x400)} if version else {}
     if import_dlls:
         directories[1] = (0x3000, 20 * (import_dlls + 1))
+    if relocations:
+        directories[5] = (sections[-1][1], len(relocation_table(relocations)))
     if export_functions:
         directories[0] = (0x3100, 0x40)
     image += struct.pack("<HBB", 0x10B, linker[0], linker[1])
@@ -93,6 +110,8 @@ def build_pe32(timestamp=0x20000000, linker=(6, 0), image_base=0x400000, machine
         if export_functions:
             idata += struct.pack("<IIHHIIIIIII", 0, 0, 0, 0, 0, export_functions, export_functions, 0, 0, 0, 0)
         image += idata.ljust(0x200, b"\0")
+    if relocations:
+        image += relocation_table(relocations).ljust(0x200, b"\0")
     return bytes(image) + trailing
 
 
@@ -108,8 +127,15 @@ def build_coff(text, symbols, relocations):
     header = struct.pack("<HHIIIHH", 0x14C, 1, 0, symbol_table, len(symbols) + 1, 0, 0x0104)
     section = b".text\0\0\0" + struct.pack("<IIIIIIHHI", 0, 0, len(text), raw, reloc, 0, len(relocations), 0, 0x60500020)
     table = struct.pack("<8sIhHBB", b".text", 0, 1, 0, 3, 0)  # section symbol (static, section 1)
-    table += b"".join(struct.pack("<8sIhHBB", name.encode(), offset, 1, 0x20 if function else 0, 2, 0)
-                      for name, offset, function in symbols)
-    table += struct.pack("<I", 4)
+    strings = b""  # names longer than 8 bytes live in the string table after the symbol table
+    for name, offset, function in symbols:
+        encoded = name.encode()
+        if len(encoded) <= 8:
+            field = encoded
+        else:
+            field = struct.pack("<II", 0, 4 + len(strings))
+            strings += encoded + b"\0"
+        table += struct.pack("<8sIhHBB", field, offset, 1, 0x20 if function else 0, 2, 0)
+    table += struct.pack("<I", 4 + len(strings)) + strings
     relocs = b"".join(struct.pack("<IIH", offset, 0, kind) for offset, kind in relocations)
     return header + section + text + relocs + table

@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from tests import synth
-from tools import evidence, m1_evidence, peinfo
+from tools import evidence, ledger, m1_evidence, peinfo
 
 DIGEST = "ab" * 32
 
@@ -71,6 +71,62 @@ class AssembleTests(unittest.TestCase):
         failed = m1_evidence.m3_records(build, exact + [{"exact": False, "target_length": 10, "equal_bytes": 7}])
         self.assertEqual([(r["measure"], r["status"], r["numerator"]) for r in failed][1:],
                          [("exact_function_match", "failed", 2), ("matching_code_bytes", "failed", 21)])
+
+    @staticmethod
+    def module_report(exact=True):
+        """Return an invented module_evidence.py report: two functions, one data object."""
+        def code(name, size, linked, padding):
+            return {"name": name, "kind": "code", "size": size, "target": {"start": "00401000", "end": "00401000"},
+                    "object": {"exact": linked, "equal_bytes": size, "masked_bytes": 4, "equal_unmasked_bytes": size - 4,
+                               "compared_unmasked_bytes": size - 4, "exact_outside_masks": True, "relocations": 1},
+                    "linked": {"exact": linked, "equal_bytes": size if linked else size - 5, "padded_length": padding,
+                               "exact_with_padding": linked, "target_length": size, "first_difference": None}}
+        rows = [code("f1", 10, True, 16), code("f2", 20, exact, 32),
+                {"name": "s1", "kind": "data", "size": 8, "target": {"start": "00402000", "end": "00402008"}, "object": None,
+                 "linked": {"exact": True, "equal_bytes": 8, "masked_bytes": 0, "equal_unmasked_bytes": 8,
+                            "compared_unmasked_bytes": 8, "exact_outside_masks": True}}]
+        linked = {"compared": 2, "missing": 0, "exact": 2 if exact else 1, "exact_bytes": 30 if exact else 10,
+                  "exact_with_padding": 2 if exact else 1, "exact_with_padding_bytes": 48 if exact else 16}
+        return {"target": {"sha256": DIGEST, "size": 100}, "members": rows,
+                "summary": {"functions": 2, "linked": linked, "gaps": {"compared": 0, "exact": 0, "exact_bytes": 0,
+                                                                         "layout_differences": 0},
+                            "object": {"compared": 2, "missing": 0, "raw_exact": 1, "exact_outside_relocations": 2,
+                                       "bytes_compared": 22, "bytes_equal": 22, "relocation_bytes": 8},
+                            "data": {"objects": 1, "missing": 0, "exact": 1, "exact_outside_relocations": 1,
+                                     "bytes_compared": 8, "bytes_equal": 8, "relocation_bytes": 0}}}
+
+    def test_module_records_keep_the_diagnostic_out_of_exact_credit(self):
+        build = {"sha256": DIGEST, "size": 100}
+        records = [evidence.validate(r) for r in m1_evidence.m4_records(build, [self.module_report(False)] * 2)]
+        self.assertEqual([(r["measure"], r["status"], r["numerator"], r["denominator"]["count"]) for r in records],
+                         [("compilation", "verified", 2, 2), ("exact_function_match", "failed", 1, 2),
+                          ("matching_code_bytes", "failed", 25, 30), ("data_coverage", "verified", 1, 1)])
+        self.assertIn("not exact credit", records[0]["detail"])
+        self.assertIn("cannot match before the whole image is linked", records[1]["detail"])
+        complete = m1_evidence.m4_records(build, [self.module_report(True)])
+        self.assertEqual([(r["measure"], r["status"]) for r in complete][:3],
+                         [("compilation", "verified"), ("exact_function_match", "verified"), ("matching_code_bytes", "verified")])
+        disagree = m1_evidence.m4_records(build, [self.module_report(True), self.module_report(False)])
+        self.assertEqual([(r["measure"], r["status"], r["numerator"]) for r in disagree], [("regressions", "failed", 1)])
+        other = self.module_report()
+        other["target"]["sha256"] = "cd" * 32
+        with self.assertRaises(evidence.EvidenceError):
+            m1_evidence.m4_records(build, [other])
+
+    def test_regression_record_counts_exact_bytes_lost(self):
+        build, target = {"sha256": DIGEST, "size": 1000}, {"sha256": "ef" * 32, "size": 1000}
+        def ledger_with(ranges):
+            value = ledger.Ledger(target, "rev", [(0, 1000, "file")])
+            for start, end, label in ranges:
+                value.add(start, end, "code", "authored", "exact", label)
+            return value
+        before = ledger_with([(0, 100, "f1"), (200, 300, "f2")])
+        record = evidence.validate(m1_evidence.regression_record(build, before, ledger_with([(0, 60, "f1"), (400, 500, "new")])))
+        self.assertEqual((record["status"], record["numerator"], record["denominator"]), ("failed", 140, {"count": 200, "unit": "bytes"}))
+        kept = m1_evidence.regression_record(build, before, ledger_with([(0, 100, "renamed"), (200, 300, "f2")]))
+        self.assertEqual((kept["status"], kept["numerator"]), ("verified", 0))
+        empty = m1_evidence.regression_record(build, ledger_with([]), before)
+        self.assertEqual((empty["status"], empty["numerator"]), ("unknown", None))
 
     def test_conflicting_build_identity_is_rejected(self):
         image, _, baseline, _, mapsum = synthetic()
