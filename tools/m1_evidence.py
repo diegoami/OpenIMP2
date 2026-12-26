@@ -37,7 +37,34 @@ def load(path):
     return json.loads(Path(path).read_text(encoding="utf-8")) if path else None
 
 
-def assemble(fingerprint, baseline, mapsum, coverage, exe, revision):
+def m3_records(build, compares):
+    """Return compilation, exact-function and matching-byte records from function comparisons.
+
+    Each comparison (check_function.py output) must name the same target digest; an exact
+    comparison credits its bytes, a non-exact one is recorded as failed.
+    """
+    method = {"tool": "check_function.py", "tool_version": "1", "reference": "function comparison artifacts"}
+    if not compares:
+        return [evidence.record(build, "compilation", "untested", scope="recovered source", method={"tool": "", "tool_version": "", "reference": ""}),
+                evidence.record(build, "exact_function_match", "untested", scope="recovered functions", method={"tool": "", "tool_version": "", "reference": ""}),
+                evidence.record(build, "matching_code_bytes", "untested", scope="code bytes", method={"tool": "", "tool_version": "", "reference": ""})]
+    exact = [report for report in compares if report.get("exact")]
+    total_bytes = sum(report["target_length"] for report in compares)
+    equal_bytes = sum(report["equal_bytes"] for report in compares)
+    return [evidence.record(build, "compilation", "verified", method=method, scope="recovered functions built in the compared host programs",
+                            denominator={"count": len(compares), "unit": "functions"}, numerator=len(compares), confidence="high",
+                            limitations=["Compilation of a host program that contains the function; not a build of the game."]),
+            evidence.record(build, "exact_function_match", "verified" if len(exact) == len(compares) else "failed", method=method,
+                            scope="recovered functions compared with their target ranges", denominator={"count": len(compares), "unit": "functions"},
+                            numerator=len(exact), detail="only full byte equality counts",
+                            confidence="high", limitations=["Each function is compared over its target range length only.",
+                                                            "Padding after a function is not part of the match."]),
+            evidence.record(build, "matching_code_bytes", "verified" if equal_bytes == total_bytes else "failed", method=method,
+                            scope="bytes of the compared target ranges", denominator={"count": total_bytes, "unit": "bytes"},
+                            numerator=equal_bytes, confidence="high", limitations=["Unique bytes of the compared functions only."])]
+
+
+def assemble(fingerprint, baseline, mapsum, coverage, exe, revision, review=None, compares=None):
     """Return a validated Report for the build described by the fingerprint manifest."""
     with open(exe, "rb") as handle:
         image = peinfo.summarize(handle)
@@ -93,10 +120,14 @@ def assemble(fingerprint, baseline, mapsum, coverage, exe, revision):
             denominator={"count": attribution["entries"], "unit": "functions"},
             numerator=attribution["matched_entries"],
             detail="game-owned function symbols placed: %d of %d (%.1f%%); tolerance 16: %d entries; "
-                   "ambiguous entries: %d; null model: %s" % (
+                   "ambiguous entries: %d; strict null model mean matches: %s; manual review of a seeded "
+                   "sample: %s" % (
                 game.get("matched", 0), game.get("symbols", 0), 100 * (game.get("matched_fraction") or 0),
                 tolerant.get("matched_entries", 0), attribution["ambiguous_entries_with_several_symbols"],
-                json.dumps(coverage.get("null_model", {}).get("0", {}), sort_keys=True)),
+                coverage.get("null_model", {}).get("0", {}).get("mean_matches"),
+                ("%d consistent, %d inconsistent, %d undetermined of %d" % (
+                    review["consistent"], review["inconsistent"], review["undetermined"], review["sample_size"])
+                 if review else "not reviewed")),
             confidence="medium",
             limitations=["The map describes an earlier build (128.76 days older); names are realigned by "
                          "assumed shared link order, not by address.", "Ambiguous entries carry several "
@@ -107,12 +138,8 @@ def assemble(fingerprint, baseline, mapsum, coverage, exe, revision):
     report.add(evidence.record(build, "type_evidence", "unknown", scope="no type recovery attempted",
                                method={"tool": "", "tool_version": "", "reference": ""},
                                detail="No parameter, return or structure types have been proposed or checked."))
-    report.add(evidence.record(build, "compilation", "untested", scope="recovered source",
-                               method={"tool": "", "tool_version": "", "reference": ""}))
-    report.add(evidence.record(build, "exact_function_match", "untested", scope="recovered functions",
-                               method={"tool": "", "tool_version": "", "reference": ""}))
-    report.add(evidence.record(build, "matching_code_bytes", "untested", scope="code bytes",
-                               method={"tool": "", "tool_version": "", "reference": ""}))
+    for value in m3_records(build, compares):
+        report.add(value)
     report.add(evidence.record(build, "data_coverage", "unknown", scope="data sections",
                                method={"tool": "", "tool_version": "", "reference": ""},
                                detail="No data layout has been recovered."))
@@ -129,11 +156,14 @@ def main():
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--mapsum", type=Path)
     parser.add_argument("--coverage", type=Path)
+    parser.add_argument("--review", type=Path, help="verdicts of a manually reviewed sample")
+    parser.add_argument("--m3-compare", type=Path, action="append", default=[],
+                        help="check_function.py report of one clean build (repeatable)")
     parser.add_argument("--revision", required=True, help="source revision the records describe")
     args = parser.parse_args()
     try:
         report = assemble(load(args.fingerprint), load(args.baseline), load(args.mapsum), load(args.coverage),
-                          args.exe, args.revision)
+                          args.exe, args.revision, load(args.review), [load(path) for path in args.m3_compare])
     except (OSError, KeyError, ValueError) as exc:
         parser.error(str(exc))
     args.out.parent.mkdir(parents=True, exist_ok=True)

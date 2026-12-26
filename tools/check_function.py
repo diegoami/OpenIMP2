@@ -1,0 +1,129 @@
+"""Compare one linked function in a built image against a range of the target executable.
+
+The target range is given as START:END (virtual addresses in the target). The built
+function is located through its symbol table with an nm-style command, or given as its
+own START:END. Raw bytes are compared over the target range length. Only full equality
+is an exact match; similarity and the first differing offset are diagnostic. Offsets and
+bytes stay in a private report (--out); the console prints aggregates.
+
+Exit codes: 0 exact, 1 differs, 2 usage error, 3 target, build or symbol not found.
+"""
+
+import argparse
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+try:
+    from tools import peinfo
+except ImportError:  # run as a script from any working directory
+    import peinfo
+
+PADDING = {0x90, 0xCC, 0x00}
+
+
+def file_offset(image, address):
+    return peinfo.rva_to_offset(image["sections"], image["size_of_headers"], address - image["image_base"])
+
+
+def read_range(path, start, end):
+    """Return (bytes, image summary) for the virtual address range start:end of a PE file."""
+    with open(path, "rb") as handle:
+        image = peinfo.summarize(handle)
+        first, last = file_offset(image, start), file_offset(image, end - 1)
+        if first is None or last is None:
+            raise ValueError("The range lies outside the image's sections.")
+        handle.seek(first)
+        return handle.read(end - start), image
+
+
+def symbol_address(nm, build, symbol):
+    """Return the address of a text symbol from an nm-style listing, or None."""
+    result = subprocess.run([nm, "--numeric-sort", str(build)], capture_output=True, text=True, check=False)
+    if result.returncode:
+        raise ValueError("The symbol listing command failed.")
+    # C symbols carry a leading underscore on 32-bit Windows; try both spellings.
+    pattern = re.compile(r"^([0-9a-fA-F]+)\s+([TtWw])\s+(?:%s|%s)$" % (re.escape(symbol), re.escape("_" + symbol)), re.M)
+    found = pattern.search(result.stdout)
+    return int(found.group(1), 16) if found else None
+
+
+def symbol_span(nm, build, symbol):
+    """Return (start, end) of a text symbol, ending at the next text symbol's address."""
+    result = subprocess.run([nm, "--numeric-sort", str(build)], capture_output=True, text=True, check=False)
+    if result.returncode:
+        raise ValueError("The symbol listing command failed.")
+    addresses = sorted({int(match.group(1), 16) for match in
+                        re.finditer(r"^([0-9a-fA-F]+)\s+[TtWw]\s+\S+$", result.stdout, re.M)})
+    start = symbol_address(nm, build, symbol)
+    if start is None:
+        raise LookupError("Symbol not found in the build.")
+    following = [address for address in addresses if address > start]
+    return start, following[0] if following else start + 1
+
+
+def compare(target_bytes, built_bytes):
+    """Return aggregate and diagnostic comparison over the target length."""
+    length = len(target_bytes)
+    built = built_bytes[:length]
+    equal = sum(1 for index in range(min(length, len(built))) if target_bytes[index] == built[index])
+    first = next((index for index in range(min(length, len(built))) if target_bytes[index] != built[index]), None)
+    return {"target_length": length, "built_length_available": len(built_bytes), "equal_bytes": equal,
+            "differing_bytes": length - equal, "similarity": equal / length if length else None,
+            "first_difference": first, "exact": length > 0 and len(built) == length and equal == length}
+
+
+def check(target, start, end, build, symbol=None, nm=None, build_range=None):
+    """Compare target[start:end] with the built function; return the report and the bytes."""
+    target_bytes, target_image = read_range(target, start, end)
+    if build_range:
+        built_start, built_end = (int(part, 16) for part in build_range.split(":"))
+    else:
+        built_start = symbol_address(nm, build, symbol)
+        if built_start is None:
+            raise LookupError("Symbol not found in the build.")
+        built_end = built_start + (end - start)
+    built_bytes, built_image = read_range(build, built_start, max(built_end, built_start + (end - start)))
+    report = compare(target_bytes, built_bytes)
+    report.update({
+        "target": {"start": "%08x" % start, "end": "%08x" % end, "sha256": None},
+        "build": {"start": "%08x" % built_start, "symbol": symbol},
+        "target_stripped": len(target_bytes.rstrip(bytes(PADDING))), "built_stripped": len(built_bytes.rstrip(bytes(PADDING))),
+    })
+    return report, target_bytes, built_bytes
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--target", type=Path, required=True)
+    parser.add_argument("--range", required=True, help="START:END virtual addresses in the target")
+    parser.add_argument("--build", type=Path, required=True)
+    parser.add_argument("--symbol", help="function symbol to locate in the build")
+    parser.add_argument("--nm", default="i686-w64-mingw32-nm", help="nm-style command for the build")
+    parser.add_argument("--build-range", help="START:END in the build instead of a symbol")
+    parser.add_argument("--out", type=Path, help="private JSON report including both byte strings")
+    args = parser.parse_args()
+    if not args.symbol and not args.build_range:
+        parser.error("Give --symbol or --build-range.")
+    try:
+        start, end = (int(part, 16) for part in args.range.split(":"))
+        report, target_bytes, built_bytes = check(args.target, start, end, args.build, args.symbol, args.nm, args.build_range)
+    except ValueError as exc:
+        parser.error(str(exc))
+    except (OSError, LookupError):
+        print("Target range, build or symbol not found.", file=sys.stderr)
+        return 3
+    except peinfo.PEError:
+        parser.error("Both files must be PE images.")
+    if args.out:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(report | {"target_bytes": target_bytes.hex(), "built_bytes": built_bytes.hex()},
+                                       indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    print(json.dumps(report, indent=2, sort_keys=True))
+    return 0 if report["exact"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

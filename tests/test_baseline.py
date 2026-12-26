@@ -97,9 +97,11 @@ class CommandTests(unittest.TestCase):
     def test_invocation_and_heap(self):
         with mock.patch.dict(rb.os.environ, HEAP_ENV, clear=True):
             args, environment = rb.command(GHIDRA, Path("/p"), "Proj", Path("/e/game.exe"), Path("/o"), 30, "3G", 4)
-        self.assertEqual(args[:4], [str(GHIDRA / "support" / "analyzeHeadless"), "/p", "Proj", "-import"])
+        launcher = "analyzeHeadless.bat" if rb.os.name == "nt" else "analyzeHeadless"
+        self.assertEqual(args[:4], [str(GHIDRA / "support" / launcher), str(Path("/p")), "Proj", "-import"])
         self.assertIn("DecompBaseline.java", args)
-        self.assertEqual(args[args.index("DecompBaseline.java") + 1: args.index("DecompBaseline.java") + 3], ["/o", "30"])
+        self.assertEqual(args[args.index("DecompBaseline.java") + 1: args.index("DecompBaseline.java") + 3],
+                         [str(Path("/o")), "30"])
         self.assertEqual(args[-2:], ["-max-cpu", "4"])
         self.assertEqual(environment["JAVA_TOOL_OPTIONS"], "-Xmx3G")
         self.assertNotIn("SeedIlt.java", args)

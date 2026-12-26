@@ -1,6 +1,6 @@
 # Offline issue checklist
 
-Use this initial snapshot if GitHub is unavailable. Track local progress separately in `.local/SESSION.md`.
+Use this initial snapshot if GitHub is unavailable. Track local progress separately in `.local/SESSION.md`. Checked items were verified on 2026-12-26; see [the M1 report](REPORT-M1.md) and [STATUS.md](STATUS.md). The CI workflow runs on the next push.
 
 ## [#1](https://github.com/diegoami/OpenIMP2/issues/1) Identify the installed GOG build and inventory its research inputs
 
@@ -10,10 +10,10 @@ Ready to start independently.
 
 ### Acceptance criteria
 
-- [ ] Run the preflight on Windows. Inspect candidates locally, distinguishing the game from launchers and uninstallers. If ambiguous, report the candidates privately and leave the selection unresolved.
-- [ ] Add a read-only fingerprint command for an explicitly selected executable. Stream SHA-256, record byte size and version metadata where present, and keep the manifest under .local/. Do not execute the binary.
-- [ ] Record presence or absence of resources, manuals and potential linker maps. Check file types before classifying. No manual text or directory listings in Git.
-- [ ] Test against synthetic files, including a changed file, a missing path and multiple executable candidates. Verify an unchanged installation produces identical identifiers twice.
+- [x] Run the preflight on Windows. Inspect candidates locally, distinguishing the game from launchers and uninstallers. If ambiguous, report the candidates privately and leave the selection unresolved.
+- [x] Add a read-only fingerprint command for an explicitly selected executable. Stream SHA-256, record byte size and version metadata where present, and keep the manifest under .local/. Do not execute the binary.
+- [x] Record presence or absence of resources, manuals and potential linker maps. Check file types before classifying. No manual text or directory listings in Git.
+- [x] Test against synthetic files, including a changed file, a missing path and multiple executable candidates. Verify an unchanged installation produces identical identifiers twice.
 
 ## [#2](https://github.com/diegoami/OpenIMP2/issues/2) Measure what the local linker map can establish
 
@@ -23,10 +23,10 @@ Depends on #1.
 
 ### Acceptance criteria
 
-- [ ] Identify the candidate format locally. Classify it as a linker map, unrelated data, absent or unresolved. Document the evidence and any date or version disagreement with the executable.
-- [ ] For a recognized format, implement an original summary tool that counts rows, sections, duplicate addresses, rejected lines and ambiguous entries. Keep names and raw rows private.
-- [ ] Test a miniature invented map with a duplicate, a malformed row and no symbols. Report totals and exclusions with an explicit denominator.
-- [ ] If absent, document the negative result and test the no-map path. Do not fetch a replacement or infer function names.
+- [x] Identify the candidate format locally. Classify it as a linker map, unrelated data, absent or unresolved. Document the evidence and any date or version disagreement with the executable.
+- [x] For a recognized format, implement an original summary tool that counts rows, sections, duplicate addresses, rejected lines and ambiguous entries. Keep names and raw rows private.
+- [x] Test a miniature invented map with a duplicate, a malformed row and no symbols. Report totals and exclusions with an explicit denominator.
+- [x] If absent, document the negative result and test the no-map path. Do not fetch a replacement or infer function names.
 
 ## [#3](https://github.com/diegoami/OpenIMP2/issues/3) Establish a repeatable local decompiler baseline
 
@@ -36,10 +36,10 @@ Depends on #1.
 
 ### Acceptance criteria
 
-- [ ] Document the analysis tool, version, runtime, configuration and executable fingerprint reference. Use a disposable private analysis project under .local/ or outside the checkout.
-- [ ] Validate the measurement procedure on a tiny self-authored test program first. Keep generated binaries and tool databases out of Git.
-- [ ] On the selected build, record aggregate discovered functions, excluded imports and thunks, successful analyses, timeouts and failures. Give each count a precise definition. Keep all generated listings and pseudocode private.
-- [ ] Repeat in a fresh project. Explain count changes or mark them unresolved. If required tools are missing, document the blocker and finish independent tests.
+- [x] Document the analysis tool, version, runtime, configuration and executable fingerprint reference. Use a disposable private analysis project under .local/ or outside the checkout.
+- [x] Validate the measurement procedure on a tiny self-authored test program first. Keep generated binaries and tool databases out of Git.
+- [x] On the selected build, record aggregate discovered functions, excluded imports and thunks, successful analyses, timeouts and failures. Give each count a precise definition. Keep all generated listings and pseudocode private.
+- [x] Repeat in a fresh project. Explain count changes or mark them unresolved. If required tools are missing, document the blocker and finish independent tests.
 
 ## [#4](https://github.com/diegoami/OpenIMP2/issues/4) Audit the reported symbol coverage against the measured build
 
@@ -49,10 +49,10 @@ Depends on #2, #3.
 
 ### Acceptance criteria
 
-- [ ] Define distinct sets for eligible functions, estimated name matches, ambiguous candidates, rejected matches and independently checked names. Record whether duplicates or exclusions overlap.
-- [ ] Document the provenance of any estimates and check a reproducible sample across several sections or modules. Record sample size, uncertainty and counterexamples in aggregate.
-- [ ] Use synthetic input to show how duplicate addresses, missing maps and zero denominators affect the report. Unknown must never appear as zero or as a verified percentage.
-- [ ] Publish only a concise original assessment for the selected build. If the estimate cannot be reproduced, state why and which data would be needed.
+- [x] Define distinct sets for eligible functions, estimated name matches, ambiguous candidates, rejected matches and independently checked names. Record whether duplicates or exclusions overlap.
+- [x] Document the provenance of any estimates and check a reproducible sample across several sections or modules. Record sample size, uncertainty and counterexamples in aggregate.
+- [x] Use synthetic input to show how duplicate addresses, missing maps and zero denominators affect the report. Unknown must never appear as zero or as a verified percentage.
+- [x] Publish only a concise original assessment for the selected build. If the estimate cannot be reproduced, state why and which data would be needed.
 
 ## [#5](https://github.com/diegoami/OpenIMP2/issues/5) Separate evidence for names, types, compilation and binary comparison
 
@@ -62,10 +62,10 @@ Ready to start independently.
 
 ### Acceptance criteria
 
-- [ ] Create a small versioned evidence schema with build ID, tool versions, method, scope, denominator, result, confidence and limitations. Keep private source references local.
-- [ ] Track name attribution, type evidence, decompiler success, compilation and binary comparison separately. Distinguish unknown, untested, failed and verified.
-- [ ] Exercise the report on an original toy program with a known named function and a deliberately different build. Confirm a known name alone never credits compilation or binary identity.
-- [ ] Reject impossible counts, conflicting build IDs and unsupported claims. Document a repeatable test command.
+- [x] Create a small versioned evidence schema with build ID, tool versions, method, scope, denominator, result, confidence and limitations. Keep private source references local.
+- [x] Track name attribution, type evidence, decompiler success, compilation and binary comparison separately. Distinguish unknown, untested, failed and verified.
+- [x] Exercise the report on an original toy program with a known named function and a deliberately different build. Confirm a known name alone never credits compilation or binary identity.
+- [x] Reject impossible counts, conflicting build IDs and unsupported claims. Document a repeatable test command.
 
 ## [#6](https://github.com/diegoami/OpenIMP2/issues/6) Check that research artifacts stay private on Windows and Linux
 
@@ -75,10 +75,10 @@ Ready to start independently.
 
 ### Acceptance criteria
 
-- [ ] Add a tracked-file audit for disallowed paths, mixed-case game extensions, tool projects, large binary payloads and private generated reports. Include actionable failures that avoid echoing file contents.
-- [ ] Use only invented fixtures to test safe files, unsafe files and ignored files forcibly added to a temporary index.
-- [ ] Run the preflight tests and audit on Windows and Linux in CI with read-only permissions. No game downloads, external uploads or private inputs.
-- [ ] Document how contributors review staged changes, including generated text that extension filters cannot detect.
+- [x] Add a tracked-file audit for disallowed paths, mixed-case game extensions, tool projects, large binary payloads and private generated reports. Include actionable failures that avoid echoing file contents.
+- [x] Use only invented fixtures to test safe files, unsafe files and ignored files forcibly added to a temporary index.
+- [x] Run the preflight tests and audit on Windows and Linux in CI with read-only permissions. No game downloads, external uploads or private inputs.
+- [x] Document how contributors review staged changes, including generated text that extension filters cannot detect.
 
 ## [#7](https://github.com/diegoami/OpenIMP2/issues/7) Produce the first reproducible decompilation feasibility report
 
@@ -88,10 +88,10 @@ Depends on #1, #2, #3, #4, #5, #6.
 
 ### Acceptance criteria
 
-- [ ] From a fresh private workspace, repeat the inventory, tool baseline and applicable map checks. Compare with the first run and explain differences.
-- [ ] Document the smallest repeatable commands, tool versions, build identifier, aggregate results, exclusions and unresolved questions. Use manual edition and page references only where relevant.
-- [ ] Link each claim to its method and distinguish local observations from external reports. Keep unmeasured categories explicitly unknown.
-- [ ] Run the full synthetic suite and tracked-file audit. Review the public diff manually. Summarize the next research questions in priority order with evidence required to resolve them.
+- [x] From a fresh private workspace, repeat the inventory, tool baseline and applicable map checks. Compare with the first run and explain differences.
+- [x] Document the smallest repeatable commands, tool versions, build identifier, aggregate results, exclusions and unresolved questions. Use manual edition and page references only where relevant.
+- [x] Link each claim to its method and distinguish local observations from external reports. Keep unmeasured categories explicitly unknown.
+- [x] Run the full synthetic suite and tracked-file audit. Review the public diff manually. Summarize the next research questions in priority order with evidence required to resolve them.
 
 ## Verification for every issue
 
@@ -103,16 +103,16 @@ The following IDs are repository tasks. Use them in the private session log and 
 
 ### M2 · Build and comparison
 
-- [ ] **B1** Record available tools and a versioned build manifest. Distinguish observed settings from guesses.
-- [ ] **B2** Demonstrate two identical clean builds of an original multi-file fixture. Document the command and inputs.
-- [ ] **B3** Verify that raw comparisons detect byte changes, shifted or truncated data, extra bytes and missing files. Keep diagnostic normalization separate.
-- [ ] **B4** Define a private range ledger keyed by target ID and revision. Test it with aliases, gaps, overlaps and a deliberately regressing fixture.
+- [x] **B1** Record available tools and a versioned build manifest. Distinguish observed settings from guesses.
+- [x] **B2** Demonstrate two identical clean builds of an original multi-file fixture. Document the command and inputs.
+- [x] **B3** Verify that raw comparisons detect byte changes, shifted or truncated data, extra bytes and missing files. Keep diagnostic normalization separate.
+- [x] **B4** Define a private range ledger keyed by target ID and revision. Test it with aliases, gaps, overlaps and a deliberately regressing fixture.
 
 ### M3 · First exact function
 
-- [ ] **F1** Record one candidate range, evidence for its boundaries, dependencies and unresolved assumptions.
-- [ ] **F2** Compare the complete linked function from source against the pinned target and retain a reproducible local check.
-- [ ] **F3** Repeat from a clean build. Record pass or first difference, then update the ledger. Only exact results count.
+- [x] **F1** Record one candidate range, evidence for its boundaries, dependencies and unresolved assumptions.
+- [x] **F2** Compare the complete linked function from source against the pinned target and retain a reproducible local check.
+- [x] **F3** Repeat from a clean build. Record pass or first difference, then update the ledger. Only exact results count.
 
 ### M4 · Module cycle
 

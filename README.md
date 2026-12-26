@@ -2,11 +2,13 @@
 
 OpenIMP2 aims for a **full matching decompilation** of one identified Windows GOG release of *Imperialism II: Age of Exploration*. The goal is a reproducible build from source whose executable matches the reference byte for byte. The feasibility report in issue #7 is the first checkpoint. Work continues through matching and independent verification.
 
-[Matching roadmap](docs/PLAN.md) · [Research references](docs/REFERENCES.md) · [Issue queue](https://github.com/diegoami/OpenIMP2/issues) · [Local session prompt](docs/LOCAL_SESSION.md) · [Contributing and review](docs/CONTRIBUTING.md) · [Rights and provenance](NOTICE.md)
+[M1 report](docs/REPORT-M1.md) · [Status](docs/STATUS.md) · [Matching roadmap](docs/PLAN.md) · [Research references](docs/REFERENCES.md) · [Build and comparison](docs/BUILD.md) · [Issue queue](https://github.com/diegoami/OpenIMP2/issues) · [Local session prompt](docs/LOCAL_SESSION.md) · [Contributing and review](docs/CONTRIBUTING.md) · [Rights and provenance](NOTICE.md)
 
 ## State of the project
 
-The repository starts with a read-only inventory tool and synthetic tests. The local build, map availability and analysis results remain unverified. No engine, game files or playable build are included. Gameplay changes, ports and bot integration are outside the matching project.
+Milestone 1 is complete for one pinned build (SHA-256 `63346490…0253279`, 4 024 320 bytes): the build is identified, the shipped linker map is shown to describe an earlier build, the decompiler baseline is reproducible, and realigned map names cover about a third of the discovered function entries. One small function has since been re-implemented and reproduced byte for byte with a modern compiler. The original 1999 toolchain is not installed, and the image carries an incremental-link table; a full match is therefore open. See [the report](docs/REPORT-M1.md) and [status](docs/STATUS.md). No engine, game files or playable build are included. Gameplay changes, ports and bot integration are outside the matching project.
+
+All tools are Python 3.10+ standard library only, except the Ghidra scripts, which need Ghidra 12.2 and a JDK 25.
 
 ## First run on Windows
 
@@ -32,6 +34,8 @@ py -3 tools\fingerprint.py --exe "$env:OPENIMP2_GAME_DIR\Imperialism II.exe" --c
 ```
 
 `inspect_inputs.py` sniffs each candidate (PE image, linker map, PDF, archive, other binary or text), writes a private listing with relative names and digests to `.local\inventory\<listing id>.json`, and prints aggregate counts only. The listing id is identical for an unchanged installation on Windows and Linux. `fingerprint.py` records one explicitly selected executable: streamed SHA-256, byte size, PE header fields, sections, the Rich header and version metadata, without running it. The manifest depends only on the file bytes, so `--compare` reports `IDENTICAL` (exit `0`) or `DIFFERS` (exit `3`) against a pinned record; `1` means the file is not a PE image and `2` a usage or access error.
+
+Further tools: `mapsum.py` summarises a linker map and compares its layout with an executable; `ghidra\run_baseline.py` runs the headless decompiler baseline; `coverage.py` audits map names against function entries; `compare_bytes.py` compares two files byte for byte; `build_fixture.py` builds the original toy program with a manifest; `check_function.py` compares one linked function with a target range; `ledger.py` keeps the private range ledger; `evidence.py` validates evidence records. Each prints its options with `--help`; [the M1 report](docs/REPORT-M1.md#6-reproduction) lists the smallest repeatable commands.
 
 Keep private work in `.local/` or outside the checkout. The tests use temporary synthetic files and also run on Linux with `python3 -m unittest discover -s tests -v`.
 

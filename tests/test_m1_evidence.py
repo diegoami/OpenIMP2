@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from tests import synth
-from tools import m1_evidence, peinfo
+from tools import evidence, m1_evidence, peinfo
 
 DIGEST = "ab" * 32
 
@@ -58,6 +58,19 @@ class AssembleTests(unittest.TestCase):
             empty = m1_evidence.assemble({"sha256": DIGEST, "size": len(image)}, None, None, None, exe, "rev1")
             self.assertEqual(empty.summary()["decompiler_success"], {"status": "unknown", "numerator": None,
                                                                      "denominator": None, "fraction": None})
+
+    def test_m3_records_follow_the_comparisons(self):
+        build = {"sha256": DIGEST, "size": 100}
+        untested = m1_evidence.m3_records(build, [])
+        self.assertEqual([r["status"] for r in untested], ["untested"] * 3)
+        exact = [{"exact": True, "target_length": 10, "equal_bytes": 10}, {"exact": True, "target_length": 4, "equal_bytes": 4}]
+        records = [evidence.validate(r) for r in m1_evidence.m3_records(build, exact)]
+        self.assertEqual([(r["measure"], r["status"], r["numerator"], r["denominator"]["count"]) for r in records],
+                         [("compilation", "verified", 2, 2), ("exact_function_match", "verified", 2, 2),
+                          ("matching_code_bytes", "verified", 14, 14)])
+        failed = m1_evidence.m3_records(build, exact + [{"exact": False, "target_length": 10, "equal_bytes": 7}])
+        self.assertEqual([(r["measure"], r["status"], r["numerator"]) for r in failed][1:],
+                         [("exact_function_match", "failed", 2), ("matching_code_bytes", "failed", 21)])
 
     def test_conflicting_build_identity_is_rejected(self):
         image, _, baseline, _, mapsum = synthetic()
