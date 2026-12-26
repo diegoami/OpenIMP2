@@ -129,10 +129,58 @@ def m4_records(build, modules):
     return records
 
 
+def classification_record(build, classification):
+    """Return the record of the whole-file classification from a classify.py summary.
+
+    Verified when the intervals cover the file and every byte has a class. Without a
+    summary the record is untested; with a summary that lacks the function listing it
+    needs, unknown.
+    """
+    method = {"tool": "classify.py", "tool_version": "1", "reference": "whole-file classification summary"}
+    scope = "bytes of the executable file, each assigned to exactly one class by the image layout and the function listing"
+    if not classification:
+        return evidence.record(build, "file_classification", "untested", scope=scope,
+                               method={"tool": "", "tool_version": "", "reference": ""})
+    if classification.get("target") != build:
+        raise evidence.EvidenceError("The classification was measured on a different executable.")
+    if classification.get("function_listing") != "supplied":
+        return evidence.record(build, "file_classification", "unknown", scope=scope, method=method,
+                               detail="No function listing supplied: the bytes of the code section are not classified.")
+    by_class, code, memory = classification["bytes_by_class"], classification["code_section"], classification["memory_only"]
+    file_bytes, checks = classification["file_bytes"], classification["checks"]
+    assigned = file_bytes - by_class.get("unknown", 0)
+    complete = file_bytes == build["size"] and checks["covers_file"] and assigned == file_bytes
+    return evidence.record(
+        build, "file_classification", "verified" if complete else "failed", method=method, scope=scope,
+        denominator={"count": file_bytes, "unit": "bytes"}, numerator=assigned, confidence="high",
+        detail=("code section: %d jump-table bytes, %d in function bodies, %d padding, %d undiscovered; "
+                "read-only and writable data %d; imports %d; resources %d; relocation records %d; headers %d; "
+                "alignment fill %d; trailing bytes %d. Zero-initialized memory beyond the file: %d bytes. "
+                "Function bodies overlapping: %d pairs, %d bytes." % (
+                    code["jump_table_bytes"], code["function_bytes"], code["padding_bytes"], code["undiscovered_bytes"],
+                    by_class.get("data.rdata", 0) + by_class.get("data.data", 0) + by_class.get("data.other", 0),
+                    by_class.get("data.imports", 0), by_class.get("resource", 0), by_class.get("reloc", 0),
+                    by_class.get("headers.dos", 0) + by_class.get("headers.pe", 0),
+                    classification["on_disk_only_bytes"] - by_class.get("overlay", 0), by_class.get("overlay", 0),
+                    memory["zero_initialized_bytes"], classification["functions"]["overlap_pairs"],
+                    checks["overlapping_body_bytes"])),
+        limitations=["A class says what a byte is in the file, not who produced it or whether a build reproduces it.",
+                     "Function bodies are those the analyzer defined; code it did not define, and any data inside the "
+                     "code section, is counted as undiscovered.",
+                     "Padding is recognised by runs of NOP and INT3 bytes; an INT3 run shorter than the filler minimum "
+                     "inside a stretch of code is counted as undiscovered.",
+                     "Bytes that exist only in memory have no file offset; they are reported apart from the file bytes."])
+
+
 def regression_record(build, before, after):
-    """Return the record of exact ranges lost between two ledger revisions of the target."""
+    """Return the record of exact ranges lost between two ledger revisions of the target.
+
+    Exact bytes whose lower status the new revision declares with a reason (a
+    reclassification) are reported in the detail and never counted as a regression.
+    """
     result = after.compare(before)
     lost = sum(high - low for item in result["regressions"] for low, high in item["bytes"])
+    reclassified = sum(high - low for item in result["reclassified"] for low, high in item["bytes"])
     kept = sum(high - low for low, high in before.exact_cover())
     if not kept:
         return evidence.record(build, "regressions", "unknown", scope="exact ranges of the previous ledger revision",
@@ -142,12 +190,16 @@ def regression_record(build, before, after):
                            method={"tool": "ledger.py", "tool_version": "1", "reference": "range ledgers of two revisions"},
                            scope="bytes exact in the previous ledger revision, re-checked in the current one",
                            denominator={"count": kept, "unit": "bytes"}, numerator=lost, confidence="high",
-                           detail="no exact range lost coverage" if not lost else "%d ranges lost exact coverage" % len(result["regressions"]),
+                           detail=("no exact range lost coverage" if not lost else "%d ranges lost exact coverage" % len(result["regressions"]))
+                           + ("; %d bytes under %d labels were reclassified deliberately" % (reclassified, len(result["reclassified"]))
+                              if reclassified else ""),
                            limitations=["A range dropped from both ledgers without re-check is not detected.",
+                                        "A reclassification lowers a status on declaration; it is not a re-check of the bytes.",
                                         "The comparison is by range and label, not by re-running every check."])
 
 
-def assemble(fingerprint, baseline, mapsum, coverage, exe, revision, review=None, compares=None, modules=None, ledger_pair=None):
+def assemble(fingerprint, baseline, mapsum, coverage, exe, revision, review=None, compares=None, modules=None, ledger_pair=None,
+             classification=None):
     """Return a validated Report for the build described by the fingerprint manifest."""
     with open(exe, "rb") as handle:
         image = peinfo.summarize(handle)
@@ -161,23 +213,35 @@ def assemble(fingerprint, baseline, mapsum, coverage, exe, revision, review=None
                                             baseline.get("ghidra", {}).get("java"))
     report = evidence.Report(build, revision)
     code = next(section for section in image["sections"] if "executable" in section["flags"])
-    padding = padding_bytes(data, code, image["image_base"])
     table = coverage["function_discovery"]["jump_table_entries"] if coverage else 0
+    if classification_record(build, classification)["status"] == "verified":
+        # The classification partitions the code section exactly: its function bytes are unique bytes
+        # (overlapping bodies counted once) and its padding follows stated rules.
+        section_bytes = classification["code_section"]
+        padding, denominator = section_bytes["padding_bytes"], section_bytes["jump_table_bytes"] + section_bytes["function_bytes"] + section_bytes["undiscovered_bytes"]
+        bodies, how, limitation = section_bytes["function_bytes"], "padding by the rules of classify.py", (
+            "Padding is recognised by runs of NOP and INT3 bytes; an INT3 run shorter than 16 bytes inside a "
+            "stretch of code is counted as undiscovered, not as padding.")
+    else:
+        padding = padding_bytes(data, code, image["image_base"])
+        denominator = code["virtual_size"] - padding
+        bodies, how, limitation = baseline["bytes"]["eligible_body_bytes"] if baseline else None, "padding estimated", (
+            "Padding is estimated from runs of NOP/INT3 of 8 bytes or more; overlapping bodies are counted twice.")
     report.add(evidence.record(
         build, "function_discovery", "verified" if baseline else "unknown",
-        method={"tool": "run_baseline.py + coverage.py", "tool_version": "1",
-                "reference": "baseline and coverage artifacts",
-                "configuration": json.dumps(baseline.get("configuration", {}), sort_keys=True),
+        method={"tool": "run_baseline.py + coverage.py + classify.py", "tool_version": "1",
+                "reference": "baseline, coverage and classification artifacts",
+                "configuration": json.dumps(baseline.get("configuration", {}), sort_keys=True) + "; " + how,
                 "runtime": runtime},
-        scope="bytes of the code section outside alignment padding, covered by discovered function bodies",
-        denominator={"count": code["virtual_size"] - padding, "unit": "bytes"} if baseline else None,
-        numerator=baseline["bytes"]["eligible_body_bytes"] if baseline else None,
-        detail="jump table stubs: %d; padding bytes: %d" % (table, padding) if baseline
-        else "no baseline artifact supplied",
-        confidence="medium",
+        scope="bytes of the code section outside padding (jump table, function bodies, undiscovered bytes), covered by discovered function bodies",
+        denominator={"count": denominator, "unit": "bytes"} if baseline else None,
+        numerator=bodies if baseline else None,
+        detail="jump table: %s stubs, %d distinct targets; padding bytes: %d; unique body bytes: %s" % (
+            classification["functions"]["jump_table_stubs"] if classification else "unknown count of", table, padding, bodies)
+        if baseline else "no baseline artifact supplied",
+        confidence="medium" if classification else "low",
         limitations=["Discovered functions are those the analyzer defined; unreferenced code it did not "
-                     "define is outside every body and counted as undiscovered.",
-                     "Padding is estimated from runs of NOP/INT3 of 8 bytes or more."]))
+                     "define is outside every body and counted as undiscovered.", limitation]))
     report.add(evidence.record(
         build, "decompiler_success", "verified" if baseline else "unknown",
         method={"tool": "DecompBaseline.java", "tool_version": "1", "reference": "baseline functions listing",
@@ -229,6 +293,7 @@ def assemble(fingerprint, baseline, mapsum, coverage, exe, revision, review=None
                                    detail="No data layout has been recovered."))
     report.add(evidence.record(build, "binary_identity", "untested", scope="whole file",
                                method={"tool": "", "tool_version": "", "reference": ""}))
+    report.add(classification_record(build, classification))
     if ledger_pair:
         report.add(regression_record(build, *ledger_pair))
     else:
@@ -250,6 +315,7 @@ def main():
                         help="module_evidence.py report of one clean build (repeatable); replaces --m3-compare")
     parser.add_argument("--ledger-before", type=Path, help="ledger of the previous revision")
     parser.add_argument("--ledger-after", type=Path, help="ledger of the current revision")
+    parser.add_argument("--classification", type=Path, help="public summary of classify.py for the same executable")
     parser.add_argument("--revision", required=True, help="source revision the records describe")
     args = parser.parse_args()
     if bool(args.ledger_before) != bool(args.ledger_after):
@@ -260,7 +326,7 @@ def main():
             ledger_pair = (ledger.Ledger.load(args.ledger_before), ledger.Ledger.load(args.ledger_after))
         report = assemble(load(args.fingerprint), load(args.baseline), load(args.mapsum), load(args.coverage),
                           args.exe, args.revision, load(args.review), [load(path) for path in args.m3_compare],
-                          [load(path) for path in args.module], ledger_pair)
+                          [load(path) for path in args.module], ledger_pair, load(args.classification))
     except (OSError, KeyError, ValueError) as exc:
         parser.error(str(exc))
     args.out.parent.mkdir(parents=True, exist_ok=True)

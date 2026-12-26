@@ -43,10 +43,33 @@ class AssembleTests(unittest.TestCase):
         self.assertEqual(summary["function_discovery"]["numerator"], 100)
         self.assertEqual(summary["name_attribution"], {"status": "verified", "numerator": 5, "denominator": 12,
                                                       "fraction": 5 / 12})
-        for measure in ("compilation", "exact_function_match", "matching_code_bytes", "binary_identity", "regressions"):
+        for measure in ("compilation", "exact_function_match", "matching_code_bytes", "file_classification",
+                        "binary_identity", "regressions"):
             self.assertEqual(summary[measure]["status"], "untested", measure)
         self.assertEqual(summary["type_evidence"]["status"], "unknown")
         self.assertNotIn(str(tmp), json.dumps(report.public_summary()))
+
+    def test_a_classification_supplies_the_denominator_of_function_discovery(self):
+        image, _, baseline, coverage, mapsum = synthetic()
+        build = {"sha256": DIGEST, "size": len(image)}
+        classes = {"headers.dos": 0x200, "code.ilt": 20, "code.function": 400, "code.pad-int3": 60, "code.pad-nop": 20,
+                   "code.undiscovered": 12, "resource": 1024}
+        summary = {"target": build, "function_listing": "supplied", "file_bytes": len(image), "bytes_by_class": classes,
+                   "code_section": {"jump_table_bytes": 20, "function_bytes": 400, "padding_bytes": 80, "undiscovered_bytes": 12},
+                   "memory_only": {"zero_initialized_bytes": 0}, "on_disk_only_bytes": 0,
+                   "functions": {"overlap_pairs": 0, "jump_table_stubs": 3},
+                   "checks": {"covers_file": True, "overlapping_body_bytes": 0}}
+        with tempfile.TemporaryDirectory() as tmp:
+            exe = Path(tmp) / "toy.exe"
+            exe.write_bytes(image)
+            estimated = m1_evidence.assemble(build, baseline, mapsum, coverage, exe, "rev1")
+            exact = m1_evidence.assemble(build, baseline, mapsum, coverage, exe, "rev1", classification=summary)
+        self.assertEqual((estimated.summary()["function_discovery"]["denominator"], estimated.summary()["function_discovery"]["fraction"]),
+                         (0x200, 100 / 0x200))
+        record = exact.records["function_discovery"]
+        self.assertEqual((record["numerator"], record["denominator"]), (400, {"count": 432, "unit": "bytes"}))
+        self.assertIn("padding by the rules of classify.py", record["method"]["configuration"])
+        self.assertIn("jump table: 3 stubs, 0 distinct targets; padding bytes: 80; unique body bytes: 400", record["detail"])
 
     def test_missing_artifacts_degrade_to_unknown(self):
         image, _, baseline, _, _ = synthetic()
@@ -127,6 +150,32 @@ class AssembleTests(unittest.TestCase):
         self.assertEqual((kept["status"], kept["numerator"]), ("verified", 0))
         empty = m1_evidence.regression_record(build, ledger_with([]), before)
         self.assertEqual((empty["status"], empty["numerator"]), ("unknown", None))
+        # a status lowered on declaration is reported, not counted as a regression
+        after = ledger_with([(0, 60, "f1"), (200, 300, "f2")])
+        after.declare("f1", "exact", "approximate", "the range was never compared", [(60, 100)])
+        record = m1_evidence.regression_record(build, before, after)
+        self.assertEqual((record["status"], record["numerator"], record["detail"]),
+                         ("verified", 0, "no exact range lost coverage; 40 bytes under 1 labels were reclassified deliberately"))
+
+    def test_classification_record_needs_a_complete_partition_of_the_same_build(self):
+        build = {"sha256": DIGEST, "size": 1000}
+        self.assertEqual(m1_evidence.classification_record(build, None)["status"], "untested")
+        self.assertIn("listing", m1_evidence.classification_record(
+            build, {"target": build, "function_listing": "missing"})["detail"])
+        classes = {"headers.dos": 100, "code.ilt": 10, "code.function": 500, "code.pad-int3": 100, "code.undiscovered": 20,
+                   "data.rdata": 200, "data.imports": 30, "resource": 30, "reloc": 10}
+        summary = {"target": build, "function_listing": "supplied", "file_bytes": 1000, "bytes_by_class": classes,
+                   "code_section": {"jump_table_bytes": 10, "function_bytes": 500, "padding_bytes": 100, "undiscovered_bytes": 20},
+                   "memory_only": {"zero_initialized_bytes": 500}, "on_disk_only_bytes": 100, "functions": {"overlap_pairs": 2},
+                   "checks": {"covers_file": True, "overlapping_body_bytes": 8}}
+        record = evidence.validate(m1_evidence.classification_record(build, summary))
+        self.assertEqual((record["status"], record["numerator"], record["denominator"]), ("verified", 1000, {"count": 1000, "unit": "bytes"}))
+        self.assertIn("Zero-initialized memory beyond the file: 500 bytes", record["detail"])
+        self.assertIn("Function bodies overlapping: 2 pairs, 8 bytes", record["detail"])
+        self.assertNotIn("verified", m1_evidence.classification_record(build, {**summary, "bytes_by_class": {**classes, "unknown": 1}})["status"])
+        self.assertEqual(m1_evidence.classification_record(build, {**summary, "file_bytes": 999})["status"], "failed")
+        with self.assertRaises(evidence.EvidenceError):
+            m1_evidence.classification_record(build, {**summary, "target": {"sha256": "cd" * 32, "size": 1000}})
 
     def test_conflicting_build_identity_is_rejected(self):
         image, _, baseline, _, mapsum = synthetic()
