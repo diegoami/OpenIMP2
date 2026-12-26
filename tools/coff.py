@@ -5,7 +5,9 @@ targets, addresses of data and functions. Comparing a compiled function with the
 while masking exactly those positions shows whether everything else already matches.
 Masks derived here are a diagnostic; only raw equality is an exact match.
 
-Standard library only. Reads the file, never executes anything.
+A static library (an archive) is read member by member; every member that is an object
+can then be parsed like an object file. Standard library only. Reads bytes, never
+executes anything.
 """
 
 import struct
@@ -18,10 +20,52 @@ class CoffError(ValueError):
     """The file is not a readable COFF object."""
 
 
+ARCHIVE_MAGIC = b"!<arch>\n"
+IMPORT_OBJECT = b"\x00\x00\xff\xff"  # signature of an import-library member, which is not a COFF object
+
+
+def read_library(data):
+    """Return [(name, bytes)] of the members of a static library that could be objects.
+
+    Linker members and the long-name table are consumed, import objects are skipped.
+    """
+    if data[:8] != ARCHIVE_MAGIC:
+        raise CoffError("Not a static library: missing the archive signature.")
+    members, long_names, position = [], b"", 8
+    while position + 60 <= len(data):
+        header = data[position:position + 60]
+        if header[58:60] != b"`\n":
+            raise CoffError("Not a static library: bad member header at %d." % position)
+        name, size = header[:16].rstrip(b" ").decode("latin-1"), int(header[48:58])
+        body = data[position + 60:position + 60 + size]
+        if name == "//":
+            long_names = body
+        elif name != "/":
+            if name.startswith("/"):
+                start = int(name[1:])
+                end = min([index for index in (long_names.find(b"\0", start), long_names.find(b"\n", start)) if index >= 0] or [len(long_names)])
+                name = long_names[start:end].rstrip(b"/").decode("latin-1")
+            else:
+                name = name.rstrip("/")
+            if body[:4] != IMPORT_OBJECT:
+                members.append((name, body))
+        position += 60 + size + size % 2
+    return members
+
+
 class ObjectFile:
     def __init__(self, path):
         with open(path, "rb") as handle:
-            data = handle.read()
+            self._load(handle.read())
+
+    @classmethod
+    def from_bytes(cls, data):
+        """Return the ObjectFile described by bytes, for example one member of a library."""
+        value = cls.__new__(cls)
+        value._load(data)
+        return value
+
+    def _load(self, data):
         if len(data) < 20:
             raise CoffError("Not a COFF object: too short.")
         (self.machine, count, self.timestamp, symbol_table, symbol_count, optional_size,
@@ -35,7 +79,8 @@ class ObjectFile:
                 struct.unpack_from("<8sIIIIIIHHI", data, offset + 40 * index)
             self.sections.append({
                 "name": name.rstrip(b"\0").decode("latin-1"), "size": raw_size, "raw": raw_pointer,
-                "relocations": reloc_pointer, "relocation_count": reloc_count, "flags": flags})
+                "relocations": reloc_pointer, "relocation_count": reloc_count, "flags": flags,
+                "relocation_list": [struct.unpack_from("<IIH", data, reloc_pointer + 10 * item) for item in range(reloc_count)]})
         self.data = data
         self.symbols = self._symbols(symbol_table, symbol_count)
 

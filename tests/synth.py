@@ -141,3 +141,24 @@ def build_coff(text, symbols, relocations):
     table += struct.pack("<I", 4 + len(strings)) + strings
     relocs = b"".join(struct.pack("<IIH", offset, 0, kind) for offset, kind in relocations)
     return header + section + text + relocs + table
+
+
+def build_archive(members):
+    """Return an invented static library. members: [(name, bytes)]; names longer than 15 characters
+    go to the long-name table, as a librarian stores them."""
+    def header(name, size):
+        return (name.encode().ljust(16, b" ") + b"0".ljust(12, b" ") + b"0".ljust(6, b" ") + b"0".ljust(6, b" ")
+                + b"644".ljust(8, b" ") + str(size).encode().ljust(10, b" ") + b"`\n")
+
+    table, offsets = b"", {}
+    for name, _ in members:
+        if len(name) > 15 and name not in offsets:
+            offsets[name] = len(table)
+            table += name.encode() + b"\0"
+    out = b"!<arch>\n" + header("/", 4) + struct.pack(">I", 0)  # one empty linker member
+    if table:
+        out += header("//", len(table)) + table + b"\n" * (len(table) % 2)
+    for name, body in members:
+        stored = "/%d" % offsets[name] if name in offsets else name + "/"
+        out += header(stored, len(body)) + body + b"\n" * (len(body) % 2)
+    return out
