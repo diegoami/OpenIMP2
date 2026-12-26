@@ -2,7 +2,7 @@
 
 import struct
 
-HEADER_SIZE, FILE_ALIGN = 0x200, 0x200
+FILE_ALIGN = 0x200
 
 
 def _block(key, value=b"", children=(), kind=0):
@@ -65,6 +65,8 @@ def build_pe32(timestamp=0x20000000, linker=(6, 0), image_base=0x400000, machine
         rva = 0x1000 + sum(0x200 if name != ".rsrc" else 0x400 for name, _, _, _ in sections[1:])
         sections.append((".reloc", rva, 0x200, 0x42000040))
     optional_size = 224
+    # The headers end with the section table, rounded up to the file alignment.
+    header_size = FILE_ALIGN * ((0x80 + 24 + optional_size + 40 * len(sections) + FILE_ALIGN - 1) // FILE_ALIGN)
     dos = bytearray(0x40)
     dos[:2] = b"MZ"
     struct.pack_into("<I", dos, 0x3C, 0x80)
@@ -85,17 +87,17 @@ def build_pe32(timestamp=0x20000000, linker=(6, 0), image_base=0x400000, machine
     image += struct.pack("<I", image_base)
     image += struct.pack("<2I", 0x1000, FILE_ALIGN)
     image += struct.pack("<4I", 4, 0, 4, 0)
-    image += struct.pack("<3I", 0x1000 * (len(sections) + 1), HEADER_SIZE, 0)
+    image += struct.pack("<3I", 0x1000 * (len(sections) + 1), header_size, 0)
     image += struct.pack("<HH", subsystem, 0)
     image += struct.pack("<6I", 0x100000, 0x1000, 0x100000, 0x1000, 0, 16)
     image += b"".join(struct.pack("<II", *directories.get(index, (0, 0))) for index in range(16))
     assert len(image) == 0x80 + 24 + optional_size
-    offset = HEADER_SIZE
+    offset = header_size
     for name, rva, raw_size, flags in sections:
         image += name.encode().ljust(8, b"\0") + struct.pack("<4I", raw_size, rva, raw_size, offset)
         image += b"\0" * 12 + struct.pack("<I", flags)
         offset += raw_size
-    image += b"\0" * (HEADER_SIZE - len(image))
+    image += b"\0" * (header_size - len(image))
     image += (text or b"").ljust(sections[0][2], b"\0")
     if version:
         blob = version_blob(file_version=file_version, product_version=product_version)
