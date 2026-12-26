@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/diegoami/OpenIMP2/schema/evidence-1.json",
+  "title": "OpenIMP2 evidence record",
+  "description": "One measurement about one identified build. Measures are tracked separately; a record never credits another measure. Cross-field rules (impossible counts, zero denominators, unsupported claims) are enforced by tools/evidence.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "build", "measure", "status", "method", "scope", "denominator", "numerator", "confidence", "limitations"],
+  "properties": {
+    "schema": {"const": "openimp2-evidence-1"},
+    "build": {"$ref": "#/$defs/artifact"},
+    "subject": {
+      "description": "The artifact compared against the build, for comparison measures.",
+      "$ref": "#/$defs/artifact"
+    },
+    "measure": {
+      "enum": ["function_discovery", "name_attribution", "type_evidence", "decompiler_success", "compilation",
+               "exact_function_match", "matching_code_bytes", "data_coverage", "binary_identity", "regressions"]
+    },
+    "status": {
+      "enum": ["verified", "failed", "untested", "unknown"],
+      "description": "verified: checked with a stated method and the evidence supports the numbers. failed: checked and the criterion does not hold. untested: not attempted. unknown: not determinable from available evidence; numerator must be null."
+    },
+    "method": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool", "tool_version", "reference"],
+      "properties": {
+        "tool": {"type": "string", "minLength": 1},
+        "tool_version": {"type": "string", "minLength": 1},
+        "runtime": {"type": "string"},
+        "configuration": {"type": "string"},
+        "reference": {"type": "string", "minLength": 1, "description": "Where the raw evidence lives. May be a private path; omit it from public output."}
+      }
+    },
+    "scope": {"type": "string", "minLength": 1, "description": "The population measured and how it was defined."},
+    "denominator": {
+      "oneOf": [
+        {"type": "null"},
+        {"type": "object", "additionalProperties": false, "required": ["count", "unit"],
+         "properties": {"count": {"type": "integer", "minimum": 0}, "unit": {"type": "string", "minLength": 1}}}
+      ]
+    },
+    "numerator": {"type": ["integer", "null"], "minimum": 0},
+    "detail": {"type": "string", "description": "What failed or what the numbers mean. Required when status is failed."},
+    "confidence": {"enum": ["high", "medium", "low", "none"]},
+    "limitations": {"type": "array", "items": {"type": "string", "minLength": 1}}
+  },
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sha256", "size"],
+      "properties": {
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "size": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}
