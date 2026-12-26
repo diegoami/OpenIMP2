@@ -2,7 +2,7 @@
 
 OpenIMP2 aims for a **full matching decompilation** of one identified Windows GOG release of *Imperialism II: Age of Exploration*. The goal is a reproducible build from source whose executable matches the reference byte for byte. The feasibility report in issue #7 is the first checkpoint. Work continues through matching and independent verification.
 
-[Matching roadmap](docs/PLAN.md) · [Research references](docs/REFERENCES.md) · [Issue queue](https://github.com/diegoami/OpenIMP2/issues) · [Local session prompt](docs/LOCAL_SESSION.md) · [Rights and provenance](NOTICE.md)
+[Matching roadmap](docs/PLAN.md) · [Research references](docs/REFERENCES.md) · [Issue queue](https://github.com/diegoami/OpenIMP2/issues) · [Local session prompt](docs/LOCAL_SESSION.md) · [Contributing and review](docs/CONTRIBUTING.md) · [Rights and provenance](NOTICE.md)
 
 ## State of the project
 
@@ -16,6 +16,7 @@ Use your own installation and a separate writable checkout. From the repository 
 $env:OPENIMP2_GAME_DIR = 'C:\Program Files\GOG Galaxy\Games\Imperialism II'
 py -3 -m unittest discover -s tests -v
 py -3 tools\preflight.py
+py -3 tools\audit_tracked.py
 ```
 
 The path above is the Windows default. An explicit `--root` takes precedence over the environment variable. If your Python installation has no `py` launcher, substitute `python` for `py -3` after checking its version. GOG Galaxy may be installed under `Program Files (x86)` instead; confirm the folder with `Test-Path` before relying on the default.
@@ -33,6 +34,8 @@ py -3 tools\fingerprint.py --exe "$env:OPENIMP2_GAME_DIR\Imperialism II.exe" --c
 `inspect_inputs.py` sniffs each candidate (PE image, linker map, PDF, archive, other binary or text), writes a private listing with relative names and digests to `.local\inventory\<listing id>.json`, and prints aggregate counts only. The listing id is identical for an unchanged installation on Windows and Linux. `fingerprint.py` records one explicitly selected executable: streamed SHA-256, byte size, PE header fields, sections, the Rich header and version metadata, without running it. The manifest depends only on the file bytes, so `--compare` reports `IDENTICAL` (exit `0`) or `DIFFERS` (exit `3`) against a pinned record; `1` means the file is not a PE image and `2` a usage or access error.
 
 Keep private work in `.local/` or outside the checkout. The tests use temporary synthetic files and also run on Linux with `python3 -m unittest discover -s tests -v`.
+
+Before committing, run `audit_tracked.py`. It checks the Git index — what a commit would actually contain, including ignored files forced in with `git add -f` — for private paths, game and tool extensions in any letter case, large or binary payloads and text that looks like listings, dumps or decompiler output. It prints a rule and a path per finding, never file contents, and exits `1` when there is something to remove. Generated text can still slip through any filter, so read the staged diff as described in [the review guide](docs/CONTRIBUTING.md). Both the suite and the audit run on Windows and Linux in CI with read-only permissions.
 
 ## License
 
