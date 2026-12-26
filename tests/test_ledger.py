@@ -32,6 +32,9 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual((summary["gap_bytes"], summary["gaps"]), (710, 4))
         self.assertEqual((summary["overlaps"], summary["overlap_bytes"], summary["alias_groups"]), (2, 110, 1))
         self.assertEqual(value.exact_cover("f1"), [(0, 100)])
+        # bytes, not ranges: the alias counts once and the overlap is not charged twice
+        self.assertEqual(summary["unique_bytes_by_status"], {"exact": 180, "approximate": 60, "unresolved": 60})
+        self.assertEqual(summary["exact_origins"], ["authored", "library"])
 
     def test_comparison_lists_regressions_and_gains(self):
         old = build("r0", [(0, 100, "code", "authored", "exact", "f1"), (300, 400, "code", "authored", "exact", "f1"),
@@ -41,17 +44,43 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(result["regressions"], [{"label": "f1", "bytes": [(300, 400)]},
                                                  {"label": "gone", "bytes": [(600, 640)]}])
         self.assertEqual(result["gains"], [{"label": "new", "bytes": [(500, 560)]}])
-        self.assertEqual(old.compare(old), {"revision": ["r0", "r0"], "regressions": [], "gains": []})
+        self.assertEqual(old.compare(old), {"revision": ["r0", "r0"], "regressions": [], "reclassified": [], "gains": []})
         renamed = build("r1", [(0, 100, "code", "authored", "exact", "renamed"), (600, 640, "data", "authored", "exact", "gone")])
         result = renamed.compare(old)  # same bytes under another label: neither a regression nor a gain
-        self.assertEqual(result, {"revision": ["r0", "r1"], "regressions": [{"label": "f1", "bytes": [(300, 400)]}], "gains": []})
+        self.assertEqual(result, {"revision": ["r0", "r1"], "regressions": [{"label": "f1", "bytes": [(300, 400)]}],
+                                  "reclassified": [], "gains": []})
         regressed = build("r1", [(300, 400, "code", "authored", "approximate", "f1")]).compare(old)["regressions"]
         self.assertEqual(regressed, [{"label": "f1", "bytes": [(0, 100), (300, 400)]},
                                      {"label": "gone", "bytes": [(600, 640)]}])
 
+    def test_declared_reclassification_is_not_a_regression(self):
+        old = build("r0", [(0, 100, "stub", "linker", "exact", "table"), (200, 260, "code", "authored", "exact", "f1")])
+        new = L.Ledger.from_dict(old.to_dict())
+        new.revision = "r1"
+        with self.assertRaises(L.LedgerError):
+            new.reclassify("table", "exact", "nothing changes")
+        new.reclassify("table", "approximate", "never compared with a build")
+        new.declare("f1", "exact", "unresolved", "range was wrong", [(200, 210)])   # only part of it is declared
+        for entry in new.ranges:
+            if entry["label"] == "f1" and entry["start"] == 200:
+                entry["status"] = "unresolved"
+        self.assertEqual(new.ranges[0]["status"], "approximate")
+        self.assertEqual(new.compare(old), {
+            "revision": ["r0", "r1"],
+            "regressions": [{"label": "f1", "bytes": [(210, 260)]}],
+            "reclassified": [{"label": "f1", "bytes": [(200, 210)]}, {"label": "table", "bytes": [(0, 100)]}], "gains": []})
+        self.assertEqual(new.summary()["reclassifications"], 2)
+        loaded = L.Ledger.from_dict(json.loads(json.dumps(new.to_dict())))
+        self.assertEqual(loaded.reclassifications, new.reclassifications)
+        self.assertEqual(loaded.compare(old)["reclassified"], new.compare(old)["reclassified"])
+        with self.assertRaises(L.LedgerError):
+            new.declare("f2", "exact", "unresolved", "", [(0, 10)])
+
     def test_round_trip_and_validation(self):
         value = build("r1", [(0, 100, "code", "authored", "exact", "f1", ".local/x.json")])
         value.add(0, 100, "code", "authored", "exact", "f1", ".local/x.json")  # duplicate is ignored
+        for kind in ("import", "reloc", "alignment", "overlay"):
+            value.add(700, 720, kind, "linker", "unresolved", kind)
         self.assertEqual(L.Ledger.from_dict(json.loads(json.dumps(value.to_dict()))).to_dict(), value.to_dict())
         with tempfile.TemporaryDirectory() as tmp:
             path = value.save(Path(tmp) / "ledgers")

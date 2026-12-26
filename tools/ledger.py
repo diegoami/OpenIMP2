@@ -1,11 +1,14 @@
 """Private range ledger: who owns every byte of one target build, per source revision.
 
 A ledger is keyed by the target's SHA-256 and the source revision it describes. Ranges
-carry a kind (code, data, stub, padding, header, resource, unknown), an origin (authored
-source, library, runtime, linker, resource, unknown), a status (exact, approximate,
-unresolved), a label and an evidence reference. Overlapping ownership and aliases are
-reported rather than merged. Comparing two ledgers of the same target lists regressions
-(exact bytes that lost exact coverage) and gains. Uncovered bytes stay visible as gaps.
+carry a kind (code, data, stub, padding, header, resource, import, reloc, alignment,
+overlay, unknown), an origin (authored source, library, runtime, linker, resource,
+unknown), a status (exact, approximate, unresolved), a label and an evidence reference.
+Overlapping ownership and aliases are reported rather than merged, and bytes are also
+counted once per status. Comparing two ledgers of the same target lists regressions
+(exact bytes that lost exact coverage) and gains. A status that is lowered deliberately
+must be declared with its reason (reclassify); a comparison reports declared bytes as
+reclassified, apart from regressions. Uncovered bytes stay visible as gaps.
 
 Ledgers are evidence and stay private. Standard library only.
 """
@@ -13,9 +16,10 @@ Ledgers are evidence and stay private. Standard library only.
 import json
 from pathlib import Path
 
-KINDS = ("code", "data", "stub", "padding", "header", "resource", "unknown")
+KINDS = ("code", "data", "stub", "padding", "header", "resource", "import", "reloc", "alignment", "overlay", "unknown")
 ORIGINS = ("authored", "library", "runtime", "linker", "resource", "unknown")
 STATUSES = ("exact", "approximate", "unresolved")
+RANK = {"unresolved": 0, "approximate": 1, "exact": 2}
 SCHEMA = "openimp2-ledger-1"
 
 
@@ -35,7 +39,7 @@ class Ledger:
         if not isinstance(revision, str) or not revision:
             raise LedgerError("revision must name the source revision.")
         self.target, self.revision, self.ranges = dict(target), revision, []
-        self.regions = []
+        self.reclassifications, self.regions = [], []
         for start, end, name in regions:
             if not 0 <= start < end <= target["size"]:
                 raise LedgerError("Region %s lies outside the target." % name)
@@ -54,6 +58,28 @@ class Ledger:
         if entry not in self.ranges:
             self.ranges.append(entry)
         return entry
+
+    def reclassify(self, label, status, reason):
+        """Lower the status of a label's ranges and declare the correction with its reason."""
+        current = {entry["status"] for entry in self.ranges if entry["label"] == label}
+        if len(current) != 1 or RANK[status] >= RANK[next(iter(current))]:
+            raise LedgerError("A reclassification lowers one status of the label %r." % label)
+        spans = sorted({(entry["start"], entry["end"]) for entry in self.ranges if entry["label"] == label})
+        for entry in self.ranges:
+            if entry["label"] == label:
+                entry["status"] = status
+        self.declare(label, next(iter(current)), status, reason, spans)
+
+    def declare(self, label, was, status, reason, spans):
+        """Declare that bytes exact under a label in the previous revision lost that status deliberately.
+
+        Used when a ledger is rebuilt with the corrected ranges instead of loading the
+        previous one: the spans are those the label held before.
+        """
+        if not reason or not spans or any(not 0 <= low < high <= self.target["size"] for low, high in spans):
+            raise LedgerError("A declared reclassification needs a reason and byte spans inside the target.")
+        self.reclassifications.append({"label": label, "from": was, "to": status,
+                                       "bytes": [[low, high] for low, high in spans], "reason": reason})
 
     def _sorted(self, status=None):
         return sorted((r for r in self.ranges if status is None or r["status"] == status), key=lambda r: (r["start"], r["end"]))
@@ -88,7 +114,16 @@ class Ledger:
             "overlap_bytes": sum(high - low for low, high, _, _ in overlaps), "overlaps": len(overlaps),
             "alias_groups": sum(1 for labels in aliases.values() if len(labels) > 1),
             "target_bytes": self.target["size"],
+            "unique_bytes_by_status": {
+                status: self._union_bytes([(r["start"], r["end"]) for r in self.ranges if r["status"] == status])
+                for status in STATUSES},
+            "exact_origins": sorted({r["origin"] for r in self.ranges if r["status"] == "exact"}),
+            "reclassifications": len(self.reclassifications),
         }
+
+    @staticmethod
+    def _union_bytes(spans):
+        return sum(high - low for low, high in _union(spans))
 
     def target_overlap_free_bytes(self):
         """Bytes covered by at least one range, counted once."""
@@ -99,14 +134,19 @@ class Ledger:
                        if r["status"] == "exact" and (label is None or r["label"] == label)])
 
     def compare(self, other):
-        """Regressions and gains against another ledger of the same target.
+        """Regressions, declared reclassifications and gains against another ledger of the same target.
 
         Bytes count, not labels: a range that is still exact under a new label is no
-        regression. Each label reports the exact bytes it lost or gained.
+        regression. Each label reports the exact bytes it lost or gained; bytes whose
+        lost status this revision declares (reclassify, declare) are reclassified, not
+        regressions.
         """
         if self.target != other.target:
             raise LedgerError("Ledgers describe different targets.")
-        result = {"revision": [other.revision, self.revision], "regressions": [], "gains": []}
+        result = {"revision": [other.revision, self.revision], "regressions": [], "reclassified": [], "gains": []}
+        declared = {}
+        for item in self.reclassifications:
+            declared.setdefault(item["label"], []).extend(tuple(span) for span in item["bytes"])
         before_all = _union([(r["start"], r["end"]) for r in other.ranges if r["status"] == "exact"])
         after_all = self.exact_cover()
         lost_all, gained_all = _subtract(before_all, after_all), _subtract(after_all, before_all)
@@ -114,6 +154,11 @@ class Ledger:
         for label in sorted(labels):
             lost = _intersect(other.exact_cover(label), lost_all)
             gained = _intersect(self.exact_cover(label), gained_all)
+            if label in declared:
+                declared_bytes = _intersect(lost, declared[label])
+                if declared_bytes:
+                    result["reclassified"].append({"label": label, "bytes": declared_bytes})
+                lost = _subtract(lost, declared_bytes)
             if lost:
                 result["regressions"].append({"label": label, "bytes": lost})
             if gained:
@@ -122,7 +167,8 @@ class Ledger:
 
     def to_dict(self):
         return {"schema": SCHEMA, "target": self.target, "revision": self.revision,
-                "regions": [list(region) for region in self.regions], "ranges": self.ranges}
+                "regions": [list(region) for region in self.regions], "ranges": self.ranges,
+                "reclassifications": self.reclassifications}
 
     @classmethod
     def from_dict(cls, data):
@@ -131,6 +177,8 @@ class Ledger:
         ledger = cls(data["target"], data["revision"], [tuple(region) for region in data["regions"]])
         for entry in data["ranges"]:
             ledger.add(**entry)
+        for item in data.get("reclassifications", []):
+            ledger.declare(item["label"], item["from"], item["to"], item["reason"], [tuple(span) for span in item["bytes"]])
         return ledger
 
     def save(self, folder):
