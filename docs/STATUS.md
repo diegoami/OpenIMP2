@@ -7,7 +7,7 @@ produced a number; raw evidence stays in the private ledger under `.local/`.
 
 | Measure | Status | Result | Method |
 | --- | --- | --- | --- |
-| Function discovery | measured | 16 027 eligible entries; function bodies cover 2 068 664 of the 2 242 233 code bytes that are not padding (92.3%). The M1 estimate, which took runs of 8 padding bytes or more as padding, gave 89% | `classify.py`, [REPORT-M1 §3](REPORT-M1.md#3-decompiler-baseline) |
+| Function discovery | measured | 16 027 eligible entries; function bodies cover 2 068 664 of the 2 242 233 code bytes that are not padding (92.3%) when the jump-table targets are seeded before the analysis. With the start of every undiscovered code stretch seeded as well, a third configuration: 19 720 entries and 2 177 815 of 2 243 051 such bytes (97.1%), leaving 26 006 bytes in 488 stretches. The M1 estimate, which took runs of 8 padding bytes or more as padding, gave 89% | `classify.py`, [REPORT-M1 §3](REPORT-M1.md#3-decompiler-baseline), [third configuration](#a-third-analysis-configuration) |
 | Symbol attribution | measured | 5 986 of 16 027 entries named (37.3%); 415 of them carry several candidate names | [REPORT-M1 §4](REPORT-M1.md#4-symbol-attribution) |
 | Symbol confidence | measured | 8 of 12 reviewed placements consistent with behavior; 2 of 60 automatic string checks corroborated | manual review, seeded sample |
 | Type and structure evidence | measured for two modules | the first module's two classes typed from decorated names and code: 21 signatures, member layouts (16 and 36 bytes), the base classes and the vtable slot counts (14 and 19); eight file-scope objects of that unit known by size and initializer only. The second module's class typed from its decorated names, its runtime-class record and its vtable: 24 bytes, 12 slots, on a 20-byte base class; five file-scope objects known by size and initializer only | map names, runtime-class records, vtables, disassembly |
@@ -275,6 +275,40 @@ python3 tools/classify.py --exe "<pinned executable>" --functions <baseline func
 python3 tools/reconcile.py --classification <private listing.json> --ledger <ledger.json> \
     --out <private reconciliation.json> --summary <public summary.json>
 ```
+
+### A third analysis configuration
+
+The baseline analysis (configuration A) finds function entries by itself; configuration B
+additionally defines a function at every target of the jump table before the analysis
+starts. A third configuration, C, also defines one at the start of each of the 4 147
+undiscovered code stretches (`tools/ghidra/run_baseline.py --seed-ilt --seed-file`). Under
+this linker's layout a stretch that is not padding begins after padding or filler, so its
+first byte is where a function starts. The script created 3 906 functions there (236
+addresses already had one, 5 could not be disassembled).
+
+| | A: default | B: jump table seeded | C: B and stretch starts seeded |
+| --- | --- | --- | --- |
+| Analyzer-defined functions | 13 581 | 15 793 | 19 720 |
+| Eligible entries with the jump table | — | 16 027 | 19 954 |
+| Body bytes over code bytes that are not padding | 89% (M1 estimate) | 2 068 664 of 2 242 233 (92.3%) | 2 177 815 of 2 243 051 (97.1%) |
+| Undiscovered code | — | 134 339 bytes in 4 147 stretches | 26 006 bytes in 488 stretches |
+| Decompiled without error or timeout | 13 580 | 15 787 | 19 708 |
+
+**What the new entries are.** 3 939 entries are new and 12 of B disappeared inside larger
+bodies. The new ones behave like code: they open with the usual first instructions of small
+functions and initializers (`mov` of an address or a constant, zeroing, exception frames,
+floating-point loads) and end in a return or a tail jump. Of 423 library functions known by
+their bytes that B had not defined, 315 now have exactly the known size.
+
+**Limits.** 7 new entries fail to decompile and 26 are at most two bytes long. Where the
+image has no padding between functions, in library-like regions, a seeded entry covers a
+whole run of functions: the largest new body is 21 983 bytes. So C finds code more
+completely than it finds functions.
+
+**Reproduced on two sites.** The pass ran on the second site and here with the same Ghidra
+and JDK versions: identical entry sets and sizes; one body of 29 KB timed out on one site
+and decompiled on the other. The measures of the ledger and of the build report stay on
+configuration B; C is reported beside them, with its definition.
 
 ## Libraries, run-time, imports, resources and build inputs (M5 C2)
 

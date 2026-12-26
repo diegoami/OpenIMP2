@@ -109,6 +109,21 @@ class CommandTests(unittest.TestCase):
             seeded, _ = rb.command(GHIDRA, Path("/p"), "Proj", Path("/e/game.exe"), Path("/o"), 30, "3G", 4, True)
         self.assertEqual(seeded[seeded.index("-preScript") + 1], "SeedIlt.java")
         self.assertLess(seeded.index("-preScript"), seeded.index("DecompBaseline.java"))
+        with tempfile.TemporaryDirectory() as tmp:
+            seeds = Path(tmp) / "seeds.txt"
+            seeds.write_text("# comment\n004996b0\n\n0x49b6c0 # trailing comment\n499770\n", encoding="utf-8")
+            self.assertEqual(rb.count_seeds(seeds), 3)
+            seeds.write_text("not an address\n", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                rb.count_seeds(seeds)
+            with mock.patch.dict(rb.os.environ, HEAP_ENV, clear=True):
+                both, _ = rb.command(GHIDRA, Path("/p"), "Proj", Path("/e/game.exe"), Path("/o"), 30, "3G", 4, True, seeds)
+                only, _ = rb.command(GHIDRA, Path("/p"), "Proj", Path("/e/game.exe"), Path("/o"), 30, "3G", 4, False, seeds)
+        scripts = [both[index + 1] for index, item in enumerate(both) if item == "-preScript"]
+        self.assertEqual(scripts, ["SeedIlt.java", "SeedAddresses.java"])
+        self.assertEqual(both[both.index("SeedAddresses.java") + 1], str(seeds))
+        self.assertLess(both.index("SeedAddresses.java"), both.index("DecompBaseline.java"))
+        self.assertEqual([only[index + 1] for index, item in enumerate(only) if item == "-preScript"], ["SeedAddresses.java"])
 
     def test_requires_java(self):
         with mock.patch.dict(rb.os.environ, {}, clear=True), mock.patch.object(rb.shutil, "which", lambda name: None):

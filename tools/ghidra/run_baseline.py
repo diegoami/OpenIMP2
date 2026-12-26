@@ -2,7 +2,8 @@
 
 Creates a disposable analysis project in a private folder, imports the executable,
 runs the standard auto-analysis and the DecompBaseline post-script, and prints the
-aggregate report. Logs, the project and the per-function listing stay in the output
+aggregate report. Before the analysis, functions can be defined at the targets of the
+incremental-link jump table (--seed-ilt) and at the addresses of a file (--seed-file). Logs, the project and the per-function listing stay in the output
 folder; nothing is written next to the executable, which is only read.
 
 Exit codes: 0 completed, 2 usage or environment error, 4 analysis did not produce a report,
@@ -33,7 +34,18 @@ def find_ghidra(explicit):
     return Path(found).resolve().parent.parent if found else None
 
 
-def command(ghidra, project_dir, name, exe, out, timeout, heap, max_cpu, seed_ilt=False):
+def count_seeds(path):
+    """Return the number of addresses in a seed file: one hexadecimal address per line, '#' starts a comment."""
+    count = 0
+    for raw in Path(path).read_text(encoding="utf-8").splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if line:
+            int(line[2:] if line[:2].lower() == "0x" else line, 16)
+            count += 1
+    return count
+
+
+def command(ghidra, project_dir, name, exe, out, timeout, heap, max_cpu, seed_ilt=False, seed_file=None):
     environment = dict(os.environ)
     java_home = environment.get("JAVA_HOME")
     if not java_home and not shutil.which("java"):
@@ -43,6 +55,8 @@ def command(ghidra, project_dir, name, exe, out, timeout, heap, max_cpu, seed_il
     args = [str(analyze), str(project_dir), name, "-import", str(exe), "-overwrite"]
     if seed_ilt:
         args += ["-preScript", "SeedIlt.java"]
+    if seed_file is not None:
+        args += ["-preScript", "SeedAddresses.java", str(seed_file)]
     args += ["-scriptPath", str(SCRIPTS), "-postScript", "DecompBaseline.java", str(out), str(timeout),
              "-log", str(out / "headless.log"), "-scriptlog", str(out / "script.log")]
     if max_cpu:
@@ -116,6 +130,8 @@ def main():
     parser.add_argument("--compare", type=Path, help="a previous baseline_full.json")
     parser.add_argument("--seed-ilt", action="store_true",
                         help="define functions from the incremental-link jump table before analysis")
+    parser.add_argument("--seed-file", type=Path,
+                        help="file of hexadecimal virtual addresses, one per line, to define as functions before the analysis")
     parser.add_argument("--fresh", action="store_true", help="delete an existing project folder first")
     args = parser.parse_args()
     ghidra = find_ghidra(args.ghidra)
@@ -127,6 +143,16 @@ def main():
                      "Choose a private folder outside the checkout, for example ~/openimp2-ghidra/run1.")
     if not args.exe.is_file():
         parser.error("Select one existing executable file.")
+    seeded = None
+    if args.seed_file is not None:
+        if not args.seed_file.is_file():
+            parser.error("Seed file does not exist.")
+        try:
+            seeded = count_seeds(args.seed_file)
+        except ValueError:
+            parser.error("Seed file: one hexadecimal virtual address per line.")
+        if not seeded:
+            parser.error("Seed file holds no address.")
     if args.out.resolve().is_relative_to(args.exe.resolve().parent):
         parser.error("Keep the output folder outside the executable's folder.")
     if args.fresh and args.project_dir.exists():
@@ -136,7 +162,8 @@ def main():
     args.project_dir.mkdir(parents=True, exist_ok=True)
     args.out.mkdir(parents=True, exist_ok=True)
     invocation, environment = command(ghidra, args.project_dir, args.name, args.exe, args.out.resolve(),
-                                      args.timeout, args.heap, args.max_cpu, args.seed_ilt)
+                                      args.timeout, args.heap, args.max_cpu, args.seed_ilt,
+                                      args.seed_file.resolve() if args.seed_file is not None else None)
     if invocation is None:
         parser.error(environment)
     started = time.time()
@@ -158,7 +185,8 @@ def main():
     report = json.loads(report_path.read_text(encoding="utf-8"))
     report["ghidra"]["heap"] = args.heap
     report["configuration"] = {"analysis": "Ghidra default auto-analysis",
-                               "pre_script": "SeedIlt.java" if args.seed_ilt else None}
+                               "pre_script": "SeedIlt.java" if args.seed_ilt else None,
+                               "seeded_addresses": seeded}
     report["wall_seconds"] = round(time.time() - started, 1)
     report_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps(aggregate(report), indent=2, sort_keys=True))

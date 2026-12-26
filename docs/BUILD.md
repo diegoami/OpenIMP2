@@ -43,7 +43,7 @@ Observed facts come from the pinned executable and its linker map, read with the
 | i686-w64-mingw32-gcc | 13-win32 | 32-bit PE | fixture builds; deterministic with `-Wl,--no-insert-timestamp` |
 | gcc | 15.2.0 | x86-64 ELF | fixture builds where no PE compiler exists |
 | Visual Studio 2026 Community | 18.11.12306, MSVC 14.51.36231, Windows SDK 10.0.26100.0 | x86 and x64 PE (`vcvars32.bat`), MFC available | modern-compiler comparisons; reproduces simple function bodies but not padding or link layout |
-| Ghidra | 12.2 PUBLIC on JDK 25.0.5.1 | analysis | [decompiler baseline](REPORT-M1.md#3-decompiler-baseline) |
+| Ghidra | 12.2 PUBLIC on JDK 25.0.5.1 | analysis | [decompiler baseline](REPORT-M1.md#3-decompiler-baseline); function entries can be seeded before the analysis (`--seed-ilt`, `--seed-file`) |
 | GNU binutils | 2.46 | PE32 (objdump) | cross-checks |
 | Visual C++ 5.0 + VS97 SP3 | `LINK` 5.10.7303, `C2` 11.00.7303, `C1XX` 11.00.7303, `C1` 11.00.7113, `CL` 11.00.7022 | x86 PE, run under Wine 10 from a private folder | **the reference toolchain** (see below) |
 
