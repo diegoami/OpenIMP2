@@ -90,6 +90,20 @@ The linker's output also depends on the C run-time it runs on (it sorts import n
 folds identical functions with a library `qsort`), so final links must use the period
 `MSVCRT.DLL` rather than Wine's built-in one.
 
+**Repeated on a second site.** The procedure was repeated in an isolated cloud machine with
+another Linux distribution and another Wine version. The toolchain was assembled again from
+the original packages and checked file by file against recorded digests (2 116 files, no
+difference), and the same module gave the same results: its linked image differs from the
+local one in two bytes of 337 408, both in the timestamp field. Two facts came with it:
+
+- The object file embeds the path of its source. Objects built from different paths differ
+  in their symbol and string tables and grow with the length of that path, while the bytes
+  of every function stay the same. So objects are compared function by function; the linked
+  image is the stable output.
+- At that site the link failed under the NT-flavoured Windows versions of Wine and succeeded
+  with the Windows version set to `win98` (observed there with Wine 9.0; the local
+  environment, Wine 10, did not need it).
+
 **Facts about this compiler and linker, observed while reproducing one module.**
 
 - Functions are emitted in source order, each in its own COMDAT section, and the linker
@@ -107,6 +121,9 @@ folds identical functions with a library `qsort`), so final links must use the p
   class is not emitted at all when every use is inlined.
 - Identical branches are merged but the comparison that selected them is left behind as a
   dead flag-setting instruction.
+- The linker places zero bytes before a vtable. They are in no section of any object file
+  and appear in the linked output only, so they are of linker origin; by what rule their
+  number is chosen (8, 16 or 24 were observed) is not established.
 - Comparing a function in the object file masks exactly the positions in its relocation
   table (`check_function.py --object`, `tools/coff.py`); comparing a data object in a
   linked image masks the fields the target's base relocation table lists
