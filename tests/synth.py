@@ -94,3 +94,22 @@ def build_pe32(timestamp=0x20000000, linker=(6, 0), image_base=0x400000, machine
             idata += struct.pack("<IIHHIIIIIII", 0, 0, 0, 0, 0, export_functions, export_functions, 0, 0, 0, 0)
         image += idata.ljust(0x200, b"\0")
     return bytes(image) + trailing
+
+
+def build_coff(text, symbols, relocations):
+    """Return an invented COFF object with one .text section.
+
+    symbols: [(name, offset, is_function)]; relocations: [(offset, kind)].
+    """
+    section_table = 20
+    raw = section_table + 40
+    reloc = raw + len(text)
+    symbol_table = reloc + 10 * len(relocations)
+    header = struct.pack("<HHIIIHH", 0x14C, 1, 0, symbol_table, len(symbols) + 1, 0, 0x0104)
+    section = b".text\0\0\0" + struct.pack("<IIIIIIHHI", 0, 0, len(text), raw, reloc, 0, len(relocations), 0, 0x60500020)
+    table = struct.pack("<8sIhHBB", b".text", 0, 1, 0, 3, 0)  # section symbol (static, section 1)
+    table += b"".join(struct.pack("<8sIhHBB", name.encode(), offset, 1, 0x20 if function else 0, 2, 0)
+                      for name, offset, function in symbols)
+    table += struct.pack("<I", 4)
+    relocs = b"".join(struct.pack("<IIH", offset, 0, kind) for offset, kind in relocations)
+    return header + section + text + relocs + table

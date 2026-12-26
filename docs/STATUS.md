@@ -67,10 +67,14 @@ exact in both; the two host executables differ in a single byte, the link timest
   start of `.text`, and each function sits in a 32-byte slot: code, `NOP` padding to 16
   bytes, then `INT3` fill — the game's exact layout. **The five complete slots are
   byte-identical: a contiguous 160-byte region of the target reproduced from source.**
-- The constructor is identical in all 23 bytes outside its 4-byte vtable address, an
-  immediate that depends on the final link. The game stores the vtable pointer before the
-  members, which shows the original assigned them in the constructor body rather than in an
-  initializer list. This is a diagnostic result, not exact credit.
+- Three further members are identical outside the bytes the linker fills in: the
+  constructor (23 of 23 bytes outside its vtable address), the runtime-class getter (2 of 2
+  outside the data address) and the compiler-generated deleting destructor (22 of 22 outside
+  its two call targets). These come straight from the compiler's object file with
+  `check_function.py --object`, which takes the masked positions from the object's own
+  relocation table. They are diagnostics, not exact credit. The constructor's instruction
+  order also shows the original assigned its members in the constructor body rather than in
+  an initializer list.
 
 **Earlier result with a modern compiler.** MSVC 2026 reproduced the same five code bodies,
 but padded with `INT3` instead of `NOP` and produced no jump table or slot gaps. That

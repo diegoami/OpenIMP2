@@ -17,8 +17,9 @@ import subprocess
 import sys
 
 try:
-    from tools import peinfo
+    from tools import coff, peinfo
 except ImportError:  # run as a script from any working directory
+    import coff
     import peinfo
 
 PADDING = {0x90, 0xCC, 0x00}
@@ -84,9 +85,22 @@ def compare(target_bytes, built_bytes, masks=()):
             "exact_outside_masks": bool(unmasked) and len(built) == length and equal_unmasked == len(unmasked)}
 
 
-def check(target, start, end, build, symbol=None, nm=None, build_range=None, masks=()):
-    """Compare target[start:end] with the built function; return the report and the bytes."""
+def check(target, start, end, build, symbol=None, nm=None, build_range=None, masks=(), object_file=None):
+    """Compare target[start:end] with the built function; return the report and the bytes.
+
+    With object_file, the built side comes from the compiler's object file and the masks are
+    the linker relocations of that function.
+    """
     target_bytes, target_image = read_range(target, start, end)
+    if object_file:
+        built_bytes, masks = coff.ObjectFile(object_file).function(symbol, end - start)
+        built_start = 0
+        report = compare(target_bytes, built_bytes, masks)
+        report.update({"target": {"start": "%08x" % start, "end": "%08x" % end, "sha256": None},
+                       "build": {"object": "yes", "symbol": symbol, "relocations": len(masks)},
+                       "target_stripped": len(target_bytes.rstrip(bytes(PADDING))),
+                       "built_stripped": len(built_bytes.rstrip(bytes(PADDING)))})
+        return report, target_bytes, built_bytes
     if build_range:
         built_start, built_end = (int(part, 16) for part in build_range.split(":"))
     else:
@@ -108,23 +122,26 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--target", type=Path, required=True)
     parser.add_argument("--range", required=True, help="START:END virtual addresses in the target")
-    parser.add_argument("--build", type=Path, required=True)
+    parser.add_argument("--build", type=Path, help="built PE image (not needed with --object)")
     parser.add_argument("--symbol", help="function symbol to locate in the build")
     parser.add_argument("--nm", default="i686-w64-mingw32-nm", help="nm-style command for the build")
     parser.add_argument("--build-range", help="START:END in the build instead of a symbol")
     parser.add_argument("--out", type=Path, help="private JSON report including both byte strings")
     parser.add_argument("--mask", action="append", default=[], help="OFFSET:LEN of link-dependent bytes (diagnostic only)")
+    parser.add_argument("--object", type=Path, help="compiler object file holding the function (masks = its relocations)")
+    parser.add_argument("--object-symbol", help="symbol of the function in the object (default: --symbol)")
     args = parser.parse_args()
-    if not args.symbol and not args.build_range:
-        parser.error("Give --symbol or --build-range.")
+    if not (args.symbol or args.build_range or args.object) or not (args.build or args.object):
+        parser.error("Give --symbol, --build-range or --object, plus --build or --object.")
     try:
         masks = [tuple(int(part, 16) for part in item.split(":")) for item in args.mask]
     except ValueError:
         parser.error("--mask takes OFFSET:LEN pairs.")
     try:
         start, end = (int(part, 16) for part in args.range.split(":"))
-        report, target_bytes, built_bytes = check(args.target, start, end, args.build, args.symbol, args.nm,
-                                                  args.build_range, masks)
+        report, target_bytes, built_bytes = check(args.target, start, end, args.build,
+                                                  args.object_symbol or args.symbol, args.nm, args.build_range, masks,
+                                                  args.object)
     except ValueError as exc:
         parser.error(str(exc))
     except (OSError, LookupError):
@@ -132,6 +149,9 @@ def main():
         return 3
     except peinfo.PEError:
         parser.error("Both files must be PE images.")
+    except coff.CoffError as exc:
+        print("Object file: %s" % exc, file=sys.stderr)
+        return 3
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(report | {"target_bytes": target_bytes.hex(), "built_bytes": built_bytes.hex()},
