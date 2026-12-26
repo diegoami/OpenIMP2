@@ -1,12 +1,12 @@
 # OpenIMP2
 
-OpenIMP2 studies the Windows release of *Imperialism II: Age of Exploration* through reproducible decompilation research. The first milestone is a build-specific answer to a narrow question. **How much information does the shipped linker map actually recover, and how confident can we be in those names?**
+OpenIMP2 aims for a **full matching decompilation** of one identified Windows GOG release of *Imperialism II: Age of Exploration*. The goal is a reproducible build from source whose executable matches the reference byte for byte. The feasibility report in issue #7 is the first checkpoint. Work continues through matching and independent verification.
 
-[Research plan](docs/PLAN.md) · [Issue queue](https://github.com/diegoami/OpenIMP2/issues) · [Local session prompt](docs/LOCAL_SESSION.md) · [Rights and provenance](NOTICE.md)
+[Matching roadmap](docs/PLAN.md) · [Issue queue](https://github.com/diegoami/OpenIMP2/issues) · [Local session prompt](docs/LOCAL_SESSION.md) · [Rights and provenance](NOTICE.md)
 
 ## State of the project
 
-The repository starts with a read-only inventory tool and synthetic tests. The local build, map availability and analysis results remain unverified. No engine, game files or playable build are included. Gameplay changes, ports and bot integration are outside this milestone.
+The repository starts with a read-only inventory tool and synthetic tests. The local build, map availability and analysis results remain unverified. No engine, game files or playable build are included. Gameplay changes, ports and bot integration are outside the matching project.
 
 ## First run on Windows
 

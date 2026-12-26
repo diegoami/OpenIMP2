@@ -96,3 +96,38 @@ Depends on #1, #2, #3, #4, #5, #6.
 ## Verification for every issue
 
 Record commands, test outcomes and remaining uncertainties. Use synthetic fixtures for public tests. Keep all commercial files, generated listings, manual content and machine-specific paths local.
+
+## Continuing after issue #7
+
+The following IDs are repository tasks. Use them in the private session log and local commit subjects. The [roadmap](PLAN.md) defines the acceptance criteria for each stage. Start independent tasks early when their inputs are ready.
+
+### M2 · Build and comparison
+
+- [ ] **B1** Record available tools and a versioned build manifest. Distinguish observed settings from guesses.
+- [ ] **B2** Demonstrate two identical clean builds of an original multi-file fixture. Document the command and inputs.
+- [ ] **B3** Verify that raw comparisons detect byte changes, shifted or truncated data, extra bytes and missing files. Keep diagnostic normalization separate.
+- [ ] **B4** Define a private range ledger keyed by target ID and revision. Test it with aliases, gaps, overlaps and a deliberately regressing fixture.
+
+### M3 · First exact function
+
+- [ ] **F1** Record one candidate range, evidence for its boundaries, dependencies and unresolved assumptions.
+- [ ] **F2** Compare the complete linked function from source against the pinned target and retain a reproducible local check.
+- [ ] **F3** Repeat from a clean build. Record pass or first difference, then update the ledger. Only exact results count.
+
+### M4 · Module cycle
+
+- [ ] **U1** Select one module and enumerate all known code, data, cross-references and uncertain ranges.
+- [ ] **U2** Track the source and build origin of each range. Resolve dependencies and recheck all previous exact results after shared changes.
+- [ ] **U3** Verify the complete linked module. Reopen any regressed ranges. Repeat for the next unverified module.
+
+### M5 · Complete coverage
+
+- [ ] **C1** Reconcile the module ledger with every section and the full file length. Explain gaps, overlapping ownership and zero-filled memory.
+- [ ] **C2** Account for runtime, libraries, resources and linker-produced regions. Audit build inputs for placeholders and copied reference bytes.
+- [ ] **C3** Confirm source coverage, exact byte counts and regressions independently. Track residual differences by region until resolved.
+
+### M6 · Final verification
+
+- [ ] **V1** Freeze the revision, toolchain, local input manifest and clean-build procedure. Confirm the reference is only used for comparison.
+- [ ] **V2** Verify identical lengths, SHA-256 digests and raw bytes in two clean builds from separate checkouts.
+- [ ] **V3** Obtain independent reproduction and record the evidence. Keep this item pending until verified. Return any mismatch to its owning stage.
