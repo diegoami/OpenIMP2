@@ -16,7 +16,8 @@ Observed facts come from the pinned executable and its linker map, read with the
 | Linker version 5.10 | PE optional header | `fingerprint.py` |
 | TimeDateStamp 1999-06-04 (UTC) | PE header | `fingerprint.py` |
 | Rich header: 10 objects stamped product 0x13 build 8034, 903 objects unstamped | DOS stub area | `peinfo.py` |
-| `.text` begins with 7 846 five-byte `jmp rel32` stubs (incremental-link table) | code bytes | `coverage.py` |
+| `.text` begins with five `INT3` bytes and then 7 846 five-byte `jmp rel32` stubs (incremental-link table); 39 245 `INT3` bytes follow the table | code bytes | `coverage.py`, `classify.py` |
+| The file ends with the `.reloc` section's raw data (no trailing bytes); five sections carry 1 722 bytes of file-alignment fill beyond their virtual sizes, all zero; `.data` declares 70 468 zero-initialized bytes beyond its raw data | section table | `classify.py` |
 | Sections `.text .rdata .data .idata .rsrc .reloc`; 16-byte function alignment with `CC`/`90` padding | section table, disassembly | `peinfo.py` |
 | Map lists `nafxcw` (MFC), `libcmt`/`libcimt` (CRT) as static libraries, plus `dxguid`, `strmbase` and system import libraries | linker map | `mapsum.py` |
 | Map segments named `.text$AFX_*`, `.text$x`, `.rdata$r`, `.xdata$x`, `.CRT$XC*` | linker map | `mapsum.py` |
@@ -138,11 +139,25 @@ difference but is never exact credit. A missing input exits with `3`.
 ## Range ledger
 
 `tools/ledger.py` keeps a private ledger per target digest and source revision. Every range
-of the image is recorded with a kind (code, data, stub, padding, header, resource), an origin
-(authored source, library, runtime, linker, resource), a status (`exact`, `approximate`,
-`unresolved`), a label and an evidence reference. Overlaps and aliases are reported, never
-merged; uncovered bytes stay visible as gaps; comparing two revisions lists regressions and
-gains per label. Ledgers and their evidence live under `.local/`.
+of the image is recorded with a kind (code, data, stub, padding, header, resource, import,
+reloc, alignment, overlay), an origin (authored source, library, runtime, linker, resource),
+a status (`exact`, `approximate`, `unresolved`), a label and an evidence reference. Overlaps
+and aliases are reported, never merged; uncovered bytes stay visible as gaps; comparing two
+revisions lists regressions and gains per label. Ledgers and their evidence live under
+`.local/`.
+
+`exact` means raw equality with a source-built output, established by a comparison tool.
+Nothing else earns it: the linker-produced jump table is `approximate`, because its stubs
+hold addresses that depend on the link. A status that is lowered deliberately is declared in
+the ledger with its reason (`reclassify`); a comparison then reports those bytes as
+reclassified, apart from regressions, so an accounting correction never passes for a build
+change nor hides one.
+
+`tools/ledger_base.py` builds the part of a ledger that needs no private evidence from the
+executable and the function listing (layout, jump table, function bodies), and
+`tools/reconcile.py` checks a ledger against the whole-file classification of
+`tools/classify.py`: each range's kind against the classes of its bytes, each byte counted
+once by status and origin, uncovered bytes by class.
 
 ## Constraints on exact matching
 

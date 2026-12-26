@@ -192,7 +192,10 @@ different tool versions or inputs.
 4. **How accurate are realigned names locally?** Needed: a larger reviewed sample, and an
    alignment that models single inserted functions without paying a full breakpoint.
 5. **What is in the 250 KB of non-padding code outside function bodies even after seeding?**
-   Needed: a disassembly survey of those regions.
+   Needed: a disassembly survey of those regions. *Later measurement:* the whole-file
+   classification puts it at 134 339 bytes in 4 147 stretches, mostly whole functions the
+   analyzer did not define ([STATUS.md](STATUS.md#whole-file-classification-m5-c1)); what
+   they are is still open.
 6. **Types.** Nothing is known about structures or signatures; vtables in `.rdata` are the
    obvious next evidence.
 

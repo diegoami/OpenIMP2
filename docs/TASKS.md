@@ -122,7 +122,7 @@ The following IDs are repository tasks. Use them in the private session log and 
 
 ### M5 · Complete coverage
 
-- [ ] **C1** Reconcile the module ledger with every section and the full file length. Explain gaps, overlapping ownership and zero-filled memory.
+- [x] **C1** Reconcile the module ledger with every section and the full file length. Explain gaps, overlapping ownership and zero-filled memory. Done ([STATUS.md](STATUS.md#whole-file-classification-m5-c1)): every file byte is classified; the ledger's 937 092 uncovered bytes are padding and undiscovered code, named by class; all overlaps are layered or contained ranges; 70 468 bytes of zero-initialized memory are accounted apart from the file.
 - [ ] **C2** Account for runtime, libraries, resources and linker-produced regions. Audit build inputs for placeholders and copied reference bytes.
 - [ ] **C3** Confirm source coverage, exact byte counts and regressions independently. Track residual differences by region until resolved.
 

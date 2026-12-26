@@ -7,7 +7,7 @@ produced a number; raw evidence stays in the private ledger under `.local/`.
 
 | Measure | Status | Result | Method |
 | --- | --- | --- | --- |
-| Function discovery | measured | 16 027 eligible entries; bodies cover 2 068 915 of about 2 318 900 non-padding code bytes (89%) | [REPORT-M1 §3](REPORT-M1.md#3-decompiler-baseline) |
+| Function discovery | measured | 16 027 eligible entries; function bodies cover 2 068 664 of the 2 242 233 code bytes that are not padding (92.3%). The M1 estimate, which took runs of 8 padding bytes or more as padding, gave 89% | `classify.py`, [REPORT-M1 §3](REPORT-M1.md#3-decompiler-baseline) |
 | Symbol attribution | measured | 5 986 of 16 027 entries named (37.3%); 415 of them carry several candidate names | [REPORT-M1 §4](REPORT-M1.md#4-symbol-attribution) |
 | Symbol confidence | measured | 8 of 12 reviewed placements consistent with behavior; 2 of 60 automatic string checks corroborated | manual review, seeded sample |
 | Type and structure evidence | measured for one module | both classes of the module typed from decorated names and code: 21 signatures, member layouts (16 and 36 bytes), the base classes and the vtable slot counts (14 and 19); eight file-scope objects of the unit known by size and initializer only; two classes reached from it typed in part (38 and at least 121 slots) | map names, runtime-class records, vtables, disassembly and the recompiled code agree |
@@ -16,8 +16,9 @@ produced a number; raw evidence stays in the private ledger under `.local/`.
 | Exact function matches | measured, not complete | **10 of 29** byte-identical to their target ranges in two clean linked builds. The other 19 are identical too outside 43 relocation sites (1 048 of 1 048 compared bytes over all 29), a diagnostic that is not exact credit | `module_evidence.py` |
 | Unique matching bytes | measured, not complete | **768** contiguous code bytes of the target in two blocks (473 code, 71 `NOP` padding, 224 `INT3` filler) and **58** data bytes; 1 046 of the module's 1 220 code bytes are equal | `module_evidence.py` |
 | Data coverage | measured for one module | 8 of 8 data objects of the module are in the linked output with a documented origin: two string literals, three floating-point constants and eight filler bytes byte-exact (58 bytes), two runtime-class records exact in their plain fields, two vtables of the expected size. Whole-program data: unknown | `module_evidence.py` |
+| Whole-file classification | measured | every one of the 4 024 320 file bytes is in exactly one of 14 classes; the 70 468 bytes of zero-initialized memory are accounted apart from the file | `classify.py`, `reconcile.py` |
 | Whole-file identity | not attempted | open: function and jump-table order, link-dependent addresses, library set, import rename, link timestamp | [BUILD.md](BUILD.md) |
-| Outstanding regressions | 0 | re-check after the shared declarations and compiler options changed: no previously exact byte lost coverage (39 396 bytes compared) | `ledger.py` |
+| Outstanding regressions | 0 | no exact byte lost coverage that was not declared (40 062 bytes compared). The jump table's 39 236 bytes were reclassified from exact to approximate: they had never been compared with a build | `ledger.py` |
 
 ## Toolchain (obtained 2026-12-26, after the M1 measurements)
 
@@ -164,16 +165,99 @@ The summary holds counts and byte totals only. After any change to a shared decl
 compiler option or a link input, the module is rebuilt twice and compared again; the ledger
 diff between revisions lists any exact byte that lost coverage.
 
+## Whole-file classification (M5 C1)
+
+`tools/classify.py` partitions the pinned file from its own layout, the jump table and the
+analyzer's function listing, and from the byte values of what is left in the code section.
+Every byte gets exactly one class, and the tool checks that the partition covers the file
+without gap or overlap. A class says what a byte is in the file, not who wrote it or whether
+a build reproduces it.
+
+| Class | Bytes | Share |
+| --- | --- | --- |
+| Headers: DOS stub with the Rich header, PE headers, section table | 664 | 0.02% |
+| Header fill up to the file alignment | 360 | 0.01% |
+| Code: jump table (7 846 stubs) | 39 230 | 1.0% |
+| Code: function bodies (15 793 listed functions) | 2 068 664 | 51.4% |
+| Code: `NOP` slot padding | 70 298 | 1.7% |
+| Code: `INT3` filler | 732 924 | 18.2% |
+| Code: undiscovered, claimed by no listed function | 134 339 | 3.3% |
+| Data: read-only (`.rdata`) | 370 685 | 9.2% |
+| Data: writable, on disk (`.data`) | 87 040 | 2.2% |
+| Imports (`.idata`) | 15 497 | 0.4% |
+| Resources | 265 745 | 6.6% |
+| Relocation records | 237 152 | 5.9% |
+| Section fill beyond the virtual sizes | 1 722 | 0.04% |
+| Trailing bytes after the last section | 0 | 0 |
+| **File** | **4 024 320** | 100% |
+
+**The code section.** Of its 3 045 888 bytes on disk, 67.9% lie in function bodies and
+26.4% are padding: `NOP` slot padding of at most 15 bytes after a function, and `INT3`
+filler of 16 bytes or more between functions or at the end of a stretch of code. 4.4% are
+undiscovered and 1.3% is the jump table. Five `INT3` bytes precede the table; 39 245 follow
+it before three unlisted functions of 21 bytes each and the first listed function body. A
+shorter `INT3` run inside a stretch of code is not counted as filler, and zero bytes are
+never padding.
+
+**Undiscovered bytes.** 134 339 bytes in 4 147 stretches. 77 404 of them lie in stretches
+of 64 bytes or more, whole functions the analyzer did not define, most likely because
+nothing it followed reaches them; the longest is 21 983 bytes. Seventeen stretches are three
+bytes or fewer. Some of it may be data that the compiler placed in the code section.
+
+**Overlapping bodies.** Ten pairs of listed bodies overlap, 251 bytes in all, where the
+analyzer's body of one function runs into the entry of the next. Each such byte belongs to
+the body that starts last.
+
+**Memory that is not in the file.** The writable data section declares 70 468 bytes more
+than it stores; the loader zero-fills them. This is where uninitialized globals live,
+among them the first module's eight objects. A further 9 404 bytes of alignment fill
+separate the sections in memory. Neither kind has a file offset, so no ledger range can own
+them. In the other direction, 2 082 file bytes are never loaded: the header fill and the
+ends of five sections, all zero. The image size in the header (4 104 192) equals the loaded
+file bytes plus both kinds of fill.
+
+**Zero bytes in the file.** Of the writable data on disk 47 355 of 87 040 bytes are zero;
+of the read-only data 187 213 of 370 685; of the resources 153 750 of 265 745.
+
+**Reconciliation with the ledger** (`tools/reconcile.py`). Every one of the 15 867 ranges
+of the current ledger falls into one class, and its kind agrees with that class. The 937 092
+bytes that lie in no range are, by class, 732 700 bytes of `INT3` filler, 70 227 of `NOP`
+padding and 134 165 of undiscovered code. The 29 overlapping ranges are 21 pairs with
+identical bounds, the analyzer's body underneath the verified member, and 8 data objects
+inside their section's range. No partial overlap is left.
+
+**What the reconciliation corrected.** In the previous revision the jump table's range was
+6 bytes wider than the table, and its 39 236 bytes were recorded as exact although they had
+never been compared with a build; each stub holds an address the linker fills in. They are
+now `approximate` with linker origin. The change is declared in the ledger with its reason,
+so the comparison with the previous revision reports it as a reclassification and not as a
+regression. The section ranges included the file-alignment fill beyond their sections'
+virtual sizes, 1 289 bytes in four sections; the fill is now recorded apart.
+
+Reproducible local check:
+
+```sh
+python3 tools/classify.py --exe "<pinned executable>" --functions <baseline functions.csv> \
+    --expect-sha256 <digest of the pinned executable> --out <private listing.json> --summary <public summary.json>
+python3 tools/reconcile.py --classification <private listing.json> --ledger <ledger.json> \
+    --out <private reconciliation.json> --summary <public summary.json>
+```
+
 ## Ledger
 
-The private ledger for this build (`.local/ledger/`) holds one range per discovered
-function body (`unresolved` until verified), the incremental-link table (`exact`, linker
-origin), the section and header ranges (`unresolved`), the verified functions (`exact`,
-authored origin), their padding and filler (`exact`, linker origin), and the first module's
-data objects. Current totals: 15 856 ranges; 40 062 bytes exact (the 7 846 stubs, 768
-bytes of the module's code, padding and filler, 58 bytes of its data); 927 bytes
-approximate (19 functions outside their relocation sites and 4 data objects outside their
-pointer fields); 3 047 347 bytes unresolved; 937 519 bytes not yet in any range (mostly
-padding and unreferenced code); 39 overlapping ranges where the analyzer's bodies touch; 21
-alias groups. Comparing the last two revisions lists 18 gains (666 bytes) and no
-regressions.
+The private ledger for this build (`.local/ledger/`) has two layers. The base comes from
+the classification (`tools/ledger_base.py`): the jump table (`approximate`, linker origin),
+one range per listed function body (`unresolved` until verified), the headers, every section
+with its kind (data, import, resource, relocation) and the alignment fill (`unresolved`).
+On top are the verified ranges of the first module: functions byte-identical in the linked
+builds (`exact`, authored origin), their padding and filler (`exact`, linker origin),
+functions identical only outside their relocation sites (`approximate`) and its data
+objects. Padding and undiscovered bytes are deliberately not ranges: they are the gaps,
+named by class in the section above.
+
+Current totals: 15 867 ranges; **826 bytes exact** (531 of authored origin, 473 of code and
+58 of data; 295 of linker origin, the module's `NOP` padding and `INT3` filler compared
+raw); 40 157 bytes approximate (39 230 of jump-table stubs and 927 module bytes outside
+relocation sites); 3 047 529 bytes unresolved; 937 092 bytes in no range; 29 overlapping
+ranges and 21 alias groups, all accounted for above. Comparing the last two revisions lists
+no gain and no regression; 39 236 bytes were reclassified on declaration.
