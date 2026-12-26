@@ -18,9 +18,19 @@ py -3 -m unittest discover -s tests -v
 py -3 tools\preflight.py
 ```
 
-The path above is the Windows default. An explicit `--root` takes precedence over the environment variable. If your Python installation has no `py` launcher, substitute `python` for `py -3` after checking its version.
+The path above is the Windows default. An explicit `--root` takes precedence over the environment variable. If your Python installation has no `py` launcher, substitute `python` for `py -3` after checking its version. GOG Galaxy may be installed under `Program Files (x86)` instead; confirm the folder with `Test-Path` before relying on the default.
 
 The preflight counts filename extensions recursively and skips links and junctions. It never opens a game file, runs the game or writes to the installation. Exit codes are `0` for at least one EXE candidate, `1` for none and `2` for a path or access error. An installer can also match. Confirm the game executable in [issue #1](https://github.com/diegoami/OpenIMP2/issues/1). A zero count for a category only means no recognized extension was found.
+
+Three more read-only commands write only under `.local/`:
+
+```powershell
+py -3 tools\inspect_inputs.py                                  # classify candidates by content
+py -3 tools\fingerprint.py --exe "$env:OPENIMP2_GAME_DIR\Imperialism II.exe" --label game
+py -3 tools\fingerprint.py --exe "$env:OPENIMP2_GAME_DIR\Imperialism II.exe" --compare .local\fingerprints\<sha256>.json
+```
+
+`inspect_inputs.py` sniffs each candidate (PE image, linker map, PDF, archive, other binary or text), writes a private listing with relative names and digests to `.local\inventory\<listing id>.json`, and prints aggregate counts only. The listing id is identical for an unchanged installation on Windows and Linux. `fingerprint.py` records one explicitly selected executable: streamed SHA-256, byte size, PE header fields, sections, the Rich header and version metadata, without running it. The manifest depends only on the file bytes, so `--compare` reports `IDENTICAL` (exit `0`) or `DIFFERS` (exit `3`) against a pinned record; `1` means the file is not a PE image and `2` a usage or access error.
 
 Keep private work in `.local/` or outside the checkout. The tests use temporary synthetic files and also run on Linux with `python3 -m unittest discover -s tests -v`.
 
