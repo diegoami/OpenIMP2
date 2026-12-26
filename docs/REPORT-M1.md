@@ -189,6 +189,10 @@ different tool versions or inputs.
 3. **What share of code is game-owned?** 9 190 of 16 027 eligible entries have no name.
    Needed: a recovered object-to-address mapping for the shipped build (for example a
    link-order reconstruction or library matching against original `.lib` files).
+   *Later measurement:* library matching against the toolchain's own `.lib` files locates
+   2 984 MFC and run-time functions (182 213 bytes, 6.0% of the code section) and settles
+   the library set ([STATUS.md](STATUS.md#libraries-run-time-imports-resources-and-build-inputs-m5-c2));
+   the remaining code is not yet told apart.
 4. **How accurate are realigned names locally?** Needed: a larger reviewed sample, and an
    alignment that models single inserted functions without paying a full breakpoint.
 5. **What is in the 250 KB of non-padding code outside function bodies even after seeding?**

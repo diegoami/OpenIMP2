@@ -27,7 +27,7 @@ Observed facts come from the pinned executable and its linker map, read with the
 | --- | --- | --- | --- |
 | Compiled with Visual C++ 5.0 (Visual Studio 97), linked with LINK 5.10.7303 (VS97 SP3) | **high** | linker 5.10 in the header; with this toolchain all 29 functions of one module are identical outside their relocation sites and the 10 that hold no address are byte-identical with their padding and slot layout | none needed for the code tried; library code is still open |
 | Service pack level of the compiler | low | none | comparison builds with each SP level |
-| MFC 4.2x and CRT linked statically from the VC5 CD libraries | moderate | `nafxcw:`/`libcmt:` object names in the map. The MFC *headers* of the toolchain match the game: a compiled `CDialog` vtable has the game's 56 slots and `CRuntimeClass` its six fields | matching MFC function bodies against the library objects; which library set (RTM or SP3) |
+| MFC 4.2x and CRT linked statically from the VC5 CD libraries, the RTM set | **high** | `nafxcw:`/`libcmt:` object names in the map. The MFC *headers* of the toolchain match the game: a compiled `CDialog` vtable has the game's 56 slots and `CRuntimeClass` its six fields. 2 984 library functions are located in the image by their bytes, and where the RTM and SP3 libraries differ the image always holds the RTM bytes (104 of 104 such functions present) | none for the library set ([STATUS.md](STATUS.md#libraries-run-time-imports-resources-and-build-inputs-m5-c2)); the service pack level of the *compiler* is still open |
 | Final link used `/INCREMENTAL` | **high** | contiguous stub run at the start of `.text`; the same table, `NOP` padding and 32-byte slots appear when linking with `/INCREMENTAL:YES` | none needed |
 | Optimizations `/O2` with inlining of functions not marked `inline` (`/Ob2`, or `/Ox`) | **high** | with `/Ob2` all 29 functions of one module are identical outside their relocation sites; with the `/Ob1` that `/O2` implies, four members differ and the compiler emits no standalone constructor, which the game's object has | none needed for this module |
 | GOG renamed the `WINMM` import to `_INMM` in the shipped file | moderate | equal-length names, map lists `WINMM`, no `WINMM` string in the image | a publisher-original 1.0.3 executable (not available) |
@@ -69,7 +69,10 @@ image). Every compared file matched:
 tools; the service pack's compiler front ends, code generator, linker, headers and libraries
 are laid over it, as an installed system would have them. `MSVCP50.DLL` must sit next to the
 linker because its disassembler module imports it. Both the RTM and the SP3 library sets are
-kept: which one the game was linked against is an open question. A raw disc image in Media
+kept. The game was linked with the RTM set (the libraries of the base product) by the SP3
+linker: `tools/libmatch.py` locates the functions of both sets in the image, and wherever
+their bytes differ the image holds the RTM bytes ([STATUS.md](STATUS.md#libraries-run-time-imports-resources-and-build-inputs-m5-c2)).
+A raw disc image in Media
 Descriptor format is converted with `tools/mdf_to_iso.py`, which copies only the 2048 data
 bytes of each Mode 1 sector.
 
@@ -159,6 +162,14 @@ executable and the function listing (layout, jump table, function bodies), and
 `tools/classify.py`: each range's kind against the classes of its bytes, each byte counted
 once by status and origin, uncovered bytes by class.
 
+`tools/libmatch.py` locates the functions of static libraries in an image by their bytes
+outside the relocation sites (a masked comparison: evidence of origin, never exact credit),
+with two rules against false attributions: a located function may not overlap a longer
+located one, and it must start where a function or an undiscovered stretch starts. Two
+versions of one library can be compared through labels. `tools/input_audit.py` scans
+candidate sources for placeholder markers, empty or constant-returning bodies, literal
+bytes and strings copied from the reference.
+
 ## Constraints on exact matching
 
 - **Compiler.** Resolved for the code tried so far: with the reference toolchain and
@@ -169,10 +180,11 @@ once by status and origin, uncovered bytes by class.
 - **Link order and jump table.** The image keeps 7 846 jump stubs and orders functions by
   the original build's link history. A small incremental link reproduces the *structure*;
   reproducing the *order* of the real build is the next research question.
-- **Library set.** MFC and CRT code comes from binary libraries. Matching it needs the
-  same library files, kept as library origin; whether the RTM or the SP3 set was used is
-  open. The game's Rich header records no SP3 resource converter, which hints at a mixed
-  installation.
+- **Library set.** MFC and CRT code comes from binary libraries: the RTM set, now
+  established. Matching it needs exactly those library files as link inputs, kept as
+  library origin; their code is located in the image outside its relocation sites and can
+  only be exact inside a link at the game's addresses. The game's Rich header records no
+  SP3 resource converter although the linker is the SP3 one: a mixed installation.
 - **Timestamps.** The PE time stamp and other link times must be fixed to the original's.
 - **GOG modification.** The pinned file imports `_INMM.dll`. A build must use that import
   name to match the pinned file.

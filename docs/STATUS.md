@@ -17,8 +17,10 @@ produced a number; raw evidence stays in the private ledger under `.local/`.
 | Unique matching bytes | measured, not complete | **768** contiguous code bytes of the target in two blocks (473 code, 71 `NOP` padding, 224 `INT3` filler) and **58** data bytes; 1 046 of the module's 1 220 code bytes are equal | `module_evidence.py` |
 | Data coverage | measured for one module | 8 of 8 data objects of the module are in the linked output with a documented origin: two string literals, three floating-point constants and eight filler bytes byte-exact (58 bytes), two runtime-class records exact in their plain fields, two vtables of the expected size. Whole-program data: unknown | `module_evidence.py` |
 | Whole-file classification | measured | every one of the 4 024 320 file bytes is in exactly one of 14 classes; the 70 468 bytes of zero-initialized memory are accounted apart from the file | `classify.py`, `reconcile.py` |
-| Whole-file identity | not attempted | open: function and jump-table order, link-dependent addresses, library set, import rename, link timestamp | [BUILD.md](BUILD.md) |
-| Outstanding regressions | 0 | no exact byte lost coverage that was not declared (40 062 bytes compared). The jump table's 39 236 bytes were reclassified from exact to approximate: they had never been compared with a build | `ledger.py` |
+| Library code | measured, a lower bound | **2 984** functions of the toolchain's MFC and run-time libraries located in the code by their bytes outside the relocation sites: **182 213 bytes**, 6.0% of the code section. The image holds the RTM versions of the libraries: of 104 functions present whose bytes differ between the RTM and SP3 sets, all 104 are RTM | `libmatch.py` |
+| Build inputs | audited for one module | no literal bytes in the candidate sources; 7 stand-in bodies, all in the host and marked | `input_audit.py` |
+| Whole-file identity | not attempted | open: function and jump-table order, link-dependent addresses, import rename, link timestamp. The library set is settled (RTM) | [BUILD.md](BUILD.md) |
+| Outstanding regressions | 0 | no exact byte lost coverage that was not declared (40 062 bytes compared at `m5-c1`, 826 at `m5-c2`). The jump table's 39 236 bytes were reclassified from exact to approximate: they had never been compared with a build | `ledger.py` |
 
 ## Toolchain (obtained 2026-12-26, after the M1 measurements)
 
@@ -219,12 +221,12 @@ file bytes plus both kinds of fill.
 **Zero bytes in the file.** Of the writable data on disk 47 355 of 87 040 bytes are zero;
 of the read-only data 187 213 of 370 685; of the resources 153 750 of 265 745.
 
-**Reconciliation with the ledger** (`tools/reconcile.py`). Every one of the 15 867 ranges
-of the current ledger falls into one class, and its kind agrees with that class. The 937 092
-bytes that lie in no range are, by class, 732 700 bytes of `INT3` filler, 70 227 of `NOP`
-padding and 134 165 of undiscovered code. The 29 overlapping ranges are 21 pairs with
-identical bounds, the analyzer's body underneath the verified member, and 8 data objects
-inside their section's range. No partial overlap is left.
+**Reconciliation with the ledger** (`tools/reconcile.py`), at the revision `m5-c1`. Every
+one of the 15 867 ranges of that ledger falls into one class, and its kind agrees with
+that class. The 937 092 bytes that lie in no range are, by class, 732 700 bytes of `INT3`
+filler, 70 227 of `NOP` padding and 134 165 of undiscovered code. The 29 overlapping
+ranges are 21 pairs with identical bounds, the analyzer's body underneath the verified
+member, and 8 data objects inside their section's range. No partial overlap is left.
 
 **What the reconciliation corrected.** In the previous revision the jump table's range was
 6 bytes wider than the table, and its 39 236 bytes were recorded as exact although they had
@@ -243,21 +245,92 @@ python3 tools/reconcile.py --classification <private listing.json> --ledger <led
     --out <private reconciliation.json> --summary <public summary.json>
 ```
 
+## Libraries, run-time, imports, resources and build inputs (M5 C2)
+
+**Which libraries.** The game's MFC and C run-time code comes from the libraries of
+Visual C++ 5.0 as shipped, not from the Service Pack 3 versions. `tools/libmatch.py`
+searches every function of the toolchain's static libraries in the code of the image,
+leaving open the positions each function's own relocations mark as link-dependent. Of
+7 550 functions that exist in both library sets, 503 differ in their bytes, and 104 of
+those are in the image. For every one of the 104 the image holds the RTM bytes (79 MFC,
+25 CRT); the SP3 bytes of none of them occur anywhere in the image. The linker is the SP3
+one (5.10.7303), so the original machine had a mixed installation, as the Rich header had
+already hinted (no SP3 resource converter among its objects).
+
+**Library code located.** 2 984 library functions, 182 213 bytes, 6.0% of the mapped
+bytes of the code section: 1 099 from MFC (104 661 bytes), 397 from the C run-time
+(76 813) and 96 from the C++ run-time (10 702). 160 667 of these bytes lie inside analyzed
+function bodies and 18 776 in code the analyzer did not define. This is a lower bound:
+4 361 library functions are too short to attribute by content (eight comparable bytes and
+a run of six are required), 1 399 have bytes that occur at several places, and 406 more
+were found only inside other functions, inlined or coincidental, and are not counted. A
+match is outside the link-dependent bytes and is never exact credit: in the ledger these
+ranges have library origin and the status approximate.
+
+Two rules keep false attributions out. The comparable bytes of a short function can occur
+inside the code of a longer one (a 16-byte character test inside a 42-byte one), so a
+located function may not overlap a longer located function, and it must start where a
+function body or an undiscovered stretch starts.
+
+**Start-up.** The entry point is the multithreaded C run-time's `WinMainCRTStartup`
+(432 bytes), located in both library versions. It calls MFC's `WinMain`, also located. The
+run-time's initialization and exit path (`__cinit`, `_initterm`, `_exit`, `__exit`,
+`_doexit`) is located as well.
+
+**Imports.** 14 DLLs, 727 slots in the import address table (2 908 bytes) and a
+15 497-byte import section. In the code, 490 six-byte thunks jump through that table
+(2 940 bytes); the analyzer had defined only 3 of them as functions.
+
+**Resources.** 303 entries in nine types: 143 cursors and 142 cursor groups, 8 icons and
+3 icon groups, 1 bitmap, 1 menu, 4 dialogs, 4 string tables and the version information.
+
+**Linker-produced regions.** Headers of 664 bytes and 360 bytes of header fill; the jump
+table of 7 846 stubs; 97 705 relocation records in 202 592 bytes (the relocation section is
+padded to 237 152); 1 722 bytes of section fill. None of these comes from source text: a
+build reproduces them by linking the same inputs in the same order, which is the open
+question of M6.
+
+**Build inputs.** `tools/input_audit.py` scanned the first module's three source files
+(370 lines) and recorded the MFC library, the compiler and the linker by digest. It found
+no byte array, no string written in hex escapes, no inline assembly and no numeric table:
+nothing is copied from the reference. It lists 4 comment lines that mark placeholders and
+11 bodies that are empty or return a constant. Seven are the host's stand-ins for
+functions of other modules, which are not compared. Four are in the candidate itself,
+where they are verified members with genuinely empty bodies. The class names that the
+runtime-class records need enter through the toolchain's macros, not through string
+literals in the candidate.
+
+Reproducible local check:
+
+```sh
+python3 tools/libmatch.py --exe "<pinned executable>" --expect-sha256 <digest of the pinned executable> \
+    --library rtm=<MFC library of the base product> --library sp3=<MFC library of the service pack> \
+    --library <C run-time library> --classification <private listing.json> \
+    --out <private match.json> --summary <public summary.json>
+python3 tools/input_audit.py --source <candidate sources> --input <library> --target "<pinned executable>" \
+    --out <private audit.json> --summary <public summary.json>
+```
+
 ## Ledger
 
-The private ledger for this build (`.local/ledger/`) has two layers. The base comes from
+The private ledger for this build (`.local/ledger/`) has three layers. The base comes from
 the classification (`tools/ledger_base.py`): the jump table (`approximate`, linker origin),
 one range per listed function body (`unresolved` until verified), the headers, every section
 with its kind (data, import, resource, relocation) and the alignment fill (`unresolved`).
-On top are the verified ranges of the first module: functions byte-identical in the linked
-builds (`exact`, authored origin), their padding and filler (`exact`, linker origin),
-functions identical only outside their relocation sites (`approximate`) and its data
-objects. Padding and undiscovered bytes are deliberately not ranges: they are the gaps,
-named by class in the section above.
+The located library functions (`approximate`, library origin) are cut out of the function
+bodies they lie in, so that every byte keeps one base owner. On top are the verified ranges
+of the first module: functions byte-identical in the linked builds (`exact`, authored
+origin), their padding and filler (`exact`, linker origin), functions identical only
+outside their relocation sites (`approximate`) and its data objects. Padding and
+undiscovered bytes are deliberately not ranges: they are the gaps, named by class in the
+section above.
 
-Current totals: 15 867 ranges; **826 bytes exact** (531 of authored origin, 473 of code and
-58 of data; 295 of linker origin, the module's `NOP` padding and `INT3` filler compared
-raw); 40 157 bytes approximate (39 230 of jump-table stubs and 927 module bytes outside
-relocation sites); 3 047 529 bytes unresolved; 937 092 bytes in no range; 29 overlapping
-ranges and 21 alias groups, all accounted for above. Comparing the last two revisions lists
-no gain and no regression; 39 236 bytes were reclassified on declaration.
+Current totals (revision `m5-c2`): 15 969 ranges; **826 bytes exact** (531 of authored
+origin, 473 of code and 58 of data; 295 of linker origin, the module's `NOP` padding and
+`INT3` filler compared raw); 219 600 bytes approximate (39 230 of jump-table stubs, 927
+module bytes outside relocation sites and 179 443 bytes of located library code);
+2 886 862 bytes unresolved; 918 316 bytes in no range (732 700 of `INT3` filler, 70 227 of
+`NOP` padding and 115 389 of undiscovered code); 29 overlapping ranges and 21 alias groups,
+all accounted for above, and no range whose kind disagrees with the class of its bytes.
+The last two comparisons list no gain and no regression; 39 236 bytes were reclassified on
+declaration at `m5-c1`.

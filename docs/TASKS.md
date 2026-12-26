@@ -123,7 +123,7 @@ The following IDs are repository tasks. Use them in the private session log and 
 ### M5 · Complete coverage
 
 - [x] **C1** Reconcile the module ledger with every section and the full file length. Explain gaps, overlapping ownership and zero-filled memory. Done ([STATUS.md](STATUS.md#whole-file-classification-m5-c1)): every file byte is classified; the ledger's 937 092 uncovered bytes are padding and undiscovered code, named by class; all overlaps are layered or contained ranges; 70 468 bytes of zero-initialized memory are accounted apart from the file.
-- [ ] **C2** Account for runtime, libraries, resources and linker-produced regions. Audit build inputs for placeholders and copied reference bytes.
+- [x] **C2** Account for runtime, libraries, resources and linker-produced regions. Audit build inputs for placeholders and copied reference bytes. Done ([STATUS.md](STATUS.md#libraries-run-time-imports-resources-and-build-inputs-m5-c2)): the image holds the RTM versions of the MFC and run-time libraries (104 of 104 differing functions present); 2 984 library functions located (182 213 bytes); start-up, imports, resources and linker regions listed; the candidate sources hold no literal bytes and 7 marked stand-ins.
 - [ ] **C3** Confirm source coverage, exact byte counts and regressions independently. Track residual differences by region until resolved.
 
 ### M6 · Final verification
