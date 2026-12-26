@@ -116,8 +116,8 @@ The following IDs are repository tasks. Use them in the private session log and 
 
 ### M4 · Module cycle
 
-- [ ] **U1** Select one module and enumerate all known code, data, cross-references and uncertain ranges.
-- [ ] **U2** Track the source and build origin of each range. Resolve dependencies and recheck all previous exact results after shared changes.
+- [x] **U1** Select one module and enumerate all known code, data, cross-references and uncertain ranges.
+- [x] **U2** Track the source and build origin of each range. Resolve dependencies and recheck all previous exact results after shared changes.
 - [ ] **U3** Verify the complete linked module. Reopen any regressed ranges. Repeat for the next unverified module.
 
 ### M5 · Complete coverage
