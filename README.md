@@ -1,0 +1,29 @@
+# OpenIMP2
+
+OpenIMP2 studies the Windows release of *Imperialism II: Age of Exploration* through reproducible decompilation research. The first milestone is a build-specific answer to a narrow question. **How much information does the shipped linker map actually recover, and how confident can we be in those names?**
+
+[Research plan](docs/PLAN.md) · [Issue queue](https://github.com/diegoami/OpenIMP2/issues) · [Local session prompt](docs/LOCAL_SESSION.md) · [Rights and provenance](NOTICE.md)
+
+## State of the project
+
+The repository starts with a read-only inventory tool and synthetic tests. The local build, map availability and analysis results remain unverified. No engine, game files or playable build are included. Gameplay changes, ports and bot integration are outside this milestone.
+
+## First run on Windows
+
+Use your own installation and a separate writable checkout. From the repository root in PowerShell, with Python 3.10 or later installed, run
+
+```powershell
+$env:OPENIMP2_GAME_DIR = 'C:\Program Files\GOG Galaxy\Games\Imperialism II'
+py -3 -m unittest discover -s tests -v
+py -3 tools\preflight.py
+```
+
+The path above is the Windows default. An explicit `--root` takes precedence over the environment variable. If your Python installation has no `py` launcher, substitute `python` for `py -3` after checking its version.
+
+The preflight counts filename extensions recursively and skips links and junctions. It never opens a game file, runs the game or writes to the installation. Exit codes are `0` for at least one EXE candidate, `1` for none and `2` for a path or access error. An installer can also match. Confirm the game executable in [issue #1](https://github.com/diegoami/OpenIMP2/issues/1). A zero count for a category only means no recognized extension was found.
+
+Keep private work in `.local/` or outside the checkout. The tests use temporary synthetic files and also run on Linux with `python3 -m unittest discover -s tests -v`.
+
+## License
+
+The [MIT license](LICENSE) covers original OpenIMP2 tools and documentation. The game, its data, manuals and third-party projects retain their own rights. See [NOTICE.md](NOTICE.md) before contributing.
