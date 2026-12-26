@@ -52,7 +52,11 @@ def git(repo, *args):
                             capture_output=True, check=False)
     if result.returncode:
         first = result.stderr.decode("utf-8", "replace").strip().splitlines()[:1]
-        raise ValueError("Git failed: %s" % (first[0] if first else result.returncode))
+        message = first[0] if first else "exit %d" % result.returncode
+        if "dubious ownership" in message:
+            message = ("Git refuses this folder because of its owner. Run "
+                       "'git config --global --add safe.directory <folder>' or audit a native checkout.")
+        raise ValueError("Git failed: %s" % message)
     return result.stdout
 
 
