@@ -182,6 +182,21 @@ local one in two bytes of 337 408, both in the timestamp field. Two facts came w
   fewer of its functions than the service pack's back end at the same source and fixes
   none, so the game's back end is the service pack's (`C2` 11.00.7303) for this unit. The
   release back end is kept for reference only.
+- An explicit null test in front of a call to an inline getter (`p && p->get()`) keeps the
+  getter's own conditional unmerged (`test; je exit; jne +4; xor; jmp +3; load; test; je
+  exit`); written as the call alone (`p->get()`), the compiler folds the two exits into
+  one. The fourth unit's drawing functions show the unmerged form.
+- An inline member that the image calls only through the vtable, with its standalone copy
+  in another unit, must not be given a body in the unit being rebuilt: the back end expands
+  a body it can see, where the original did not. Such members are defined in a second
+  translation unit and compared with the copies other units hold.
+- The back end expands functions defined later in the file in rounds: small callees first,
+  and nested calls inside an expanded body are expanded only in small callers. In a large
+  caller the nested library calls stay real calls, which is visible in the image (the unit
+  keeps standalone copies of exactly those library functions). An iterator object is kept
+  in memory by a caller with many live values and moved to registers by a small one.
+- The game's point type converts to a plain size structure; the compiler of the time finds
+  a conversion to the library's size class ambiguous with its point conversion.
 - The compiler writes `__FILE__` exactly as the path is given to it. A unit that passes
   its own file name to a function carries a literal that depends on the build's drive
   letter and folder; compiling the source under the original's drive letter and folder,
@@ -257,12 +272,12 @@ bytes and strings copied from the reference.
   sites and the 19 that contain no address are byte-identical with their padding and filler.
   Functions that call other code or load data addresses carry link-dependent bytes and can
   only be verified inside a link that places those targets at the game's addresses. The
-  fourth unit is in progress: 80 of its functions are identical outside their relocation
-  sites in the object file; it has not been linked. Three of its functions differ in a
-  few bytes whose source shape is still being sought: a loop over the members of a list
-  that may be absent, and the inlined constructor of the library's list template, whose
-  vtable pointer store the image schedules last where the compiler here schedules it
-  first.
+  fourth unit is in progress: 85 of its functions are identical outside their relocation
+  sites in the object file; it has not been linked. Four of its functions differ in a
+  few bytes whose source shape is still being sought: the iteration over a view's
+  subviews (an iterator whose expanded form keeps a result register and a copy), and the
+  inlined constructor of the library's list template, whose vtable pointer store the image
+  schedules last where the compiler here schedules it first.
 - **Link order and jump table.** The image keeps 7 846 jump stubs and orders functions by
   the original build's link history. A small incremental link reproduces the *structure*;
   reproducing the *order* of the real build is the next research question.
