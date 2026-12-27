@@ -10,35 +10,37 @@ produced a number; raw evidence stays in the private ledger under `.local/`.
 | Function discovery | measured | 16 027 eligible entries; function bodies cover 2 068 664 of the 2 242 233 code bytes that are not padding (92.3%) when the jump-table targets are seeded before the analysis. With the start of every undiscovered code stretch seeded as well, a third configuration: 19 720 entries and 2 177 815 of 2 243 051 such bytes (97.1%), leaving 26 006 bytes in 488 stretches. The M1 estimate, which took runs of 8 padding bytes or more as padding, gave 89% | `classify.py`, [REPORT-M1 §3](REPORT-M1.md#3-decompiler-baseline), [third configuration](#a-third-analysis-configuration) |
 | Symbol attribution | measured | 5 986 of 16 027 entries named (37.3%); 415 of them carry several candidate names | [REPORT-M1 §4](REPORT-M1.md#4-symbol-attribution) |
 | Symbol confidence | measured | 8 of 12 reviewed placements consistent with behavior; 2 of 60 automatic string checks corroborated | manual review, seeded sample |
-| Type and structure evidence | measured for three modules | the first module's two classes typed from decorated names and code: 21 signatures, member layouts (16 and 36 bytes), the base classes and the vtable slot counts (14 and 19); eight file-scope objects of that unit known by size and initializer only. The second module's class typed from its decorated names, its runtime-class record and its vtable: 24 bytes, 12 slots, on a 20-byte base class; five file-scope objects known by size and initializer only. The third module's six classes typed from decorated names, runtime-class records and code: the root of the framework's class hierarchy (4 bytes, ten slots, a writable record with schema 1), a 156-byte text view with 119 slots that adds none, two 4-byte document classes, a 12-byte decorator and a 100-byte view class with 105 slots; the three base classes of the view are 100, 136 and 152 bytes; nine file-scope objects known by size and initializer only | map names, runtime-class records, vtables, disassembly |
+| Type and structure evidence | measured for four modules | the first module's two classes typed from decorated names and code: 21 signatures, member layouts (16 and 36 bytes), the base classes and the vtable slot counts (14 and 19); eight file-scope objects of that unit known by size and initializer only. The second module's class typed from its decorated names, its runtime-class record and its vtable: 24 bytes, 12 slots, on a 20-byte base class; five file-scope objects known by size and initializer only. The third module's six classes typed from decorated names, runtime-class records and code: the root of the framework's class hierarchy (4 bytes, ten slots, a writable record with schema 1), a 156-byte text view with 119 slots that adds none, two 4-byte document classes, a 12-byte decorator and a 100-byte view class with 105 slots; the three base classes of the view are 100, 136 and 152 bytes; nine file-scope objects known by size and initializer only The fourth module's sixteen classes typed the same way: an event handler of 32 bytes with 38 virtual slots, the view (100 bytes, 105 slots), the window (164, 120), the control (136, 114), the text, picture, cluster, number-text and floating-window classes (up to 164 bytes and 123 slots), a view server with 16 slots, an event of 20 bytes, three lists and two iterators; 20 vtables of 1 734 slots checked against the declarations | map names, runtime-class records, vtables, disassembly |
 | Decompiler success | measured | 15 787 of 15 793 eligible functions (99.96%), 5 timeouts, 1 error | `DecompBaseline.java` |
-| Compilation | measured | **97 of 97** functions of the three modules (29, 13 and 55) compile with the reference toolchain (VC 5.0 SP3, `/O2 /Ob2 /MT /GX`), each into one object with the same symbols and the same layout | `module_evidence.py`, private source |
-| Exact function matches | measured, not complete | **19 of 97** byte-identical to their target ranges in two clean linked builds (10 of 29, 2 of 13 and 7 of 55). The other 78 are identical too outside 209 relocation sites (2 512 of 2 512 compared bytes over all 97), a diagnostic that is not exact credit | `module_evidence.py` |
-| Unique matching bytes | measured, not complete | **1 056** contiguous code bytes of the target in six blocks (545 code, 175 `NOP` padding, 336 `INT3` filler) and **114** data bytes; 2 657 of the modules' 3 348 code bytes are equal | `module_evidence.py` |
-| Data coverage | measured for three modules | 29 of 29 data objects of the modules (8, 4 and 17) are in the linked output with a documented origin: five string literals and three floating-point constants byte-exact (114 bytes: 50, 9 and 55); nine runtime-class records exact in their plain fields; seven vtables of the expected size; and 68 zero bytes that the linker places before vtables, byte-exact too but of linker origin, beside 32 more such bytes in the third module of which the first 24 are equal. Whole-program data: unknown | `module_evidence.py` |
+| Compilation | measured | **430 of 430** functions of the four compared modules (29, 13, 55 and 333) compile with the reference toolchain (VC 5.0 SP3, `/O2 /Ob2 /MT /GX`), each into one object with the same symbols and the same layout | `module_evidence.py`, private source |
+| Exact function matches | measured, not complete | **116 of 430** byte-identical to their target ranges in two clean linked builds that agree (10 of 29, 2 of 13, 7 of 55 and 97 of 333). 289 more are identical outside their relocation sites (25 043 of 25 075 compared bytes over 1 301 sites), a diagnostic that is not exact credit; 25 functions of the fourth module differ | `module_evidence.py` |
+| Unique matching bytes | measured, not complete | **6 352** contiguous code bytes of the target in 58 blocks (3 554 of authored code, 2 798 of `NOP` padding and `INT3` filler of linker origin; the largest blocks are 608 and 576 bytes) and **374** data bytes (306 authored, 68 zero filler of linker origin); 23 542 of the modules' 30 276 function bytes are equal | `module_evidence.py` |
+| Data coverage | measured for four modules | 88 of 88 data objects of the modules (8, 4, 17 and 59) are in the linked output with a documented origin: 306 authored bytes byte-exact (50, 9, 55 and 192: string literals, three floating-point constants and one initialised switch); 25 run-time class records and one message table exact in their plain fields; 27 vtables of the expected size, every entry a link-dependent address; and 68 zero bytes that the linker places before vtables, byte-exact too but of linker origin, beside 32 more such bytes in the third module of which the first 24 are equal. The zero filler before the fourth module's vtables was not compared. Whole-program data: unknown | `module_evidence.py` |
 | Whole-file classification | measured | every one of the 4 024 320 file bytes is in exactly one of 14 classes; the 70 468 bytes of zero-initialized memory are accounted apart from the file | `classify.py`, `reconcile.py` |
 | Library code | measured, a lower bound | **2 984** functions of the toolchain's MFC and run-time libraries located in the code by their bytes outside the relocation sites: **182 213 bytes**, 6.0% of the code section. The image holds the RTM versions of the libraries: of 104 functions present whose bytes differ between the RTM and SP3 sets, all 104 are RTM | `libmatch.py` |
-| Build inputs | audited for three modules | no literal bytes in the candidate sources of any module; the stand-in bodies are all in the host files (7 in the first, 8 in the second; the third module's host is generated from its declarations and holds 122 empty or constant-returning bodies besides 7 functions with a body). A further 17 empty bodies are inline declarations in the shared headers (2 of them compared members) and 8 are the candidates' own verified members | `input_audit.py`, [reconciliation](#runtime-readiness) |
-| Module in progress | a diagnostic that is not exact credit | **324 of 352** compared entries of the framework's user-interface core reproduce in the object file outside their relocation sites (18 643 of 18 643 compared bytes over 1 001 sites; 110 byte-exact): 308 of its 336 own functions and 16 inline members of its header; 25 differ and 3 are not emitted by the candidate. The unit is not linked, and nothing of it is counted above | [fourth module](#fourth-module-m5-in-progress) |
+| Build inputs | audited for four modules | no literal bytes in the candidate sources of any module; the stand-in bodies are all in the host files (7 in the first, 8 in the second; the third and fourth hosts are generated from their declarations and hold 122 and 70 empty or constant-returning bodies besides 7 and 3 functions with a body). A further 32 empty bodies are inline declarations in the shared headers (2 of them compared members) and 36 + 5 are the candidates' own and the fourth's header members, all compared | `input_audit.py`, [reconciliation](#runtime-readiness) |
+| Module compared, differences open | exact bytes counted above; the rest a diagnostic that is not exact credit | The framework's user-interface core, compared in two clean linked builds that agree: **97 of 333** functions byte-identical (3 009 code bytes, 3 792 with padding and filler), 308 of 333 identical outside their relocation sites, **25 differ** (tracked by four shapes) and 3 are not emitted by the candidate; 20 of 59 data objects byte-exact (192 bytes), 17 more exact outside relocations. It is not a complete module | [fourth module](#fourth-module-m5-in-progress) |
 | Whole-file identity | not attempted | open: function and jump-table order, link-dependent addresses, link timestamp. Settled: the library set (RTM) and the import libraries (VC 5 system libraries and the DirectX 6 SDK) | [BUILD.md](BUILD.md) |
 | Imports | measured | 483 imports of 14 DLLs (478 by name, 5 by ordinal); 727 of 727 table slots accounted (483 imports, 14 terminators, 230 padding slots that follow one rule); 490 of 490 thunks and 1 896 of 1 896 call sites attributed to an import; `_INMM.dll` is the renamed `WINMM` (18 of 18 hints) | `imports.py` |
-| Outstanding regressions | 0 | no exact byte lost coverage that was not declared (40 062 bytes compared at `m5-c1`, 826 at `m5-c2` and at `m5-mod3`, 907 at `m5-mod4`). The jump table's 39 236 bytes were reclassified from exact to approximate: they had never been compared with a build | `ledger.py` |
+| Outstanding regressions | 0 | no exact byte lost coverage that was not declared (40 062 bytes compared at `m5-c1`, 826 at `m5-c2` and at `m5-mod3`, 907 at `m5-mod4`, 1 238 at `m5-mod5`). The jump table's 39 236 bytes were reclassified from exact to approximate: they had never been compared with a build | `ledger.py` |
 
 ## Runtime readiness
 
 **Only separate module test hosts exist. No integrated application build and
-no runtime result exist.** Assessment of 2026-12-27 at `b604bb2`, made from the
-kept artifacts for RT1 and RT2. No executable was run.
+no runtime result exist.** Assessment of 2026-12-27, made from the kept
+artifacts for RT1 and RT2 and repeated when the fourth module's hosts were
+built. No executable was run.
 
-**Inventory (RT1).** Six hosts exist: two clean builds of each verified
-module. Each links exactly one candidate unit, one host unit, the static
-class library and the run-time, and imports 8 DLLs. In every image the PE
-entry point is the run-time's start-up member, which calls the host's own
-entry function: the host provides the entry point, the candidate nothing of
-it. The candidate source is private and not under version control; a build
-is identified by the evidence revision that recorded it, the commits that
+**Inventory (RT1).** Eight hosts exist: two clean builds of each compared
+module. Each links the candidate unit (the fourth also a second unit that
+holds the inline members of its header), one host unit, the static class
+library and the run-time, and imports 8 DLLs. In every image the PE entry
+point is the run-time's start-up member, which calls the host's own entry
+function: the host provides the entry point, the candidate nothing of it.
+The candidate source is private and not under version control; a build is
+identified by the evidence revision that recorded it, the commits that
 published its numbers, and the digests of its object and image in the module
-summary. The digests of the six kept images equal the build digests the
+summary. The digests of the eight kept images equal the build digests the
 summaries recorded.
 
 | Module | Build | Evidence revision, publishing commits | Image size | Candidate / host / library members linked | Host functions besides the entry | Stand-ins the candidate's code refers to | Vtable slots of the candidate's classes holding a stand-in | Direct calls from the entry function to a stand-in |
@@ -49,33 +51,39 @@ summaries recorded.
 | second | b | `m5-mod3`, 4733fa1 d3eaeac | 323 072 | 1 / 1 / 153 | 8 (8, 0) | 0 | 6 of 17 | 0 |
 | third | a | `m5-mod4`, 1e3de5b | 352 256 | 1 / 1 / 169 | 129 (122, 7) | 10 | 224 of 290 | 0 |
 | third | b | `m5-mod4`, 1e3de5b | 352 256 | 1 / 1 / 169 | 129 (122, 7) | 10 | 224 of 290 | 0 |
+| fourth | a | `m5-mod5`, this revision | 402 944 | 2 / 1 / 170 | 73 (70, 3) | 30 | 110 of 1 764 | 0 |
+| fourth | b | `m5-mod5`, this revision | 402 944 | 2 / 1 / 170 | 73 (70, 3) | 30 | 110 of 1 764 | 0 |
 
 | Build | Image SHA-256 |
 | --- | --- |
 | first a | `4e2203f36901bb1d6d1cafef7787db1783520e981cb2884b399fff50dce131ea` |
 | first b | `889da5a00b49c6b8caf951e010ed3002dcfcaabac63cbc8c8ffba0213334d2f6` |
-| second a | `f7438ef63bc5bae87215a68cb688ba9039a796e6d59bf49a1ce6c3a22220069e` |
+| second a | `f7438ef63bc5bae87215a68cb688ba9093a796e6d59bf49a1ce6c3a22220069e` |
 | second b | `2ba12bf391a242fe495b6dfca8ab55cd0dfc45ce5fa06131675b444e11141635` |
 | third a | `ef0b1e68ea4841cd0efb625e6e905e661340240df830bd696dcaad9494ae7420` |
 | third b | `bbaf007077a92e8b54ac2b75e388901dbca236e5201702920c3c2effcbcccdd3` |
+| fourth a | `ad577798c2bfc2069b37c4f6bcdd0af6e9f1e5aad775717662d415ebac912fdc` |
+| fourth b | `4a7df96c6fbcdbaee92e4f3af5fafbf2cbd0890dfbbb9d5b0dd224612ba89870` |
 
-**Most integrated artifact: none.** No host links two candidate units, so
-there is nothing to rank. **Missing prerequisite for an application check:**
-a candidate whose entry function is the program's own — an integrated host
-or a standalone application. The program's own entry point belongs to units
-that are not reconstructed.
+**Most integrated artifact: none.** No host links two candidate units of
+the game's own beyond the fourth's header members, so there is nothing to
+rank. **Missing prerequisite for an application check:** a candidate whose
+entry function is the program's own — an integrated host or a standalone
+application. The program's own entry point belongs to units that are not
+reconstructed.
 
 **Placeholders (RT2).** The hosts differ in how they were made: the first
 two were written by hand and define marked stand-ins for the functions of
-other units; the third is generated from the declarations and defines an
-empty or constant-returning body for every declared member that the unit
-itself does not define.
+other units; the third and fourth are generated from the declarations and
+define an empty or constant-returning body for every declared member that the
+unit itself does not define.
 
 | Module | Host written | Stand-ins in the host: empty / constant-returning | Host functions with a body | Empty inline bodies in the declarations | Candidate's own empty or constant members (compared) |
 | --- | --- | --- | --- | --- | --- |
 | first | by hand | 7: 4 / 3 | 2 | 1 (another unit's class, not compared) | 3 |
 | second | by hand on the second site | 8: 6 / 2 (seven stand-ins and one inline member of another unit, defined in the host to keep the candidate's object clean) | 0 | 1 (not compared) | 1 |
 | third | generated from the declarations | 122: 96 / 26 | 7 | 15 (2 compared members; 13 of other units' classes) | 4: 3 empty, 1 constant |
+| fourth | generated from the declarations | 70: 48 / 22 | 3 | 15 (small value-type constructors and forwarders; none a compared member) | 28: 22 empty, 6 constant, plus 5 in the header unit (4, 1), all compared |
 
 **A correction.** Earlier text said the third host holds 114 empty bodies and
 27 constant-returning ones. That was the audit's total over the host, the
@@ -86,19 +94,19 @@ unchanged; only its attribution was wrong.
 
 **Reachability: unknown at run time**, because no host was run. What the kept
 objects and maps establish without running them: the candidate's code refers
-to 2, 0 and 10 stand-ins (relocation targets that the host defines); 12 of
-38, 6 of 17 and 224 of 290 vtable slots of the candidates' classes hold a
-stand-in, the generated host of the third module filling every inherited
-virtual of the classes it declares; and no entry function calls a stand-in
-directly — its calls to inherited members go through the vtables of the
-objects it creates, which of those slots it invokes was not resolved. The
-tested behaviors are those of the entry functions: constructing a few
-objects, calling a handful of members, freeing them. They exercise the hosts'
-own paths, not the application's.
+to 2, 0, 10 and 30 stand-ins (relocation targets that the host defines); 12
+of 38, 6 of 17, 224 of 290 and 110 of 1 764 vtable slots of the candidates'
+classes hold a stand-in, the generated hosts filling every inherited virtual
+of the classes they declare; and no entry function calls a stand-in directly —
+its calls to inherited members go through the vtables of the objects it
+creates, which of those slots it invokes was not resolved. The tested
+behaviors are those of the entry functions: constructing a few objects,
+calling a handful of members, freeing them. They exercise the hosts' own
+paths, not the application's.
 
 | Question | Evidence | Assessment |
 | --- | --- | --- |
-| Is there a single candidate? | [RT1](#runtime-readiness): six module hosts, none linking two units | Integrated host unverified; no standalone candidate identified |
+| Is there a single candidate? | [RT1](#runtime-readiness): eight module hosts, each built to exercise one unit | Integrated host unverified; no standalone candidate identified |
 | Which placeholders remain? | [RT2](#runtime-readiness): counts per host and candidate above | Host inventory complete; run-time reach unknown |
 | Does the application start and accept window input? | No candidate; no build-specific observation | Both unverified; blocked on a candidate (RT1) |
 | Can a user interact with a menu or complete a gameplay action? | No recorded scenario with an expected and observed result | Both unverified; blocked on a candidate (RT1) |
@@ -353,8 +361,9 @@ The next unit is the framework's user-interface core: at its first census 326 li
 functions with 26 854 bytes of bodies, and 64 data objects by the map (16 run-time
 records, 20 vtables, 18 strings); the whole-unit block at the end of this section
 accounts the final population against one snapshot. It is about five times the third
-module and is reconstructed class by class. It counts for nothing until the whole unit
-is compared in two clean linked builds that agree.
+module and was reconstructed class by class; it is now compared in two clean linked
+builds that agree, so its exact bytes count in the measures above while the module itself
+stays open (differences tracked by shape).
 
 **First chunks (2026-12-27).** 113 functions reproduce in the object file outside their
 relocation sites: the event-handler class (39 functions and the unit's first two
@@ -506,10 +515,32 @@ member that the image keeps in another unit and nothing names here, and none
 disagrees. Two slots of the view base class had been declared in the other order
 until this check, and four inline members of the control base class were found by it.
 
-All of this is the object-file diagnostic of `check_function.py --object`, not exact
-credit: the unit is not linked in two clean builds and is in no ledger or measure
-above. That link, the module evidence and ledger revision `m5-mod5` are the next
-step; the 25 differences stay tracked by shape until each is resolved.
+The table above is the candidate's private object-file diagnostic. What counts is
+the module evidence of the next block.
+
+**Compared in two clean builds (2026-12-27; ledger revision `m5-mod5`).** The
+unit was linked into a host twice from scratch with `/INCREMENTAL:YES`; the
+objects differ in one byte (the time stamp) and the images in one of 402 944.
+Both builds give the same result, function by function and object by object:
+
+| Comparison | Result |
+| --- | --- |
+| Object file, outside the relocation sites (diagnostic) | 308 of 333 functions (322 named and 11 initializers; the 16 header members are compared by the private diagnostic above): 22 563 compared bytes, 19 469 equal, over 1 092 relocation sites |
+| Linked with `/INCREMENTAL:YES`, two clean builds | **97 of 333** functions byte-identical: 3 009 bytes of code, 3 792 with their padding; 83 stretches of filler between exact functions, 1 504 bytes, exact too; 13 places where the test link puts something else between two exact functions |
+| The 25 that differ | by shape: 13 iteration, 6 load and store order, 4 inlining decisions, 2 register spills; 3 094 bytes differ in all |
+| The 3 not emitted | two file-scope helpers whose every caller is expanded, and the library's size constructor that the image keeps as a real call: unresolved in the ledger |
+| Data | 20 of 59 objects byte-identical, 192 bytes of authored origin: 16 class-name strings (155), the unit's file-name literal (23), two format strings (10) and the initialised switch (4); 16 run-time records and one message table exact in their plain fields (12 of 12 compared bytes each); 20 vtables and the message map present, every entry a link-dependent address |
+| Vtables, a structural check | of 1 734 slots in 20 vtables, 1 642 are named on both sides and agree, nothing names a function at its place for the other 92 |
+| Build inputs | `tools/input_audit.py`, four source files of 3 530 lines: no byte array, no string in hex escapes, no inline assembly and no numeric table; 5 string literals, each in the reference for a stated reason (two header file names that `__FILE__` must reproduce, the name of a class of another unit in the generated host's run-time record, and a message text the unit itself shows). The host is generated from the declarations and holds 70 stand-ins (48 empty, 22 constant-returning) besides 3 functions with bodies; the declarations hold 15 empty inline bodies of small value types and forwarders; the candidate's own 28 empty or constant-returning bodies and the 5 of its header unit are compared members |
+
+**What this does and does not say.** The fourth module is compared, not
+complete: its 97 byte-identical functions, their padding and filler, and 192
+data bytes are exact in the ledger (`m5-mod5`: 5 488 bytes gained, no
+regression); its 211 other functions that are identical outside relocation
+sites and its 17 data objects that are exact outside relocations are
+approximate ranges; its 25 differing functions and 3 absent ones stay
+unresolved, tracked by shape. The zero bytes the linker places before its
+vtables were not compared. Nothing of it is in the "modules complete" count.
 
 ## Whole-file classification (M5 C1)
 
@@ -712,20 +743,20 @@ python3 tools/input_audit.py --source <candidate sources> --input <library> --ta
 `tools/build_report.py` assembles the public summaries of the other tools into one public
 report and states, for each measure, how its denominator was obtained. Bytes are counted
 once, authored and linker-produced coverage are kept apart, and a measure without an input
-is reported as unknown, never as zero. Current report, revision `m5-mod4`:
+is reported as unknown, never as zero. Current report, revision `m5-mod5`:
 
 | Measure | Result | Numerator and denominator |
 | --- | --- | --- |
-| Exact functions over known functions | **19 of 16 027** (in the three modules' scope 19 of 97; 97 of 97 identical outside their relocation sites) | functions byte-identical in the linked images of two clean builds, over the eligible entries (jump-table targets and analyzer-defined functions); functions the analyzer never defined are in no denominator |
-| Exact code bytes over target code bytes | **545** authored function bytes and **511** bytes of linker-produced padding and filler, of 3 045 455 mapped code bytes (2 242 233 without padding) | ledger bytes with status exact, counted once, by origin; code section from the classification |
+| Exact functions over known functions | **116 of 16 027** (in the four compared modules' scope 116 of 430; 405 of 430 identical outside their relocation sites) | functions byte-identical to their target ranges in the linked images of two clean builds, over the eligible entries (jump-table targets and analyzer-defined functions); functions the analyzer never defined are in no denominator |
+| Exact code bytes over target code bytes | **3 554** authored function bytes and **2 795** bytes of linker-produced padding and filler, of 3 045 455 mapped code bytes (2 242 233 without padding) | ledger bytes with status exact, counted once, by origin; code section from the classification |
 | Library code located | 182 213 of 3 045 455, approximate and never exact | functions of the libraries searched located by their bytes |
 | Import thunks attributed | **490 of 490** (483 distinct import slots) | thunks in the code that jump through an import slot, over such thunks found; `imports.py` |
 | Import-table slots accounted | **727 of 727**: 483 imports, 14 terminators, 230 padding slots | slots that are an import, a terminator or zero padding, over the slots of the directory; `imports.py` |
-| Exact data bytes | **114** of 457 725 | ledger bytes with status exact and authored origin; read-only and writable data of the file |
-| Modules complete | **3**, each confirmed in two clean builds that agree | one unit whose every function and data object was compared; the number of the game's translation units is not established |
+| Exact data bytes | **306** of 457 725 | ledger bytes with status exact and authored origin; read-only and writable data of the file |
+| Modules complete | **3**, each confirmed in two clean builds that agree; a fourth is compared with open differences (333 functions: 308 identical outside relocations, 97 byte-identical; 25 differ) | one unit whose every function and data object was compared and whose every function is identical to the target outside its relocation sites; the number of the game's translation units is not established |
 | Unresolved bytes | 2 886 862 of 4 024 320 | bytes in no exact or approximate ledger range: 1 907 997 in function bodies, 473 222 in data and imports, 265 745 in resources, 237 152 relocation records, 2 746 headers and fill |
-| Uncovered bytes | 917 803 | bytes in no ledger range at all: 732 588 of `INT3` filler, 70 123 of `NOP` padding, 115 092 of undiscovered code |
-| Regressions | **0** of 907 exact bytes of the previous revision; 0 reclassified, 331 gained | ledger comparison from `m5-mod3` to `m5-mod4` |
+| Uncovered bytes | 915 260 | bytes in no ledger range at all: 731 100 of `INT3` filler, 69 323 of `NOP` padding, 114 837 of undiscovered code |
+| Regressions | **0** of 1 238 exact bytes of the previous revision; 0 reclassified, 5 488 gained | ledger comparison from `m5-mod4` to `m5-mod5` |
 | Differing file bytes | unknown | no build of the whole image exists |
 
 **Confirmed on two sites.** Here, the numbers of both modules were derived again from the
@@ -751,10 +782,7 @@ their number is not established: the game's image has 24 such bytes before the f
 first vtable where the rebuild has 16, and 32 before the third module's first vtable where
 the rebuild has 24.
 
-**What this does not say.** Three modules of an unknown number are complete and 0.12% of
-the eligible functions are exact. The report makes the size of the remainder visible; it does
-not reduce it. The residual bytes above are the work list of the module cycle, tracked by
-class until each range is resolved.
+**What this does not say.** Three modules of an unknown number are complete and a fourth is compared with open differences; 0.72% of the eligible functions are exact. The report makes the size of the remainder visible; it does not reduce it. The residual bytes above are the work list of the module cycle, tracked by class until each range is resolved.
 
 **Revalidated after the review of 2026-12-27.** The review found that the build report
 compared the two ledgers with each other but not with the reported executable and revision
@@ -777,7 +805,14 @@ depend only on the file bytes and are unaffected. The follow-up review at `b604b
 reopened R2 (as R9): three files sharing one build identifier under the labels A, B, B
 passed as two builds of B. The tool now registers an identifier per label and rejects the
 repeat in every order; the three published reports were produced again with it and are
-identical apart from the tool version.
+identical apart from the tool version. **A third correction, found while reporting the
+fourth module:** the report counted every module label whose builds agree as a complete
+module, so the fourth unit — whose 25 functions differ and 3 are not emitted — would have
+raised the count to 4. A module is now complete only when every compared function is
+identical to the target outside its relocation sites and nothing is missing; a module
+that falls short is listed under `compared_with_open_differences` with its counts. The
+three earlier reports were produced again with tool version 4: unchanged apart from that
+empty list and the tool version.
 
 ## Ledger
 
@@ -787,13 +822,13 @@ one range per listed function body (`unresolved` until verified), the headers, e
 with its kind (data, import, resource, relocation) and the alignment fill (`unresolved`).
 The located library functions (`approximate`, library origin) are cut out of the function
 bodies they lie in, so that every byte keeps one base owner. On top are the verified ranges
-of the three modules: functions byte-identical in the linked builds (`exact`, authored
+of the four compared modules: functions byte-identical in the linked builds (`exact`, authored
 origin), their padding and filler (`exact`, linker origin), functions identical only
 outside their relocation sites (`approximate`) and their data objects. Padding and
 undiscovered bytes are deliberately not ranges: they are the gaps, named by class in the
 section above.
 
-Current totals (revision `m5-mod4`): 16 074 ranges; **1 238 bytes exact** (659 of authored
+Current totals (revision `m5-mod5`): 16 639 ranges; **6 726 bytes exact** (3 860 of authored origin, 3 554 of code and 306 of data; 2 866 of linker origin: 2 798 bytes of `NOP` padding and `INT3` filler compared raw and 68 bytes of zero filler before vtables); 253 783 bytes approximate (39 230 of jump-table stubs, 35 078 module bytes outside relocation sites, 32 bytes of zero filler the rebuild does not reproduce and 179 443 bytes of located library code); 2 886 862 bytes unresolved; 915 260 bytes in no range (731 100 of `INT3` filler, 69 323 of `NOP` padding and 114 837 of undiscovered code); 483 overlapping ranges and 384 alias groups, all accounted for above, and three ranges of 90 bytes whose kind disagrees with the class of their bytes — the analyzer's body boundary of two functions of the fourth module runs one to three bytes short of the code, and one body three bytes into the filler after it; the fourth module's 5 488 exact bytes (3 009 code, 2 287 padding and filler, 192 data) are counted with the boundaries the code shows. The comparison with `m5-mod4` lists no regression and a gain of 5 488 bytes; the ones before it listed no regression and gains of 331 and 81 bytes; 39 236 bytes were reclassified on declaration at `m5-c1`.
 origin, 545 of code and 114 of data; 579 of linker origin: 511 bytes of `NOP` padding and
 `INT3` filler compared raw and 68 bytes of zero filler before vtables); 222 488 bytes
 approximate (39 230 of jump-table stubs, 3 783 module bytes outside relocation sites, 32

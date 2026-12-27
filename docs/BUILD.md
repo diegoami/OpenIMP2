@@ -364,18 +364,17 @@ bytes and strings copied from the reference.
 
 ## Constraints on exact matching
 
-- **Compiler.** Resolved for the code tried so far: with the reference toolchain and
-  `/O2 /Ob2`, all 97 functions of three modules are identical outside their relocation
-  sites and the 19 that contain no address are byte-identical with their padding and filler.
-  Functions that call other code or load data addresses carry link-dependent bytes and can
-  only be verified inside a link that places those targets at the game's addresses. The
-  fourth unit is written whole but not linked: of its 352 compared entries (336 functions
-  of the unit and 16 inline members of its header), 324 are identical outside their
-  relocation sites in the object file, 25 differ and 3 are not emitted by the candidate
-  ([the breakdown](STATUS.md#fourth-module-m5-in-progress)). The 25 fall into four
+- **Compiler.** Resolved for the code tried so far, with open differences in the fourth
+  unit: with the reference toolchain and `/O2 /Ob2`, all 97 functions of the first three
+  modules and 308 of the fourth unit's 333 are identical outside their relocation sites;
+  the 116 that contain no address are byte-identical in the linked images with their
+  padding and filler. Functions that call other code or load data addresses carry
+  link-dependent bytes and can only be verified inside a link that places those targets
+  at the game's addresses. The fourth unit's 25 differing functions fall into four
   shapes: the iteration over a view's subviews (13), the order of loads and stores
   around a call (6), inlining decisions (4) and register spills in two large functions
-  (2); the source shape of each is still being sought.
+  (2); the source shape of each is still being sought, and 3 of its functions are not
+  emitted by the candidate ([the breakdown](STATUS.md#fourth-module-m5-in-progress)).
 - **Link order and jump table.** The image keeps 7 846 jump stubs and orders functions by
   the original build's link history. A small incremental link reproduces the *structure*;
   reproducing the *order* of the real build is the next research question.
