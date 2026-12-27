@@ -100,13 +100,12 @@ def module_builds(pairs):
             if key is None:
                 continue
             if key in seen and (scope == "any" or seen[key].label == label):
-                first = seen[key]
-                raise ValueError(
-                    "The %s %s is supplied for module %s and for module %s; one file is one build."
-                    % (what, build.where() if build.file == key else key, first.label, label)
-                    if first.label != label else
-                    "The %s %s is supplied more than once for module %s; one build is one build, not two."
-                    % (what, build.where() if build.file == key else key, label))
+                first, named = seen[key], (build.where() if build.file == key else key)
+                if first.label == label:
+                    raise ValueError("The %s %s is supplied more than once for module %s; one build is one build, not two."
+                                     % (what, named, label))
+                raise ValueError("The %s %s is supplied for module %s and for module %s; one file is one build."
+                                 % (what, named, first.label, label))
             seen.setdefault(key, build)
         if build.module_id is not None:
             if build.module_id in by_module and by_module[build.module_id].label != label:
