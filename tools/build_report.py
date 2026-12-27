@@ -36,7 +36,7 @@ except ImportError:  # run as a script from any working directory
     import classify
     import ledger
 
-TOOL_VERSION = "2"
+TOOL_VERSION = "3"
 SCHEMA = "openimp2-build-report-1"
 UNKNOWN = {"status": "unknown", "numerator": None, "denominator": None}
 UNLABELLED = "module"
@@ -88,25 +88,27 @@ def module_builds(pairs):
     """Return {label: [Build, ...]} of the supplied (label, path, summary) items, rejecting repeated evidence.
 
     One file is one build whatever path or link names it: a file may be supplied once only.
-    One build identifier names one linked image, which may hold several modules, so within
-    one label it may be supplied once only. A module identifier may be supplied under one
-    label only, and the builds of one label that carry one must carry the same.
+    One build identifier names one linked image, which may hold several modules, so it may be
+    supplied once under each label: a second file with that identifier under the same label
+    is the same build again. A module identifier may be supplied under one label only, and
+    the builds of one label that carry one must carry the same. Every rule is checked against
+    all the items whatever order they come in: each keeps its own registry, keyed by what
+    makes a repeat, never by the first item seen.
     """
     groups = {}
     by_file, by_build, by_module = {}, {}, {}
     for label, path, summary in pairs:
         build = Build(label, path, summary)
-        for seen, key, what, scope in ((by_file, build.file, "build summary", "any"), (by_build, build.build_id, "build identifier", "label")):
-            if key is None:
-                continue
-            if key in seen and (scope == "any" or seen[key].label == label):
-                first, named = seen[key], (build.where() if build.file == key else key)
-                if first.label == label:
-                    raise ValueError("The %s %s is supplied more than once for module %s; one build is one build, not two."
-                                     % (what, named, label))
-                raise ValueError("The %s %s is supplied for module %s and for module %s; one file is one build."
-                                 % (what, named, first.label, label))
-            seen.setdefault(key, build)
+        if build.file is not None:                    # a summary given without a file has no file identity
+            if build.file in by_file:
+                raise ValueError("The build summary %s is supplied more than once; one file is one build, not two."
+                                 % build.where())
+            by_file[build.file] = build
+        if build.build_id is not None:
+            if (build.build_id, label) in by_build:
+                raise ValueError("The build identifier %s is supplied more than once for module %s; one build is "
+                                 "one build, not two." % (build.build_id, label))
+            by_build[(build.build_id, label)] = build
         if build.module_id is not None:
             if build.module_id in by_module and by_module[build.module_id].label != label:
                 raise ValueError("Modules %s and %s carry the same module identifier: one module counted twice."

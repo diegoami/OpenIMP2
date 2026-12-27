@@ -124,25 +124,47 @@ The following IDs are repository tasks. Use them in the private session log and 
 
 - [x] **C1** Reconcile the module ledger with every section and the full file length. Explain gaps, overlapping ownership and zero-filled memory. Done ([STATUS.md](STATUS.md#whole-file-classification-m5-c1)): every file byte is classified; the ledger's 937 092 uncovered bytes are padding and undiscovered code, named by class; all overlaps are layered or contained ranges; 70 468 bytes of zero-initialized memory are accounted apart from the file. A third analysis configuration, seeded also at the start of every undiscovered stretch, is reported beside the second: 97.1% ([STATUS.md](STATUS.md#a-third-analysis-configuration)).
 - [x] **C2** Account for runtime, libraries, resources and linker-produced regions. Audit build inputs for placeholders and copied reference bytes. Done ([STATUS.md](STATUS.md#libraries-run-time-imports-resources-and-build-inputs-m5-c2)): the image holds the RTM versions of the MFC and run-time libraries (104 of 104 differing functions present); 2 984 library functions located (182 213 bytes); start-up, imports, resources and linker regions listed; the candidate sources of the first two modules hold no literal bytes, and their hosts carry 7 marked stand-ins. The third module's host is generated from its declarations and was audited apart ([STATUS.md](STATUS.md#third-complete-module-m5)).
-- [ ] **C3** Confirm source coverage, exact byte counts and regressions independently. Track residual differences by region until resolved. Started ([STATUS.md](STATUS.md#build-report-m5-c3)): the build report states every measure with the origin of its denominator and lists the residual bytes by class; the first module's numbers were re-derived from the stored clean builds and are identical to the record. Resolving the residual bytes is the work of the module cycle. A second module is complete and the procedure was repeated on a second site ([STATUS.md](STATUS.md#second-complete-module-m5)); a third one, the unit that holds the root of the framework's class hierarchy, followed ([STATUS.md](STATUS.md#third-complete-module-m5)): 55 functions, 7 byte-identical, 0 regressions. A fourth one, the framework's user-interface core (326 functions), is in progress ([STATUS.md](STATUS.md#fourth-module-m5-in-progress)): 178 of its functions reproduce outside their relocation sites (view, scroller, include view and most of the window class), sixteen differ (twelve by one iteration shape, the rest by the back end's inlining budget) and four are not written yet; it is not linked and counts nowhere yet.
-- [x] **R1–R8** Reporting and input-safety defects found by the repository review of `1e3de5b` ([PLAN.md](PLAN.md#open-review-issues-for-m5)): each was reproduced by a failing test before its fix and is recorded there with a verification note. The three published build reports and the evidence reports were produced again with the corrected tools: no number changed ([STATUS.md](STATUS.md#build-report-m5-c3)). Module accounting, exact matches and whole-file verification stay separate measures; this entry closes none of them.
+- [ ] **C3** Confirm source coverage, exact byte counts and regressions independently. Track residual differences by region until resolved. Started ([STATUS.md](STATUS.md#build-report-m5-c3)): the build report states every measure with the origin of its denominator and lists the residual bytes by class; the first module's numbers were re-derived from the stored clean builds and are identical to the record. Resolving the residual bytes is the work of the module cycle. A second module is complete and the procedure was repeated on a second site ([STATUS.md](STATUS.md#second-complete-module-m5)); a third one, the unit that holds the root of the framework's class hierarchy, followed ([STATUS.md](STATUS.md#third-complete-module-m5)): 55 functions, 7 byte-identical, 0 regressions. The [fourth module](STATUS.md#fourth-module-m5-in-progress) is in progress and remains outside linked totals. See R10 for the count reconciliation.
+- [x] **R1, R3–R8** The [initial review](PLAN.md#open-review-issues-for-m5) fixes were verified. The first rerun of the three published build reports and the evidence reports left totals unchanged ([STATUS.md](STATUS.md#build-report-m5-c3)).
+- [x] **R2 / R9** Reopened at `b604bb2` and closed 2026-12-27: duplicate detection no longer depends on the order of the inputs ([acceptance tests](PLAN.md#follow-up-review) pass for every permutation); the three published build reports were produced again and are identical apart from the tool version.
+- [ ] **R10** Reconcile all 326 fourth-module entries against the same snapshot. Publish the [breakdown](PLAN.md#follow-up-review) with unknowns explicit.
 
 ### Runtime readiness
 
 Use the [assessment rules](PLAN.md#runtime-readiness) and update
 [status](STATUS.md#runtime-readiness). Keep paths, logs and binaries private.
 
-- [ ] **RT1** Inventory available builds by source revision, artifact digest,
+- [x] **RT1** Inventory available builds by source revision, artifact digest,
   entry point owner and included modules. Identify the most integrated
   artifact. If there are only separate hosts, record that finding and the
-  missing prerequisite for an application check.
-- [ ] **RT2** Reconcile placeholder counts by host and candidate. Separate
+  missing prerequisite for an application check. Done 2026-12-27 from the kept
+  artifacts ([status](STATUS.md#runtime-readiness)): six module test hosts
+  exist, two clean builds for each of the three verified modules, each
+  linking one candidate unit, one host unit that provides the entry function,
+  the static class library and the run-time. Their digests equal the build
+  digests recorded in the module summaries. There is no integrated host and
+  no application candidate; the entry function is the host's own in every
+  build. Missing prerequisite for an application check: a candidate whose
+  entry function is the program's own.
+- [x] **RT2** Reconcile placeholder counts by host and candidate. Separate
   generated bodies from marked stand-ins and record whether each tested
-  behavior reached a placeholder. Leave reachability unknown without evidence.
+  behavior reached a placeholder. Leave reachability unknown without
+  evidence. Done 2026-12-27 ([status](STATUS.md#runtime-readiness)): the
+  published count for the third host was the total over three source files;
+  the host itself holds 122 empty or constant-returning bodies (96 and 26)
+  and 7 functions with bodies, 15 further empty bodies are inline
+  declarations of the shared header (2 of them compared members) and 4 are
+  the candidate's own verified members. The first and second hosts hold 7
+  and 8 stand-ins. Whether a tested behavior reached a placeholder at run
+  time is unknown: no host was run. Statically, the candidate's code refers
+  to 2, 0 and 10 stand-ins, and 12 of 38, 6 of 17 and 224 of 290 vtable
+  slots of its classes hold stand-ins; no entry function calls one directly.
 - [ ] **RT3** For an identified candidate, record environment, scenario,
   expected result, observed result and first blocker for each runtime check.
   Distinguish application behavior from host behavior. Leave unattempted
-  checks unverified and retain failures.
+  checks unverified and retain failures. Blocked: no candidate is
+  identified (RT1). Running a module host would observe the host's own
+  behavior, not the application's.
 - [ ] **RT4** Have a second person repeat each claimed success using the
   same artifact digest and scenario. Record the environment and any
   disagreement before marking that behavior independently verified.

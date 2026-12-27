@@ -1,4 +1,5 @@
 import argparse
+import itertools
 import json
 import os
 from itertools import chain
@@ -263,6 +264,37 @@ class ModuleIdentityTests(unittest.TestCase):
                 with self.assertRaises(ValueError, msg=(alias, labels)):
                     self.complete([(labels[0], path, MODULE), (labels[1], alias, MODULE)])
 
+    def test_the_result_does_not_depend_on_the_order_of_the_inputs(self):
+        """R2, reopened: the registry of build identifiers kept the first label an identifier was seen
+        under, so one linked image under the labels A, B, B passed as two builds of B while B, B, A
+        was refused. Every rule must hold in every order, and a valid set must report the same."""
+        def orders(items):
+            return list(itertools.permutations(items))
+        with_labels = lambda labels, *summaries: list(chain.from_iterable(self.supply(label, summary) for label, summary in zip(labels, summaries)))  # noqa: E731
+        valid = self.supply("one", identified(M1, B1)) + self.supply("two", identified(M2, B1), identified(M2, B2))
+        expected = self.complete(valid)["modules_complete"]
+        self.assertEqual((expected["numerator"], expected["clean_builds_per_module"], expected["module_identity"]),
+                         (2, {"one": 1, "two": 2}, "module identifier"))
+        plain = self.supply("one", MODULE) + self.supply("two", MODULE, MODULE)        # no identifiers: by label only
+        expected_plain = self.complete(plain)["modules_complete"]
+        self.assertEqual((expected_plain["clean_builds_per_module"], expected_plain["build_independence"]),
+                         ({"one": 1, "two": 2}, {"one": "unverified", "two": "unverified"}))
+        rejected = [
+            with_labels(("one", "two", "two"), identified(M1, B1), identified(M2, B1), identified(M2, B1)),   # A, B, B
+            with_labels(("one", "two"), identified(M1, B1), identified(M1, B2)),                                 # one module, two labels
+            with_labels(("one", "one"), identified(M1, B1), identified(M2, B2)),                                 # one label, two modules
+            with_labels(("one", "one", "one"), MODULE, dict(MODULE, summary=dict(MODULE["summary"], linked={"exact": 9, "compared": 29})), MODULE),
+        ]
+        shared = self.supply("one", MODULE)[0]
+        rejected.append([shared, ("two", shared[1], MODULE), ("two", *self.supply("two", MODULE)[0][1:])])   # one file under two labels
+        for number, items in enumerate(rejected):
+            for order in orders(items):
+                with self.assertRaises(ValueError, msg=(number, [item[0] for item in order])):
+                    self.complete(list(order))
+        for items, wanted in ((valid, expected), (plain, expected_plain)):
+            for order in orders(items):
+                self.assertEqual(self.complete(list(order))["modules_complete"], wanted, [item[0] for item in order])
+
     def test_without_identifiers_independence_is_unverified(self):
         done = self.complete(self.supply("core", MODULE, MODULE))["modules_complete"]
         self.assertEqual((done["clean_builds_per_module"], done["build_independence"], done["module_identity"]),
@@ -297,3 +329,14 @@ class ModuleIdentityTests(unittest.TestCase):
                      ("one=a.json", "two=a.json"), ("core=a.json", "core=a.json")):
             result = run(*same)
             self.assertEqual(result.returncode, 2, (same, result.stderr))
+        # one linked image may be supplied under several labels, once under each: three files, two of
+        # one label, are refused whatever order the arguments come in
+        for name in ("p.json", "q.json"):
+            (self.dir / name).write_text(json.dumps(identified(M2, B1)), encoding="utf-8")
+        self.assertEqual(out(run("one=i.json", "two=p.json"))["modules_complete"]["clean_builds_per_module"], {"one": 1, "two": 1})
+        for order in (("one=i.json", "two=p.json", "two=q.json"), ("two=p.json", "one=i.json", "two=q.json"),
+                      ("two=q.json", "two=p.json", "one=i.json")):
+            refused = self.dir / ("refused-%d.json" % len(order))
+            result = run(*order, "--out", refused)
+            self.assertEqual(result.returncode, 2, (order, result.stderr))
+            self.assertFalse(refused.exists())

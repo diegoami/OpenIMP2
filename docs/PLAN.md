@@ -114,9 +114,9 @@ do not confer exact-match credit or change the M6 criteria.
 ### Open review issues for M5
 
 Review baseline `1e3de5b` (2026-12-27). These are local issue IDs.
-[The checklist](TASKS.md) leaves C3 open. Address R1 and R2 before relying
-on a new aggregate report. The synthetic cases below show what the tools
-accept. Whether any published totals are affected remains unverified.
+The initial fixes left published totals unchanged. The review at
+`b604bb2` reopened R2 (tracked as R9), verified in the
+[follow-up review](#follow-up-review).
 
 - [x] **R1 · High · Bind regression evidence to the report.**
   In `tools/build_report.py`, two ledgers for the same *other* executable
@@ -143,13 +143,29 @@ accept. Whether any published totals are affected remains unverified.
   module and distinct modules with identical counts. Equal totals alone
   establish neither identity nor independence. Recheck earlier reports
   after R1 and R2 and document any changes in [status](STATUS.md).
-  Verified 2026-12-27: the label is the module's identity and unlabeled
-  summaries form one module; one file is one build through any path, alias
-  or link, and a repeated file or build identifier is refused, as is one
-  module identifier under two labels. `tools/module_evidence.py` now writes
-  an identity block (digests of the module's scope, the object and the linked
-  image); with it the report states distinct build identifiers, without it
-  `unverified` and that identity rests on the labels.
+  Verified 2026-12-27, first fix: the label is the module's identity and
+  unlabeled summaries form one module; one file is one build through any
+  path, alias or link, and a repeated file or build identifier is refused,
+  as is one module identifier under two labels. `tools/module_evidence.py`
+  now writes an identity block (digests of the module's scope, the object and
+  the linked image); with it the report states distinct build identifiers,
+  without it `unverified` and that identity rests on the labels.
+  **Reopened** by the independent review through `b604bb2` as [R9](#follow-up-review):
+  those tests covered repeated files, aliases, links and a module identifier
+  under two labels, but missed repeated evidence when several modules share a
+  linked image: the registry of build identifiers kept the first label an
+  identifier had been seen under, so three files sharing one identifier under
+  the labels A, B, B passed as two builds of B while B, B, A was refused.
+  Verified 2026-12-27, second fix: an identifier is registered per label and
+  every rule is checked against all items, so the outcome does not depend on
+  the order of the inputs. `test_the_result_does_not_depend_on_the_order_of_the_inputs`
+  runs every rejection rule (a repeated identifier, a file under two labels,
+  a module under two labels, two modules under one label, disagreeing builds)
+  and two valid sets through every permutation; the CLI test supplies three
+  files in three orders and expects exit 2 without a report. The three
+  published build reports (`m5-c2`, `m5-mod3`, `m5-mod4`) were produced again
+  with the corrected tool: identical apart from the tool version, because no
+  published report repeats an identifier under one label.
 
 - [x] **R3 · High · Cover nested environment files in the index audit.**
   Git ignores `nested/.env`, but `tools/audit_tracked.py` returns no path
@@ -240,9 +256,36 @@ tested independently of the M5 module work.
   records of one measure that differ, in either order. The six stored
   evidence reports load and round-trip.
 
-Run the synthetic suite and tracked-file audit for each change. Keep the
-report fixes separate from ongoing module work so their effects can be
-reviewed independently.
+### Follow-up review
+
+- [x] **R9 · High · Make duplicate detection independent of input order (R2).**
+  At `b604bb2`, three distinct summary files for modules A, B and B
+  shared one linked image digest. `tools/build_report.py` accepted A,B,B
+  and credited B with two distinct builds. B,B,A raised an error.
+  The lookup remembers only the first label for each digest.
+  In `tests/test_build_report.py`, require rejection in every permutation
+  of the three files. Accept A and B sharing the image once each, and
+  accept a second B build with a different digest. Retain the global
+  check for repeated files. Recheck published reports and record any
+  changes or confirm that totals are unchanged.
+  Verified 2026-12-27: `tests/test_build_report.py` rejects all six
+  permutations of the A, B, B files and every permutation of each other
+  rejection rule, and reports the same measures for every permutation of two
+  valid sets (A and B sharing an image once each; B with a second build of
+  another digest); the repeated-file check is global. The three published
+  reports were produced again with tool version 3: identical apart from the
+  tool version.
+
+- [ ] **R10 · Medium · Reconcile the fourth module's progress counts.**
+  At `b604bb2`, the C3 checklist listed 178 reproducing,
+  16 differing and four unwritten functions. These figures total 198
+  against 326 listed. Confirm the scope of each count and whether the
+  four entries were unwritten or simply absent from compiler output.
+  Check for overlaps and publish mutually exclusive counts summing to
+  326 in [status](STATUS.md#fourth-module-m5-in-progress). Keep unknown
+  entries explicit. The arithmetic alone cannot classify the remaining
+  128. Link C3 to that breakdown so the figures have one source.
+
 
 ## M6 · Independent verification
 
