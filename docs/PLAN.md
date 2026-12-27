@@ -118,7 +118,7 @@ Review baseline `1e3de5b` (2026-12-27). These are local issue IDs.
 on a new aggregate report. The synthetic cases below show what the tools
 accept. Whether any published totals are affected remains unverified.
 
-- [ ] **R1 · High · Bind regression evidence to the report.**
+- [x] **R1 · High · Bind regression evidence to the report.**
   In `tools/build_report.py`, two ledgers for the same *other* executable
   passed comparison and returned measured regressions for a report on the
   fixture target. Even the current ledger revision could differ from the
@@ -133,7 +133,7 @@ accept. Whether any published totals are affected remains unverified.
   which is required with a pair; the previous ledger must be another
   revision. Each violation exits 2 before a report is written.
 
-- [ ] **R2 · High · Count distinct modules and independent builds.**
+- [x] **R2 · High · Count distinct modules and independent builds.**
   Giving the same synthetic summary two labels changed 10/29 exact functions
   to 20/58 and one module to two. The CLI test also counts one file supplied
   twice under one label as two clean builds. Separate module identity, build
@@ -151,7 +151,7 @@ accept. Whether any published totals are affected remains unverified.
   image); with it the report states distinct build identifiers, without it
   `unverified` and that identity rests on the labels.
 
-- [ ] **R3 · High · Cover nested environment files in the index audit.**
+- [x] **R3 · High · Cover nested environment files in the index audit.**
   Git ignores `nested/.env`, but `tools/audit_tracked.py` returns no path
   finding for it. Match the basename at any depth. Force-add an invented
   plain-text example in the temporary repository in `tests/test_audit.py`.
@@ -162,7 +162,7 @@ accept. Whether any published totals are affected remains unverified.
   depth, as the `.gitignore` patterns are; the fixture closes its handle and
   the test records `ResourceWarning`s to keep it so.
 
-- [ ] **R4 · Medium · Align contributor guidance with measured status.**
+- [x] **R4 · Medium · Align contributor guidance with measured status.**
   The README still describes one modern-compiler match and an unavailable
   original toolchain. [Status](STATUS.md) records three modules built with
   VC 5.0 SP3. Update the introduction, distinguish historical results from
@@ -194,7 +194,7 @@ tested independently of the M5 module work.
   identity (aliases, symbolic and hard links) and by resolved path (a parent
   folder that does not exist yet), before anything is read or written.
 
-- [ ] **R6 · High · Read the pinned fingerprint before storing results.**
+- [x] **R6 · High · Read the pinned fingerprint before storing results.**
   In `tools/fingerprint.py`, when `--compare` names the digest-derived
   output path, a missing pin was created and reported as IDENTICAL.
   Comparing against an existing labeled pin also erased its label.
@@ -213,7 +213,7 @@ tested independently of the M5 module work.
   restored or ruled out. Its identity fields depend only on the file bytes and
   are unaffected.
 
-- [ ] **R7 · Medium · Count unmatched zero bytes in raw comparisons.**
+- [x] **R7 · Medium · Count unmatched zero bytes in raw comparisons.**
   Comparing one byte with the same byte followed by two zeros returned
   `identical=false` but zero differing bytes and no offsets. In
   `tools/compare_bytes.py`, count every position beyond the shorter
