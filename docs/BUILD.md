@@ -195,8 +195,24 @@ local one in two bytes of 337 408, both in the timestamp field. Two facts came w
   caller the nested library calls stay real calls, which is visible in the image (the unit
   keeps standalone copies of exactly those library functions). An iterator object is kept
   in memory by a caller with many live values and moved to registers by a small one.
-- The game's point type converts to a plain size structure; the compiler of the time finds
-  a conversion to the library's size class ambiguous with its point conversion.
+- The game's point type converts to a plain size structure as well as to the library's
+  point; a conversion to the library's size class instead makes the library's
+  point-and-size rectangle constructor ambiguous. With two conversion operators, the
+  compiler cannot choose between them in a copy-initialisation, a cast or a return
+  value (`C2668`, `C2440`): such conversions are written as two-argument constructions,
+  and function arguments resolve on their own. The point's own operators run vertical
+  first. A type deriving from the library's point, or from the point structure, breaks
+  the functions that matched with the conversion operator, so it stands alone.
+- The game's rectangle type derives from the library's rectangle, is constructed from
+  a library rectangle through the API copy and assigns through the library's own
+  copy-assignment (a block copy that keeps two register pairs). Its two constructors
+  differ in what the optimizer folds: point-and-size folds a constant point into
+  immediate stores when the size is an explicit object, and keeps it in two zero
+  registers when the size comes through the implicit conversion.
+- A nested `if` around a `while` over a list that may be absent gives two separate null
+  tests that both leave the loop; a conditional expression in a `for` gives one merged
+  test. An object released explicitly before its scope ends runs the cleanup copy
+  again at scope end; the normal path flows into the unwind copy of the destructor.
 - The compiler writes `__FILE__` exactly as the path is given to it. A unit that passes
   its own file name to a function carries a literal that depends on the build's drive
   letter and folder; compiling the source under the original's drive letter and folder,
@@ -272,12 +288,12 @@ bytes and strings copied from the reference.
   sites and the 19 that contain no address are byte-identical with their padding and filler.
   Functions that call other code or load data addresses carry link-dependent bytes and can
   only be verified inside a link that places those targets at the game's addresses. The
-  fourth unit is in progress: 85 of its functions are identical outside their relocation
-  sites in the object file; it has not been linked. Four of its functions differ in a
-  few bytes whose source shape is still being sought: the iteration over a view's
-  subviews (an iterator whose expanded form keeps a result register and a copy), and the
-  inlined constructor of the library's list template, whose vtable pointer store the image
-  schedules last where the compiler here schedules it first.
+  fourth unit is in progress: 99 of its functions are identical outside their relocation
+  sites in the object file; it has not been linked. Six of its functions differ, three
+  of them in a few bytes whose source shape is still being sought: the iteration over a
+  view's subviews (an iterator whose expanded form keeps a result register and a copy),
+  and the inlined constructor of the library's list template, whose vtable pointer store
+  the image schedules last where the compiler here schedules it first.
 - **Link order and jump table.** The image keeps 7 846 jump stubs and orders functions by
   the original build's link history. A small incremental link reproduces the *structure*;
   reproducing the *order* of the real build is the next research question.
