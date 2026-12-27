@@ -128,6 +128,7 @@ The following IDs are repository tasks. Use them in the private session log and 
 - [x] **R1, R3–R8** The [initial review](PLAN.md#open-review-issues-for-m5) fixes were verified. The first rerun of the three published build reports and the evidence reports left totals unchanged ([STATUS.md](STATUS.md#build-report-m5-c3)).
 - [x] **R2 / R9** Reopened at `b604bb2` and closed 2026-12-27: duplicate detection no longer depends on the order of the inputs ([acceptance tests](PLAN.md#follow-up-review) pass for every permutation); the three published build reports were produced again and are identical apart from the tool version.
 - [x] **R10** Done 2026-12-27: the fourth module's counts are reconciled against the analyzer's listing of its whole extent and published as one mutually exclusive [breakdown](STATUS.md#fourth-module-m5-in-progress) (no unknowns left in it; the unit's functions are all written).
+- [x] **R11** Done 2026-12-27: the build report counts a module as complete only when every compared function is identical to the target outside its relocation sites and nothing is missing; a module that falls short is listed with its counts ([PLAN.md](PLAN.md#follow-up-review)).
 
 ### Runtime readiness
 

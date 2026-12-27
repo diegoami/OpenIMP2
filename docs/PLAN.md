@@ -117,7 +117,8 @@ Review baseline `1e3de5b` (2026-12-27). These are local issue IDs.
 The initial fixes left published totals unchanged. The review at
 `b604bb2` reopened R2 (tracked as R9) and asked for the fourth module's
 counts to be reconciled (R10); both are verified in the
-[follow-up review](#follow-up-review).
+[follow-up review](#follow-up-review), together with a completeness rule for
+the module count that reporting the fourth unit brought to light (R11).
 
 - [x] **R1 · High · Bind regression evidence to the report.**
   In `tools/build_report.py`, two ledgers for the same *other* executable
@@ -300,6 +301,21 @@ tested independently of the M5 module work.
   the whole unit: 336 own functions (308, 25, 3) and 16 inline members of
   its header kept by other units (all reproduce). C3 and the checklist
   point at that table.
+
+- [x] **R11 · Medium · Count a module as complete only when its functions all
+  match.** Found while reporting the fourth unit, not by the reviewer:
+  `tools/build_report.py` counted every module label whose clean builds agree
+  as a complete module, so a unit with 25 differing functions and 3 not emitted
+  would have raised the count from 3 to 4. Verified 2026-12-27: a module is
+  complete when its builds agree, every compared function is identical to the
+  target outside its relocation sites and nothing is missing from its object
+  or linked image; otherwise it is listed under `compared_with_open_differences`
+  with its counts (functions compared, identical outside relocations,
+  byte-identical in the link) and not counted. The test compares three
+  defective summaries (a differing function, a missing member, missing data)
+  without counting them. The earlier reports are unchanged — modules complete
+  1, 2 and 3 at `m5-c2`, `m5-mod3` and `m5-mod4`; at `m5-mod5` three are
+  complete and the fourth is listed with 333, 308 and 97.
 
 Run the synthetic suite and tracked-file audit for each change. Keep the
 report fixes separate from ongoing module work so their effects can be

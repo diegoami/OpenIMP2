@@ -36,7 +36,7 @@ except ImportError:  # run as a script from any working directory
     import classify
     import ledger
 
-TOOL_VERSION = "3"
+TOOL_VERSION = "4"
 SCHEMA = "openimp2-build-report-1"
 UNKNOWN = {"status": "unknown", "numerator": None, "denominator": None}
 UNLABELLED = "module"
@@ -133,6 +133,20 @@ def modules_of(groups):
     return modules
 
 
+def module_complete(summary):
+    """True when every function of the module is identical outside its relocation sites and nothing is missing.
+
+    Agreement between the clean builds is checked before (modules_of); a unit whose builds agree while
+    some of its functions differ from the target, or whose object lacks a member, is compared with open
+    differences and is not complete. A missing count that the summary does not carry reads as zero.
+    """
+    def part(section, field):
+        return summary.get(section, {}).get(field, 0)
+
+    return (part("object", "exact_outside_relocations") == part("object", "compared")
+            and not (part("linked", "missing") or part("object", "missing") or part("data", "missing")))
+
+
 def module_facts(groups):
     """Return (builds per label, independence per label, identity basis, notes) for the module measure."""
     builds = {label: len(items) for label, items in groups.items()}
@@ -183,8 +197,14 @@ def report(args):
         return classes.get(cls, {}).get("unresolved", 0)
 
     groups = module_builds(args.module)
-    modules = list(modules_of(groups).values())
+    by_label = modules_of(groups)
+    modules = list(by_label.values())
     builds, independence, identity, notes = module_facts(groups)
+    complete = sum(1 for item in modules if module_complete(item["summary"]))
+    open_differences = {label: {"functions_compared": item["summary"]["object"]["compared"],
+                                "identical_outside_relocations": item["summary"]["object"]["exact_outside_relocations"],
+                                "byte_identical_in_the_link": item["summary"]["linked"]["exact"]}
+                        for label, item in sorted(by_label.items()) if not module_complete(item["summary"])}
     measures = {
         "exact_functions": {
             "status": "measured" if modules else "unknown",
@@ -226,14 +246,17 @@ def report(args):
         },
         "modules_complete": {
             "status": "measured" if modules else "unknown",
-            "numerator": len(modules) if modules else None,
+            "numerator": complete if modules else None,
             "denominator": None,
+            "compared_with_open_differences": open_differences,
             "clean_builds_per_module": dict(sorted(builds.items())),
             "build_independence": dict(sorted(independence.items())),
             "module_identity": identity,
             "notes": notes,
-            "how": "numerator: one per module label whose summaries agree, each unit compared function by function and "
-                   "object by object; module_identity: 'module identifier' when every summary carries one (a digest of "
+            "how": "numerator: one per module label whose summaries agree and whose every function is identical to the "
+                   "target outside its relocation sites with no member missing from its object or linked image; a module "
+                   "whose builds agree but which falls short of that is listed in compared_with_open_differences with its "
+                   "counts, not counted; module_identity: 'module identifier' when every summary carries one (a digest of "
                    "the module's scope, equal within a label and different between labels), else 'label', the identity "
                    "the caller declared; clean_builds_per_module: distinct summary files per module, one per clean build, "
                    "a file supplied twice through any path or link and a repeated build identifier being refused; "

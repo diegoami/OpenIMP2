@@ -36,7 +36,7 @@ def reconciliation():
             "gap_bytes_by_class": {"code.pad-nop": 96, "code.pad-int3": 294, "code.undiscovered": 30}}
 
 
-MODULE = {"target": TARGET, "summary": {"linked": {"exact": 10, "compared": 29}, "object": {"exact_outside_relocations": 29}},
+MODULE = {"target": TARGET, "summary": {"linked": {"exact": 10, "compared": 29}, "object": {"exact_outside_relocations": 29, "compared": 29}},
           "tool": "module_evidence.py"}   # several keys, so that a count of builds can never pass by counting keys
 COVERAGE = {"function_discovery": {"eligible_entries": 100, "decompiler_entries": 20}}
 LIBRARY = {"target": TARGET, "total": {"image_bytes_located": 200}, "versions": {"different": 3, "decisive": {"RTM": 3}}}
@@ -294,6 +294,27 @@ class ModuleIdentityTests(unittest.TestCase):
         for items, wanted in ((valid, expected), (plain, expected_plain)):
             for order in orders(items):
                 self.assertEqual(self.complete(list(order))["modules_complete"], wanted, [item[0] for item in order])
+
+    def test_a_module_with_differences_is_compared_but_not_complete(self):
+        """A unit whose builds agree but whose functions are not all identical outside their relocation
+        sites, or that has members missing from its object, is compared with open differences; it is
+        not complete. Completeness needs every function identical outside relocations and nothing missing."""
+        complete = dict(MODULE, summary=dict(MODULE["summary"], linked={"exact": 10, "compared": 3, "missing": 0},
+                                             object={"exact_outside_relocations": 3, "compared": 3, "missing": 0},
+                                             data={"objects": 4, "missing": 0}))
+        differing = dict(complete, summary=dict(complete["summary"], object={"exact_outside_relocations": 2, "compared": 3, "missing": 0}))
+        absent = dict(complete, summary=dict(complete["summary"], object={"exact_outside_relocations": 3, "compared": 3, "missing": 1}))
+        lost_data = dict(complete, summary=dict(complete["summary"], data={"objects": 4, "missing": 1}))
+        for name, module in (("differing", differing), ("absent", absent), ("lost data", lost_data)):
+            done = self.complete(self.supply("core", module, module))["modules_complete"]
+            self.assertEqual((done["numerator"], done["clean_builds_per_module"], done["compared_with_open_differences"]), (0, {"core": 2}, {
+                "core": {"functions_compared": 3, "identical_outside_relocations": module["summary"]["object"]["exact_outside_relocations"],
+                         "byte_identical_in_the_link": 10}}), name)
+        done = self.complete(self.supply("core", complete, complete))["modules_complete"]
+        self.assertEqual((done["numerator"], done["compared_with_open_differences"]), (1, {}))
+        # a summary without missing counts reads them as zero: the first fixture's module is complete
+        bare = self.complete(self.supply("core", MODULE, MODULE))["modules_complete"]
+        self.assertEqual((bare["numerator"], bare["compared_with_open_differences"]), (1, {}))
 
     def test_without_identifiers_independence_is_unverified(self):
         done = self.complete(self.supply("core", MODULE, MODULE))["modules_complete"]
