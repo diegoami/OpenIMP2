@@ -1,5 +1,7 @@
+import gc
 import json
 import subprocess
+import warnings
 import sys
 import tempfile
 import unittest
@@ -56,6 +58,10 @@ class ContentRuleTests(unittest.TestCase):
         self.assertEqual(path_findings("Game.EXE"), ["game-or-tool-extension"])
         self.assertEqual(path_findings("docs/Manual.Pdf"), ["game-or-tool-extension"])
         self.assertEqual(path_findings(".local/SESSION.md"), ["private-path"])
+        for nested in (".env", "nested/.env", "nested/deep/.env", "Nested/.ENV", ".env.production", "nested/.env.local"):
+            self.assertEqual(path_findings(nested), ["private-path"], nested)
+        for safe in ("nested/environment.md", "env.txt", "nested/config.env", ".venv.txt"):
+            self.assertEqual(path_findings(safe), [], safe)
         self.assertEqual(path_findings("ghidra_proj/project.gpr"), ["private-path", "game-or-tool-extension"])
         self.assertEqual(path_findings("analysis.rep/data"), ["tool-project"])
         self.assertEqual(path_findings("shot.PNG"), ["image-extension"])
@@ -83,7 +89,8 @@ class RepositoryTests(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data if isinstance(data, bytes) else data.encode())
         if ignored:
-            (self.repo / ".gitignore").open("a").write(relative + "\n")
+            with (self.repo / ".gitignore").open("a") as handle:
+                handle.write(relative + "\n")
         self.git("add", "-f", "--", relative)
         return relative
 
@@ -136,6 +143,42 @@ class RepositoryTests(unittest.TestCase):
             result = self.run_cli("--repo", Path(elsewhere) / "missing")
         self.assertEqual(result.returncode, 2)
 
+    def leaked_handles(self, work):
+        """Run work() and return the ResourceWarnings it caused: the fixture must close every file it opens."""
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            work()
+            gc.collect()
+        return [str(item.message) for item in caught if issubclass(item.category, ResourceWarning)]
+
+    def test_nested_environment_file_is_a_path_finding_only(self):
+        """An environment file at any depth is private wherever it lies; its content is never reported."""
+        self.assertEqual(self.leaked_handles(lambda: self.write(".gitignore", "")), [])
+        self.write("README.md", "Keep secrets in an environment file outside the checkout.\n")
+        for safe in ("docs/Environment.md", "nested/notes.txt", "tools/env.example.txt", "nested/deep/config.json"):
+            self.write(safe, "plain text\n")
+        self.assertEqual(audit(self.repo), [])                    # the control is clean
+        control = self.run_cli("--repo", self.repo)
+        self.assertEqual((control.returncode, control.stdout.strip()), (0, "0 finding(s)"))
+
+        def force_add():
+            self.write("nested/.env", "SYNTHETIC_EXAMPLE=not-a-secret\n", ignored=True)
+            self.write("nested/deep/.env.production", "SYNTHETIC_EXAMPLE=also-invented\n", ignored=True)
+        self.assertEqual(self.leaked_handles(force_add), [])
+        # Git ignores both; only the forced add brought them into the index
+        ignored = self.git("check-ignore", "--no-index", "nested/.env", "nested/deep/.env.production")
+        self.assertEqual((ignored.returncode, ignored.stdout.split()), (0, ["nested/.env", "nested/deep/.env.production"]))
+        self.assertEqual(audit(self.repo), [("private-path", "nested/.env"), ("private-path", "nested/deep/.env.production")])
+        text = self.run_cli("--repo", self.repo)
+        self.assertEqual((text.returncode, text.stdout.strip().splitlines()[-1]), (1, "2 finding(s)"))
+        self.assertEqual([line.split() for line in text.stdout.strip().splitlines()[:-1]],
+                         [["private-path", "nested/.env"], ["private-path", "nested/deep/.env.production"]])
+        as_json = self.run_cli("--repo", self.repo, "--json")
+        self.assertEqual((as_json.returncode, json.loads(as_json.stdout)),
+                         (1, [{"rule": "private-path", "path": "nested/.env"},
+                              {"rule": "private-path", "path": "nested/deep/.env.production"}]))
+        for output in (text.stdout, text.stderr, as_json.stdout, as_json.stderr):
+            self.assertNotIn("SYNTHETIC_EXAMPLE", output)
 
 if __name__ == "__main__":
     unittest.main()

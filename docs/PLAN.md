@@ -158,6 +158,9 @@ accept. Whether any published totals are affected remains unverified.
   Require exit 1 and a path-only finding in text and JSON, with a clean
   control. Close the fixture's append handle before invoking Git to clear
   the observed `ResourceWarning`.
+  Verified 2026-12-27: the basenames `.env` and `.env.*` are private at any
+  depth, as the `.gitignore` patterns are; the fixture closes its handle and
+  the test records `ResourceWarning`s to keep it so.
 
 - [ ] **R4 · Medium · Align contributor guidance with measured status.**
   The README still describes one modern-compiler match and an unavailable

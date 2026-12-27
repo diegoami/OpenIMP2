@@ -17,7 +17,8 @@ import subprocess
 PRIVATE_DIRS = {".env", ".local", ".venv", "__pycache__", "artifacts", "decomp", "exports", "game",
                 "original", "private", "reports"}
 PRIVATE_DIR_GLOBS = ("ghidra*",)
-PRIVATE_FILE_GLOBS = (".env.*",)
+# Environment files by basename at any depth, as the .gitignore patterns .env and .env.* match them.
+PRIVATE_FILE_GLOBS = (".env", ".env.*")
 EXTENSIONS = {
     "game-or-tool-extension": {
         "7z", "bin", "bndb", "chm", "daw", "dll", "exe", "gob", "gpr", "gzf", "hlp", "i64", "idb", "imp",
@@ -77,11 +78,10 @@ def path_findings(path):
     pure = PurePosixPath(path)
     parts, findings = pure.parts, []
     # As in .gitignore, these name top-level folders only.
-    if parts and (parts[0].lower() in PRIVATE_DIRS
-                  or any(fnmatch.fnmatch(parts[0].lower(), pattern) for pattern in PRIVATE_DIR_GLOBS)
-                  or any(part.lower() in PRIVATE_DIRS for part in parts[1:-1])):
-        findings.append("private-path")
-    if any(fnmatch.fnmatch(pure.name.lower(), pattern) for pattern in PRIVATE_FILE_GLOBS):
+    private = parts and (parts[0].lower() in PRIVATE_DIRS
+                         or any(fnmatch.fnmatch(parts[0].lower(), pattern) for pattern in PRIVATE_DIR_GLOBS)
+                         or any(part.lower() in PRIVATE_DIRS for part in parts[1:-1]))
+    if private or any(fnmatch.fnmatch(pure.name.lower(), pattern) for pattern in PRIVATE_FILE_GLOBS):
         findings.append("private-path")
     if any(part.lower().endswith(".rep") for part in parts):  # Ghidra project file or its folder
         findings.append("tool-project")
