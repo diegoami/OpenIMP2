@@ -278,6 +278,27 @@ local one in two bytes of 337 408, both in the timestamp field. Two facts came w
   letter and folder; compiling the source under the original's drive letter and folder,
   which a drive mapping in the Wine prefix provides, reproduces the literal and its
   symbol name.
+- A file-scope object initialized from a function that returns its type by value and
+  is inlined is built through a temporary on the stack: `push ecx`, the function's
+  stores into `[esp+n]`, then a copy of the whole object into the variable
+  (`mov eax,[esp]; mov [var],eax; pop ecx`). Initialized by a constructor — directly,
+  or copy-initialized from `T()` — the same object is filled in place and the
+  temporary is elided; the return value of a function is not.
+- A class's vtable in the image is a check of the class's declarations: every slot
+  leads through the jump table to a function that the map, the library match or the
+  candidate names, and the slot of an inline member of a header leads to the
+  standalone copy the link kept, in whichever unit it is. Overloads of one virtual
+  name take their slots in reverse declaration order (above). On the fourth unit
+  this swapped two virtuals of a base class that had been declared the other way
+  round and revealed four inline members of a base class that stood as placeholders.
+- Open observation: the map of the earlier build names the game's three
+  function-local static variables with the scope `?2` (`?name@?2??function…`), while
+  both front ends of the reference toolchain (the base product's and the service
+  pack's) name a function-local static `?1` in every source form tried (inline and
+  non-inline members, in-class and out-of-class definitions, static and free
+  functions, `extern "C"`). The three variables are zero-initialized and never
+  written, so no compared byte depends on them; whether the difference marks a
+  front end other than the two tried is not established.
 - Comparing a function in the object file masks exactly the positions in its relocation
   table (`check_function.py --object`, `tools/coff.py`); comparing a data object in a
   linked image masks the fields the target's base relocation table lists
@@ -348,11 +369,13 @@ bytes and strings copied from the reference.
   sites and the 19 that contain no address are byte-identical with their padding and filler.
   Functions that call other code or load data addresses carry link-dependent bytes and can
   only be verified inside a link that places those targets at the game's addresses. The
-  fourth unit is in progress: 113 of its functions are identical outside their
-  relocation sites in the object file; it has not been linked. Five of its functions
-  differ in a few bytes whose source shape is still being sought: the iteration over a
-  view's subviews (an iterator whose expanded form keeps a result register and a copy
-  where the compiler here merges them), and a rectangle copied before an API call.
+  fourth unit is written whole but not linked: of its 352 compared entries (336 functions
+  of the unit and 16 inline members of its header), 324 are identical outside their
+  relocation sites in the object file, 25 differ and 3 are not emitted by the candidate
+  ([the breakdown](STATUS.md#fourth-module-m5-in-progress)). The 25 fall into four
+  shapes: the iteration over a view's subviews (13), the order of loads and stores
+  around a call (6), inlining decisions (4) and register spills in two large functions
+  (2); the source shape of each is still being sought.
 - **Link order and jump table.** The image keeps 7 846 jump stubs and orders functions by
   the original build's link history. A small incremental link reproduces the *structure*;
   reproducing the *order* of the real build is the next research question.

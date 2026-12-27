@@ -18,31 +18,97 @@ produced a number; raw evidence stays in the private ledger under `.local/`.
 | Data coverage | measured for three modules | 29 of 29 data objects of the modules (8, 4 and 17) are in the linked output with a documented origin: five string literals and three floating-point constants byte-exact (114 bytes: 50, 9 and 55); nine runtime-class records exact in their plain fields; seven vtables of the expected size; and 68 zero bytes that the linker places before vtables, byte-exact too but of linker origin, beside 32 more such bytes in the third module of which the first 24 are equal. Whole-program data: unknown | `module_evidence.py` |
 | Whole-file classification | measured | every one of the 4 024 320 file bytes is in exactly one of 14 classes; the 70 468 bytes of zero-initialized memory are accounted apart from the file | `classify.py`, `reconcile.py` |
 | Library code | measured, a lower bound | **2 984** functions of the toolchain's MFC and run-time libraries located in the code by their bytes outside the relocation sites: **182 213 bytes**, 6.0% of the code section. The image holds the RTM versions of the libraries: of 104 functions present whose bytes differ between the RTM and SP3 sets, all 104 are RTM | `libmatch.py` |
-| Build inputs | audited for three modules | no literal bytes in the candidate sources of any module; the stand-in bodies are all in the host files and marked (7 in the first two; the third module's host is generated from its declarations and holds 114 empty and 27 constant-returning bodies) | `input_audit.py` |
-| Module in progress | a diagnostic that is not exact credit | **178 of 326** functions of the framework's user-interface core reproduce in the object file outside their relocation sites (8 593 of 8 593 compared bytes over 432 sites); the unit is not linked, and nothing of it is counted above | [fourth module](#fourth-module-m5-in-progress) |
+| Build inputs | audited for three modules | no literal bytes in the candidate sources of any module; the stand-in bodies are all in the host files (7 in the first, 8 in the second; the third module's host is generated from its declarations and holds 122 empty or constant-returning bodies besides 7 functions with a body). A further 17 empty bodies are inline declarations in the shared headers (2 of them compared members) and 8 are the candidates' own verified members | `input_audit.py`, [reconciliation](#runtime-readiness) |
+| Module in progress | a diagnostic that is not exact credit | **324 of 352** compared entries of the framework's user-interface core reproduce in the object file outside their relocation sites (18 643 of 18 643 compared bytes over 1 001 sites; 110 byte-exact): 308 of its 336 own functions and 16 inline members of its header; 25 differ and 3 are not emitted by the candidate. The unit is not linked, and nothing of it is counted above | [fourth module](#fourth-module-m5-in-progress) |
 | Whole-file identity | not attempted | open: function and jump-table order, link-dependent addresses, link timestamp. Settled: the library set (RTM) and the import libraries (VC 5 system libraries and the DirectX 6 SDK) | [BUILD.md](BUILD.md) |
 | Imports | measured | 483 imports of 14 DLLs (478 by name, 5 by ordinal); 727 of 727 table slots accounted (483 imports, 14 terminators, 230 padding slots that follow one rule); 490 of 490 thunks and 1 896 of 1 896 call sites attributed to an import; `_INMM.dll` is the renamed `WINMM` (18 of 18 hints) | `imports.py` |
 | Outstanding regressions | 0 | no exact byte lost coverage that was not declared (40 062 bytes compared at `m5-c1`, 826 at `m5-c2` and at `m5-mod3`, 907 at `m5-mod4`). The jump table's 39 236 bytes were reclassified from exact to approximate: they had never been compared with a build | `ledger.py` |
 
 ## Runtime readiness
 
-**Separate module hosts are documented. No integrated application build
-or runtime result is documented.** This assessment uses the evidence at
-`2d0ce0e` on 2026-12-27. No executable was run for this review.
+**Only separate module test hosts exist. No integrated application build and
+no runtime result exist.** Assessment of 2026-12-27 at `b604bb2`, made from the
+kept artifacts for RT1 and RT2. No executable was run.
+
+**Inventory (RT1).** Six hosts exist: two clean builds of each verified
+module. Each links exactly one candidate unit, one host unit, the static
+class library and the run-time, and imports 8 DLLs. In every image the PE
+entry point is the run-time's start-up member, which calls the host's own
+entry function: the host provides the entry point, the candidate nothing of
+it. The candidate source is private and not under version control; a build
+is identified by the evidence revision that recorded it, the commits that
+published its numbers, and the digests of its object and image in the module
+summary. The digests of the six kept images equal the build digests the
+summaries recorded.
+
+| Module | Build | Evidence revision, publishing commits | Image size | Candidate / host / library members linked | Host functions besides the entry | Stand-ins the candidate's code refers to | Vtable slots of the candidate's classes holding a stand-in | Direct calls from the entry function to a stand-in |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| first | a | `m4-module`, 3aacacc 49de0be ec7c77b | 337 408 | 1 / 1 / 167 | 9 (7 stand-ins, 2 with a body) | 2 | 12 of 38 | 0 |
+| first | b | `m4-module`, 3aacacc 49de0be ec7c77b | 337 408 | 1 / 1 / 167 | 9 (7, 2) | 2 | 12 of 38 | 0 |
+| second | a | `m5-mod3`, 4733fa1 d3eaeac | 323 072 | 1 / 1 / 153 | 8 (8, 0) | 0 | 6 of 17 | 0 |
+| second | b | `m5-mod3`, 4733fa1 d3eaeac | 323 072 | 1 / 1 / 153 | 8 (8, 0) | 0 | 6 of 17 | 0 |
+| third | a | `m5-mod4`, 1e3de5b | 352 256 | 1 / 1 / 169 | 129 (122, 7) | 10 | 224 of 290 | 0 |
+| third | b | `m5-mod4`, 1e3de5b | 352 256 | 1 / 1 / 169 | 129 (122, 7) | 10 | 224 of 290 | 0 |
+
+| Build | Image SHA-256 |
+| --- | --- |
+| first a | `4e2203f36901bb1d6d1cafef7787db1783520e981cb2884b399fff50dce131ea` |
+| first b | `889da5a00b49c6b8caf951e010ed3002dcfcaabac63cbc8c8ffba0213334d2f6` |
+| second a | `f7438ef63bc5bae87215a68cb688ba9039a796e6d59bf49a1ce6c3a22220069e` |
+| second b | `2ba12bf391a242fe495b6dfca8ab55cd0dfc45ce5fa06131675b444e11141635` |
+| third a | `ef0b1e68ea4841cd0efb625e6e905e661340240df830bd696dcaad9494ae7420` |
+| third b | `bbaf007077a92e8b54ac2b75e388901dbca236e5201702920c3c2effcbcccdd3` |
+
+**Most integrated artifact: none.** No host links two candidate units, so
+there is nothing to rank. **Missing prerequisite for an application check:**
+a candidate whose entry function is the program's own — an integrated host
+or a standalone application. The program's own entry point belongs to units
+that are not reconstructed.
+
+**Placeholders (RT2).** The hosts differ in how they were made: the first
+two were written by hand and define marked stand-ins for the functions of
+other units; the third is generated from the declarations and defines an
+empty or constant-returning body for every declared member that the unit
+itself does not define.
+
+| Module | Host written | Stand-ins in the host: empty / constant-returning | Host functions with a body | Empty inline bodies in the declarations | Candidate's own empty or constant members (compared) |
+| --- | --- | --- | --- | --- | --- |
+| first | by hand | 7: 4 / 3 | 2 | 1 (another unit's class, not compared) | 3 |
+| second | by hand on the second site | 8: 6 / 2 (seven stand-ins and one inline member of another unit, defined in the host to keep the candidate's object clean) | 0 | 1 (not compared) | 1 |
+| third | generated from the declarations | 122: 96 / 26 | 7 | 15 (2 compared members; 13 of other units' classes) | 4: 3 empty, 1 constant |
+
+**A correction.** Earlier text said the third host holds 114 empty bodies and
+27 constant-returning ones. That was the audit's total over the host, the
+declarations and the candidate together; the host itself holds 96 and 26, the
+declarations 15 empty inline bodies, the candidate 3 empty and 1
+constant-returning verified member. The input audit of that module is
+unchanged; only its attribution was wrong.
+
+**Reachability: unknown at run time**, because no host was run. What the kept
+objects and maps establish without running them: the candidate's code refers
+to 2, 0 and 10 stand-ins (relocation targets that the host defines); 12 of
+38, 6 of 17 and 224 of 290 vtable slots of the candidates' classes hold a
+stand-in, the generated host of the third module filling every inherited
+virtual of the classes it declares; and no entry function calls a stand-in
+directly — its calls to inherited members go through the vtables of the
+objects it creates, which of those slots it invokes was not resolved. The
+tested behaviors are those of the entry functions: constructing a few
+objects, calling a handful of members, freeing them. They exercise the hosts'
+own paths, not the application's.
 
 | Question | Evidence | Assessment |
 | --- | --- | --- |
-| Is there a single candidate? | [M5 C3](#build-report-m5-c3) records no whole-image build. The three modules were evaluated in test hosts. | Integrated host unverified. No standalone candidate identified. |
-| Which placeholders remain? | The first two hosts have seven marked stand-ins. The third generated host has 114 empty bodies and 27 constant returns. | Host inventory only. The number reached at runtime is unknown. |
-| Does the application start and accept window input? | No build-specific startup or window observations recorded. | Both unverified |
-| Can a user interact with a menu or complete a gameplay action? | No recorded scenario with an expected and observed result. | Both unverified |
-| Does the application exit cleanly? | No recorded shutdown result. | Unverified |
-| Has another person reproduced any behavior? | No independent runtime record. | Unverified |
+| Is there a single candidate? | [RT1](#runtime-readiness): six module hosts, none linking two units | Integrated host unverified; no standalone candidate identified |
+| Which placeholders remain? | [RT2](#runtime-readiness): counts per host and candidate above | Host inventory complete; run-time reach unknown |
+| Does the application start and accept window input? | No candidate; no build-specific observation | Both unverified; blocked on a candidate (RT1) |
+| Can a user interact with a menu or complete a gameplay action? | No recorded scenario with an expected and observed result | Both unverified; blocked on a candidate (RT1) |
+| Does the application exit cleanly? | No recorded shutdown result | Unverified; blocked on a candidate (RT1) |
+| Has another person reproduced any behavior? | No independent runtime record | Unverified |
 
-**Next check** — [RT1](TASKS.md#runtime-readiness) identifies the most
-integrated available artifact and its entry point. Until a candidate is
-identified, the evidence supports neither a playability estimate nor a
-runtime completion percentage. See the [assessment rules](PLAN.md#runtime-readiness).
+**Next check** — RT3 stays blocked until a candidate is identified. Running a
+module host would record the host's behavior only. The evidence supports
+neither a playability estimate nor a runtime completion percentage. See the
+[assessment rules](PLAN.md#runtime-readiness).
 
 ## Toolchain (obtained 2026-12-26, after the M1 measurements)
 
@@ -271,7 +337,7 @@ that agree.
 | Data | 55 bytes byte-identical of authored origin: three floating-point constants, the name of the root class and the file-name literal of the framework's header (24, 8 and 23 bytes). 52 zero bytes of linker origin before three of the four vtables (16, 16 and 20); before the unit's first vtable the image has 32 and the rebuild 24. Six class records exact in their plain fields (12 of 12 compared bytes each), one of them writable. Four vtables of 12, 12, 17 and 105 slots, every entry a link-dependent address |
 | Vtables, a structural check | of the 146 slots, 104 are named on both sides, by the map, the library match and the candidate, and agree; nothing names a function at its place for the other 42 (eight carry a name that another unit's placement suggests; it is kept as a hint) |
 | Between the builds | the objects differ in one byte, the time stamp; the linked images differ in 1 byte of 352 256, the timestamp |
-| Build inputs | `tools/input_audit.py`, three source files of 1 028 lines: no byte array, no string in hex escapes, no inline assembly and no numeric table. Three string literals also occur in the reference, each for a stated reason: the file name of the framework's header, written out because the compiler cannot produce another file's `__FILE__` (it is a compared data member, 23 bytes), and the names of two base classes in the run-time records of the generated host, which are not compared. The host is generated from the declarations and holds 114 empty bodies and 27 that return a constant, none compared |
+| Build inputs | `tools/input_audit.py`, three source files of 1 028 lines: no byte array, no string in hex escapes, no inline assembly and no numeric table. Three string literals also occur in the reference, each for a stated reason: the file name of the framework's header, written out because the compiler cannot produce another file's `__FILE__` (it is a compared data member, 23 bytes), and the names of two base classes in the run-time records of the generated host, which are not compared. The host is generated from the declarations and holds 122 stand-ins (96 empty, 26 constant-returning) besides 7 functions with a body, none compared; the declarations hold 15 empty inline bodies, 2 of them compared members and 13 of other units' classes; the candidate itself holds 4 (3 empty, 1 constant-returning), all compared ([reconciliation](#runtime-readiness)) |
 
 **What the unit taught about the compiler** ([BUILD.md](BUILD.md#reference-toolchain)): an
 implicitly declared destructor is emitted as a jump to the base destructor without storing a
@@ -283,10 +349,12 @@ assumed: each was first seen in the image, then reproduced by the compiler from 
 
 ## Fourth module (M5, in progress)
 
-The next unit is the framework's user-interface core: 326 listed functions with 26 854
-bytes of bodies, and 64 data objects (16 run-time records, 20 vtables, 18 strings). It is
-about five times the third module and is reconstructed class by class. It counts for
-nothing until the whole unit is compared in two clean linked builds that agree.
+The next unit is the framework's user-interface core: at its first census 326 listed
+functions with 26 854 bytes of bodies, and 64 data objects by the map (16 run-time
+records, 20 vtables, 18 strings); the whole-unit block at the end of this section
+accounts the final population against one snapshot. It is about five times the third
+module and is reconstructed class by class. It counts for nothing until the whole unit
+is compared in two clean linked builds that agree.
 
 **First chunks (2026-12-27).** 113 functions reproduce in the object file outside their
 relocation sites: the event-handler class (39 functions and the unit's first two
@@ -385,6 +453,63 @@ and reloaded when it is the member; and the back end's inlining budget in the im
 tighter than the candidate's in three places (the list's `RemoveAll`, the window's open, and
 the iterator's result-register copy), which no placement, marking, pragma or flag tried
 reproduces.
+
+**Whole unit (2026-12-27).** Every function of the unit is written, and its whole
+population is accounted against one snapshot: the analyzer's listing of the unit's
+extent (`0x49dfa0`–`0x4a7cd0`) and the function starts that listing has no entry for.
+The map of the earlier build names 273 public code symbols for the unit and 70 inline
+copies (20 of them aliases of the scalar deleting destructors); it lists no initializer.
+
+| Population | Count | Reproduce outside relocation sites | Differ | Not emitted by the candidate |
+| --- | --- | --- | --- | --- |
+| Entries of the listing that are functions of the unit | 323 | 295 | 25 | 3 |
+| Entry of the listing that is an inline member of the header placed in the unit's range | 1 | 1 | 0 | 0 |
+| Entries of the listing that are not the unit's: another copy of a library constructor, and four helpers of another unit's header that follow the unit's tail | 5 | — | — | — |
+| Initializers the listing has no entry for, found by their code | 11 | 11 | 0 | 0 |
+| Five-byte jump stubs the analyzer folded into the function before them | 2 | 2 | 0 | 0 |
+| Inline members of the unit's header whose standalone copies the image keeps in other units | 15 | 15 | 0 | 0 |
+| **Functions of the unit (rows 1, 4, 5)** | **336** | **308** | **25** | **3** |
+| **Header inline members compared (rows 2, 6)** | **16** | **16** | **0** | **0** |
+| **All compared entries** | **352** | **324** | **25** | **3** |
+
+No two entries share an address. The 324 that reproduce are identical outside
+18 399 + 244 compared bytes over 994 + 7 relocation sites; 97 + 13 hold no address
+and are byte-exact. The earlier figure of 326 was the analyzer's 318 entries of a
+shorter range plus eight initializers; of those 326, 298 reproduce, 25 differ and 3
+are not emitted, the same functions as above. The 128 that an earlier snapshot left
+unclassified were functions not yet compared.
+
+**The 25 that differ** fall into four shapes, all of the back end: 13 share the
+iteration over a view's subviews, whose expanded form in the image keeps a result
+register and a copy where the candidate's merges them; 6 differ in the order in which
+values are loaded and stored around a call (a rectangle copied before an API call,
+three times; two functions that load offsets before their compares or pushes; one that
+stores a `y` before an `x`); 4 are inlining
+decisions the candidate's back end takes one level further than the image's (a list
+operation inside an expanded removal, twice; a recursive member and an iterator call
+in one large function; a library constructor the image keeps as a real call); and 2
+are register spills in two large drawing and frame functions whose source shape is
+not found.
+
+**The 3 not emitted** are written in the source and absent from the compiler's
+output: two file-scope helpers whose every caller the back end expands (they have
+internal linkage, so no other copy exists), and the library's size constructor that
+the image calls for real where the candidate inlines it.
+
+**Data and vtables.** 59 data objects are identified: 17 run-time records, 16
+class-name strings, the unit's file-name literal, two format-string literals that
+three units share (the link kept the copy that follows another unit's strings), an
+initialised switch, a message map with its entries, and 20 vtables. The vtables were
+checked structurally, slot by slot through the jump table: of 1 734 slots, 1 642
+agree by name with the candidate's declarations, 92 lead to a copy of an inline
+member that the image keeps in another unit and nothing names here, and none
+disagrees. Two slots of the view base class had been declared in the other order
+until this check, and four inline members of the control base class were found by it.
+
+All of this is the object-file diagnostic of `check_function.py --object`, not exact
+credit: the unit is not linked in two clean builds and is in no ledger or measure
+above. That link, the module evidence and ledger revision `m5-mod5` are the next
+step; the 25 differences stay tracked by shape until each is resolved.
 
 ## Whole-file classification (M5 C1)
 
@@ -648,7 +773,11 @@ the independence of its builds unverified. The retained inputs were checked as w
 pinned executable is byte-identical to its manifest. The manifest's free-text label is empty
 and no earlier copy exists; the tool used to rewrite a stored manifest on every comparison
 run, so a label may have been lost that way, which cannot be confirmed. Its identity fields
-depend only on the file bytes and are unaffected.
+depend only on the file bytes and are unaffected. The follow-up review at `b604bb2`
+reopened R2 (as R9): three files sharing one build identifier under the labels A, B, B
+passed as two builds of B. The tool now registers an identifier per label and rejects the
+repeat in every order; the three published reports were produced again with it and are
+identical apart from the tool version.
 
 ## Ledger
 

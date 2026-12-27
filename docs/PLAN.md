@@ -115,7 +115,8 @@ do not confer exact-match credit or change the M6 criteria.
 
 Review baseline `1e3de5b` (2026-12-27). These are local issue IDs.
 The initial fixes left published totals unchanged. The review at
-`b604bb2` reopened R2 (tracked as R9), verified in the
+`b604bb2` reopened R2 (tracked as R9) and asked for the fourth module's
+counts to be reconciled (R10); both are verified in the
 [follow-up review](#follow-up-review).
 
 - [x] **R1 · High · Bind regression evidence to the report.**
@@ -276,7 +277,7 @@ tested independently of the M5 module work.
   reports were produced again with tool version 3: identical apart from the
   tool version.
 
-- [ ] **R10 · Medium · Reconcile the fourth module's progress counts.**
+- [x] **R10 · Medium · Reconcile the fourth module's progress counts.**
   At `b604bb2`, the C3 checklist listed 178 reproducing,
   16 differing and four unwritten functions. These figures total 198
   against 326 listed. Confirm the scope of each count and whether the
@@ -285,7 +286,24 @@ tested independently of the M5 module work.
   326 in [status](STATUS.md#fourth-module-m5-in-progress). Keep unknown
   entries explicit. The arithmetic alone cannot classify the remaining
   128. Link C3 to that breakdown so the figures have one source.
+  Verified 2026-12-27: the 326 were the analyzer's 318 entries of the range
+  taken at the time plus eight initializers found by their code; the earlier
+  figures (178, 16, 4) were a snapshot taken while the unit was being
+  written, and the 128 were functions not yet compared, not unknowns.
+  Against one snapshot (the analyzer's listing of the unit's whole extent)
+  the breakdown in status is mutually exclusive and complete: of the 326,
+  298 reproduce in the object file outside their relocation sites, 25
+  differ and 3 are not emitted by the candidate; the three are written in
+  the source but absent from the compiler's output (two file-scope helpers
+  whose every caller is expanded, one library constructor the image kept as
+  a real call). No two entries share an address. The same snapshot gives
+  the whole unit: 336 own functions (308, 25, 3) and 16 inline members of
+  its header kept by other units (all reproduce). C3 and the checklist
+  point at that table.
 
+Run the synthetic suite and tracked-file audit for each change. Keep the
+report fixes separate from ongoing module work so their effects can be
+reviewed independently.
 
 ## M6 · Independent verification
 
