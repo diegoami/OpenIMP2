@@ -213,6 +213,17 @@ local one in two bytes of 337 408, both in the timestamp field. Two facts came w
   tests that both leave the loop; a conditional expression in a `for` gives one merged
   test. An object released explicitly before its scope ends runs the cleanup copy
   again at scope end; the normal path flows into the unwind copy of the destructor.
+- The front end expands no inline function at all (`/Ob0` keeps even `inline`
+  functions as calls); the back end does all of it (`/Ob1` marked functions only,
+  `/Ob2` any suitable), in rounds with a budget per caller. A helper defined later in
+  the file is expanded first and its own inline calls afterwards, so the helper's
+  return value stays in the return register and is copied where it is used as `this`,
+  a conditional around a call cannot merge, and in a large caller the nested library
+  calls stay real calls — the unit keeps standalone copies of exactly those. A helper
+  that calls another helper (`return Next();`) is expanded where a helper with the
+  same code duplicated is not. A class derived from the library's list template, with
+  no constructor of its own, runs the library constructor's body and then stores its
+  own vtable pointer, last; the plain template's constructor stores it in the middle.
 - The compiler writes `__FILE__` exactly as the path is given to it. A unit that passes
   its own file name to a function carries a literal that depends on the build's drive
   letter and folder; compiling the source under the original's drive letter and folder,
@@ -288,12 +299,11 @@ bytes and strings copied from the reference.
   sites and the 19 that contain no address are byte-identical with their padding and filler.
   Functions that call other code or load data addresses carry link-dependent bytes and can
   only be verified inside a link that places those targets at the game's addresses. The
-  fourth unit is in progress: 99 of its functions are identical outside their relocation
-  sites in the object file; it has not been linked. Six of its functions differ, three
-  of them in a few bytes whose source shape is still being sought: the iteration over a
-  view's subviews (an iterator whose expanded form keeps a result register and a copy),
-  and the inlined constructor of the library's list template, whose vtable pointer store
-  the image schedules last where the compiler here schedules it first.
+  fourth unit is in progress: 113 of its functions are identical outside their
+  relocation sites in the object file; it has not been linked. Five of its functions
+  differ in a few bytes whose source shape is still being sought: the iteration over a
+  view's subviews (an iterator whose expanded form keeps a result register and a copy
+  where the compiler here merges them), and a rectangle copied before an API call.
 - **Link order and jump table.** The image keeps 7 846 jump stubs and orders functions by
   the original build's link history. A small incremental link reproduces the *structure*;
   reproducing the *order* of the real build is the next research question.

@@ -19,7 +19,7 @@ produced a number; raw evidence stays in the private ledger under `.local/`.
 | Whole-file classification | measured | every one of the 4 024 320 file bytes is in exactly one of 14 classes; the 70 468 bytes of zero-initialized memory are accounted apart from the file | `classify.py`, `reconcile.py` |
 | Library code | measured, a lower bound | **2 984** functions of the toolchain's MFC and run-time libraries located in the code by their bytes outside the relocation sites: **182 213 bytes**, 6.0% of the code section. The image holds the RTM versions of the libraries: of 104 functions present whose bytes differ between the RTM and SP3 sets, all 104 are RTM | `libmatch.py` |
 | Build inputs | audited for three modules | no literal bytes in the candidate sources of any module; the stand-in bodies are all in the host files and marked (7 in the first two; the third module's host is generated from its declarations and holds 114 empty and 27 constant-returning bodies) | `input_audit.py` |
-| Module in progress | a diagnostic that is not exact credit | **99 of 326** functions of the framework's user-interface core reproduce in the object file outside their relocation sites (4 237 of 4 237 compared bytes over 153 sites); the unit is not linked, and nothing of it is counted above | [fourth module](#fourth-module-m5-in-progress) |
+| Module in progress | a diagnostic that is not exact credit | **113 of 326** functions of the framework's user-interface core reproduce in the object file outside their relocation sites (5 420 of 5 420 compared bytes over 181 sites); the unit is not linked, and nothing of it is counted above | [fourth module](#fourth-module-m5-in-progress) |
 | Whole-file identity | not attempted | open: function and jump-table order, link-dependent addresses, link timestamp. Settled: the library set (RTM) and the import libraries (VC 5 system libraries and the DirectX 6 SDK) | [BUILD.md](BUILD.md) |
 | Imports | measured | 483 imports of 14 DLLs (478 by name, 5 by ordinal); 727 of 727 table slots accounted (483 imports, 14 terminators, 230 padding slots that follow one rule); 490 of 490 thunks and 1 896 of 1 896 call sites attributed to an import; `_INMM.dll` is the renamed `WINMM` (18 of 18 hints) | `imports.py` |
 | Outstanding regressions | 0 | no exact byte lost coverage that was not declared (40 062 bytes compared at `m5-c1`, 826 at `m5-c2` and at `m5-mod3`, 907 at `m5-mod4`). The jump table's 39 236 bytes were reclassified from exact to approximate: they had never been compared with a build | `ledger.py` |
@@ -288,26 +288,30 @@ bytes of bodies, and 64 data objects (16 run-time records, 20 vtables, 18 string
 about five times the third module and is reconstructed class by class. It counts for
 nothing until the whole unit is compared in two clean linked builds that agree.
 
-**First chunks (2026-12-27).** 99 functions reproduce in the object file outside their
+**First chunks (2026-12-27).** 113 functions reproduce in the object file outside their
 relocation sites: the event-handler class (39 functions and the unit's first two
-initializers), the view class (38 of its functions so far: constructor, destructor,
-factory, initialiser, the removal and reordering functions, the window getters, the
-state functions, the locate, resize, invalidate, validate, redraw, update and focus
-functions, the drawing entry points, the draw handler and its contents function, and
-the eight coordinate conversions), the view list (5), the event class, the mouse
-tracker, an edit control that passes keys on and a global switch. That is 4 237 of
-4 237 compared bytes over 153 relocation sites, in functions spanning 4 849 target
-bytes; 48 of the 99 hold no address and are byte-exact in the object. Twelve more
-members that the original header defines inline are compared with the standalone
-copies other units hold (all twelve reproduce); the unit itself calls most of them
-through the vtable, so they are kept out of the unit's inline expansion by a second
-translation unit. This is the diagnostic of `check_function.py --object`, not exact
-credit: the functions are not in the ledger and in none of the measures above. Their
-code is the private candidate; the unit's own file name enters it through `__FILE__`,
-so the candidate is compiled under the original's drive letter and folder. Six of the
-functions entered so far differ (three in 8, 11 and 17 bytes, three more in small
-scheduling details); the iteration over a view's subviews that four of them share is
-the one open compiler question.
+initializers), the view class (47 of its functions so far: constructor, copy
+constructor, assignment, destructor, factory, clone, initialiser, the removal and
+reordering functions, the window getters, the state functions, the locate, resize,
+invalidate, validate, redraw, update and focus functions, the drawing entry points,
+the draw handler and its contents function, the eight coordinate conversions and the
+cursor query), the unit's list of views (7: find, two removal functions and the
+destructor copies), the subview iterator (7: three constructors, the current, first
+and next functions and the more test), the event class, the mouse tracker, an edit
+control that passes keys on and a global switch. That is 5 420 of 5 420 compared bytes
+over 181 relocation sites, in functions spanning 6 144 target bytes; 56 of the 113
+hold no address and are byte-exact in the object. Twelve more members that the
+original header defines inline are compared with the standalone copies other units
+hold (all twelve reproduce); the unit itself calls most of them through the vtable,
+so they are kept out of the unit's inline expansion by a second translation unit.
+This is the diagnostic of `check_function.py --object`, not exact credit: the
+functions are not in the ledger and in none of the measures above. Their code is the
+private candidate; the unit's own file name enters it through `__FILE__`, so the
+candidate is compiled under the original's drive letter and folder. Five of the
+functions entered so far differ (in 8, 11, 11, 11 and 8 bytes): four of them share an
+iteration over a view's subviews whose expanded shape keeps a result register and a
+copy, the one open compiler question; the fifth copies a rectangle before offsetting
+it and the image interleaves the copy with the call's argument pushes.
 
 **What the chunks established about the compiler**
 ([BUILD.md](BUILD.md#reference-toolchain)): where the vtable pointer store is scheduled
@@ -329,12 +333,18 @@ rectangle type derives from the library's, is constructed through the API copy a
 assigned through the library's own copy-assignment; the point operators run vertical
 first; a nested `if` and `while` over a list give two separate null tests where a
 conditional expression gives one; and a local object is released explicitly before its
-scope ends. Two shared-source shapes were identified from the image: one line number
-reported by two removal functions, which a single inline helper reproduces exactly at
-both sites, and an iterator over a view's subviews whose functions the original's back
-end expanded in rounds — kept in memory in a function with many live values, in
-registers in a small one, leaving a result register and a copy whose exact source shape
-has not been found yet.
+scope ends. The copy and iteration functions added three more: the unit's list of views
+derives from the library's list, so that constructing it runs the library constructor's
+body before the derived class's vtable pointer store; the front end expands nothing and
+the back end does all of it in rounds with a budget per caller, so that a helper
+defined later in the file is expanded first and its own inline calls afterwards, which
+keeps a helper's return value in the return register and leaves nested library calls as
+real calls in a large caller; and an iterator over a view's subviews whose first
+function calls its next function. Two shared-source shapes were identified from the
+image: one line number reported by two removal functions, which a single inline helper
+reproduces exactly at both sites, and the subview iteration, which the back end kept
+in memory in a function with many live values and in registers in a small one; the
+exact source shape of its result-register copy has not been found yet.
 
 ## Whole-file classification (M5 C1)
 
