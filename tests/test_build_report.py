@@ -97,34 +97,91 @@ class BuildReportTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_report.report(self.args(coverage={"function_discovery": {"eligible_entries": 100, "decompiler_entries": 21}}))
 
-    def test_regressions_come_from_the_ledger_pair(self):
-        def value(revision, ranges):
-            ledger = L.Ledger(dict(TARGET), revision, [(0, TARGET["size"], "file")])
-            for entry in ranges:
-                ledger.add(*entry)
-            return ledger
+    def ledger(self, revision, ranges, target=TARGET):
+        """A ledger of one revision whose exact ranges are the 'exact' entries of ranges."""
+        item = L.Ledger(dict(target), revision, [(0, target["size"], "file")])
+        for entry in ranges:
+            item.add(*entry)
+        return item
 
-        before = value("r0", [(0, 100, "stub", "linker", "exact", "table"), (200, 260, "code", "authored", "exact", "f1")])
-        after = value("r1", [(0, 100, "stub", "linker", "approximate", "table"), (200, 240, "code", "authored", "exact", "f1"),
-                             (300, 320, "data", "authored", "exact", "new")])
-        after.declare("table", "exact", "approximate", "never compared", [(0, 100)])
+    EXACT = [(0, 100, "stub", "linker", "exact", "table"), (200, 260, "code", "authored", "exact", "f1")]
+    LOOSE = [(0, 100, "stub", "linker", "approximate", "table"), (200, 240, "code", "authored", "exact", "f1"),
+             (300, 320, "data", "authored", "exact", "new")]
+
+    def test_regressions_come_from_the_ledger_pair(self):
         with tempfile.TemporaryDirectory() as tmp:
+            before, after = self.ledger("r0", self.EXACT), self.ledger("r1", self.LOOSE)
+            after.declare("table", "exact", "approximate", "never compared", [(0, 100)])
             result = build_report.report(self.args(ledger_before=before.save(Path(tmp)), ledger_after=after.save(Path(tmp))))
             self.assertEqual(result["measures"]["regressions"], {
                 "status": "measured", "numerator": 20, "denominator": 160, "reclassified_bytes": 100, "gained_bytes": 20,
                 "revision": ["r0", "r1"], "how": result["measures"]["regressions"]["how"]})
-            out = Path(tmp) / "report.json"
+
+    def test_regressions_are_bound_to_the_reported_target_and_revision(self):
+        foreign = {"sha256": "cd" * 32, "size": TARGET["size"]}       # another executable of the same size
+        with tempfile.TemporaryDirectory() as tmp:
+            def saved(revision, ranges, target=TARGET):
+                return self.ledger(revision, ranges, target).save(Path(tmp))
+
+            pair = lambda before, after, **more: self.args(ledger_before=before, ledger_after=after, **more)  # noqa: E731
+            for before, after in ((saved("f0", self.EXACT, foreign), saved("f1", self.LOOSE, foreign)),
+                                  (saved("x0", self.EXACT, foreign), saved("r1", self.LOOSE)),
+                                  (saved("r0", self.EXACT), saved("x1", self.LOOSE, foreign))):
+                with self.assertRaises(ValueError, msg="ledgers of another executable passed") as caught:
+                    build_report.report(pair(before, after))
+                self.assertIn("another executable", str(caught.exception))
+            stale = [(pair(saved("r0", self.EXACT), saved("r1", self.LOOSE), revision="r2"), "describes revision"),
+                     (pair(saved("r1", self.EXACT), saved("r1", self.LOOSE)), "the same as the current one"),
+                     (pair(saved("r0", self.EXACT), saved("r1", self.LOOSE), revision=None), "Name the revision")]
+            for args, message in stale:
+                with self.assertRaises(ValueError, msg=message) as caught:
+                    build_report.report(args)
+                self.assertIn(message, str(caught.exception))
+            before, after = saved("r0", self.EXACT), saved("r1", self.LOOSE)
+            measured = build_report.report(pair(before, after))["measures"]["regressions"]
+            # without a declaration the lowered table is a regression like any other lost byte
+            self.assertEqual((measured["status"], measured["revision"], measured["numerator"]), ("measured", ["r0", "r1"], 120))
+            declared = self.ledger("r1d", self.LOOSE)
+            declared.declare("table", "exact", "approximate", "never compared", [(0, 100)])
+            measured = build_report.report(pair(before, declared.save(Path(tmp)), revision="r1d"))["measures"]["regressions"]
+            self.assertEqual((measured["numerator"], measured["reclassified_bytes"], measured["revision"]), (20, 100, ["r0", "r1d"]))
+
+    def test_cli_rejects_invalid_ledgers_without_publishing_a_report(self):
+        foreign = {"sha256": "cd" * 32, "size": TARGET["size"]}
+        with tempfile.TemporaryDirectory() as tmp:
             for name, data in (("c.json", classification()), ("r.json", reconciliation()), ("m.json", MODULE)):
                 (Path(tmp) / name).write_text(json.dumps(data))
+            saved = lambda revision, ranges, target=TARGET: self.ledger(revision, ranges, target).save(Path(tmp))  # noqa: E731
+            out = Path(tmp) / "out" / "report.json"
             run = lambda *more: subprocess.run(  # noqa: E731
                 [sys.executable, str(ROOT / "tools" / "build_report.py"), "--classification", str(Path(tmp) / "c.json"), *map(str, more)],
                 capture_output=True, text=True)
-            done = run("--reconciliation", Path(tmp) / "r.json", "--module", "m4=" + str(Path(tmp) / "m.json"), "--module",
-                       "m4=" + str(Path(tmp) / "m.json"), "--revision", "r9", "--out", out)
+            common = ("--reconciliation", Path(tmp) / "r.json", "--module", "m4=" + str(Path(tmp) / "m.json"), "--module",
+                      "m4=" + str(Path(tmp) / "m.json"))
+            done = run(*common, "--out", out, "--revision", "r9")
             self.assertEqual(done.returncode, 0, done.stderr)
             self.assertEqual((json.loads(out.read_text())["revision"], json.loads(done.stdout)["revision"]), ("r9", "r9"))
             self.assertEqual(json.loads(done.stdout)["measures"]["modules_complete"]["clean_builds_per_module"], {"m4": 2})
+            self.assertEqual(json.loads(done.stdout)["measures"]["regressions"],
+                             {"status": "unknown", "numerator": None, "denominator": None,
+                              "reason": "no pair of ledger revisions supplied"})
             self.assertEqual(run("--module", Path(tmp) / "m.json").returncode, 2)
+            invalid = [
+                ("foreign", ("--ledger-before", saved("f0", self.EXACT, foreign), "--ledger-after", saved("f1", self.LOOSE, foreign),
+                             "--revision", "f1")),
+                ("stale", ("--ledger-before", saved("r0", self.EXACT), "--ledger-after", saved("r1", self.LOOSE),
+                           "--revision", "r2")),
+                ("unnamed", ("--ledger-before", saved("u0", self.EXACT), "--ledger-after", saved("u1", self.LOOSE))),
+            ]
+            for name, more in invalid:
+                refused = Path(tmp) / "out" / (name + ".json")
+                result = run(*common, "--out", refused, *more)
+                self.assertEqual(result.returncode, 2, (name, result.stderr))
+                self.assertFalse(refused.exists(), name)
+            result = run(*common, "--out", out, "--ledger-before", saved("r0", self.EXACT), "--ledger-after",
+                         saved("r1", self.LOOSE), "--revision", "r1")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(out.read_text())["measures"]["regressions"]["revision"], ["r0", "r1"])
 
 
 if __name__ == "__main__":

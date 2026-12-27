@@ -14,6 +14,10 @@ Module summaries carry a label (LABEL=PATH): the clean builds of one module shar
 agree, and are counted once.
 
 Exit codes: 0 report written, 2 usage error or inconsistent inputs.
+
+Regression evidence is bound to the report: the two ledgers must describe the reported
+executable (digest and size), the current ledger must be the reported revision, and the
+previous ledger must be another revision. Anything else is refused before a report is written.
 """
 
 import argparse
@@ -171,6 +175,21 @@ def report(args):
         measures["iat_slots_accounted"] = {**UNKNOWN, "reason": "no imports summary supplied"}
     if args.ledger_before and args.ledger_after:
         before, after = ledger.Ledger.load(args.ledger_before), ledger.Ledger.load(args.ledger_after)
+        # Regression evidence is bound to this report: both ledgers must describe the reported
+        # executable, the current ledger the reported revision, and the two must be different revisions.
+        identity = {"sha256": target.get("sha256"), "size": target.get("size")}
+        for name, item in (("previous", before), ("current", after)):
+            if item.target != identity:
+                raise ValueError("The %s ledger describes another executable (sha256 %s, size %s), so it is no evidence "
+                                 "for this report." % (name, item.target["sha256"], item.target["size"]))
+        if args.revision is None:
+            raise ValueError("Name the revision the report describes (--revision) when ledger revisions are compared.")
+        if after.revision != args.revision:
+            raise ValueError("The current ledger is revision %r, but the report describes revision %r."
+                             % (after.revision, args.revision))
+        if before.revision == after.revision:
+            raise ValueError("The previous ledger is revision %r, the same as the current one; a regression is measured "
+                             "between two revisions." % before.revision)
         compared = after.compare(before)
         size = lambda spans: sum(high - low for low, high in spans)  # noqa: E731
         measures["regressions"] = {
@@ -181,7 +200,9 @@ def report(args):
             "gained_bytes": size([span for item in compared["gains"] for span in item["bytes"]]),
             "revision": compared["revision"],
             "how": "numerator: bytes exact in the previous ledger revision that lost exact coverage without a declared "
-                   "reclassification; denominator: bytes exact in that revision, counted once",
+                   "reclassification; denominator: bytes exact in that revision, counted once. Both ledgers describe the "
+                   "reported executable, the current ledger is the reported revision, and the previous one is another "
+                   "revision; anything else is refused",
         }
     else:
         measures["regressions"] = {**UNKNOWN, "reason": "no pair of ledger revisions supplied"}

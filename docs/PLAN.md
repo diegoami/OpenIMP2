@@ -128,6 +128,10 @@ accept. Whether any published totals are affected remains unverified.
   cover a foreign pair of equal size, a stale current revision and a valid
   pair. Invalid CLI inputs must exit 2 without publishing a report. With
   neither ledger, regressions must remain unknown.
+  Verified 2026-12-27: both ledgers must carry the classification's digest
+  and size; the current ledger must be the revision named by `--revision`,
+  which is required with a pair; the previous ledger must be another
+  revision. Each violation exits 2 before a report is written.
 
 - [ ] **R2 · High · Count distinct modules and independent builds.**
   Giving the same synthetic summary two labels changed 10/29 exact functions
