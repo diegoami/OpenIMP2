@@ -173,6 +173,15 @@ local one in two bytes of 337 408, both in the timestamp field. Two facts came w
   keeps the template's element loop although it has no effect; an inline function with
   an empty body reproduces it.
 - `delete this` is a null test, then `push 1; call [vtable+4]`.
+- A function that is defined *before* its caller is inlined by the front end only when it
+  is declared `inline`; otherwise the call stays. A function defined *after* its caller
+  is inlined by the back end under `/Ob2`. The fourth unit's two removal functions report
+  one source line and share one loop: a single inline helper defined ahead of both
+  reproduces both functions exactly, which no flag-carrying single function did.
+- The back end of the original release was tried on the fourth unit: it reproduces six
+  fewer of its functions than the service pack's back end at the same source and fixes
+  none, so the game's back end is the service pack's (`C2` 11.00.7303) for this unit. The
+  release back end is kept for reference only.
 - The compiler writes `__FILE__` exactly as the path is given to it. A unit that passes
   its own file name to a function carries a literal that depends on the build's drive
   letter and folder; compiling the source under the original's drive letter and folder,
@@ -248,8 +257,12 @@ bytes and strings copied from the reference.
   sites and the 19 that contain no address are byte-identical with their padding and filler.
   Functions that call other code or load data addresses carry link-dependent bytes and can
   only be verified inside a link that places those targets at the game's addresses. The
-  fourth unit is in progress: 63 of its functions are identical outside their relocation
-  sites in the object file; it has not been linked.
+  fourth unit is in progress: 80 of its functions are identical outside their relocation
+  sites in the object file; it has not been linked. Three of its functions differ in a
+  few bytes whose source shape is still being sought: a loop over the members of a list
+  that may be absent, and the inlined constructor of the library's list template, whose
+  vtable pointer store the image schedules last where the compiler here schedules it
+  first.
 - **Link order and jump table.** The image keeps 7 846 jump stubs and orders functions by
   the original build's link history. A small incremental link reproduces the *structure*;
   reproducing the *order* of the real build is the next research question.

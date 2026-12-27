@@ -19,7 +19,7 @@ produced a number; raw evidence stays in the private ledger under `.local/`.
 | Whole-file classification | measured | every one of the 4 024 320 file bytes is in exactly one of 14 classes; the 70 468 bytes of zero-initialized memory are accounted apart from the file | `classify.py`, `reconcile.py` |
 | Library code | measured, a lower bound | **2 984** functions of the toolchain's MFC and run-time libraries located in the code by their bytes outside the relocation sites: **182 213 bytes**, 6.0% of the code section. The image holds the RTM versions of the libraries: of 104 functions present whose bytes differ between the RTM and SP3 sets, all 104 are RTM | `libmatch.py` |
 | Build inputs | audited for three modules | no literal bytes in the candidate sources of any module; the stand-in bodies are all in the host files and marked (7 in the first two; the third module's host is generated from its declarations and holds 114 empty and 27 constant-returning bodies) | `input_audit.py` |
-| Module in progress | a diagnostic that is not exact credit | **63 of 326** functions of the framework's user-interface core reproduce in the object file outside their relocation sites (1 813 of 1 813 compared bytes over 81 sites); the unit is not linked, and nothing of it is counted above | [fourth module](#fourth-module-m5-in-progress) |
+| Module in progress | a diagnostic that is not exact credit | **80 of 326** functions of the framework's user-interface core reproduce in the object file outside their relocation sites (2 753 of 2 753 compared bytes over 116 sites); the unit is not linked, and nothing of it is counted above | [fourth module](#fourth-module-m5-in-progress) |
 | Whole-file identity | not attempted | open: function and jump-table order, link-dependent addresses, link timestamp. Settled: the library set (RTM) and the import libraries (VC 5 system libraries and the DirectX 6 SDK) | [BUILD.md](BUILD.md) |
 | Imports | measured | 483 imports of 14 DLLs (478 by name, 5 by ordinal); 727 of 727 table slots accounted (483 imports, 14 terminators, 230 padding slots that follow one rule); 490 of 490 thunks and 1 896 of 1 896 call sites attributed to an import; `_INMM.dll` is the renamed `WINMM` (18 of 18 hints) | `imports.py` |
 | Outstanding regressions | 0 | no exact byte lost coverage that was not declared (40 062 bytes compared at `m5-c1`, 826 at `m5-c2` and at `m5-mod3`, 907 at `m5-mod4`). The jump table's 39 236 bytes were reclassified from exact to approximate: they had never been compared with a build | `ledger.py` |
@@ -288,22 +288,32 @@ bytes of bodies, and 64 data objects (16 run-time records, 20 vtables, 18 string
 about five times the third module and is reconstructed class by class. It counts for
 nothing until the whole unit is compared in two clean linked builds that agree.
 
-**First chunk (2026-12-27).** 63 functions reproduce in the object file outside their
+**First chunks (2026-12-27).** 80 functions reproduce in the object file outside their
 relocation sites: the event-handler class (39 functions and the unit's first two
-initializers), the view list (5), the event class, the mouse tracker, an edit control
-that passes keys on and a global switch. That is 1 813 of 1 813 compared bytes over 81
-relocation sites, in functions spanning 2 137 target bytes; 32 of the 63 hold no address
-and are byte-exact in the object. This is the diagnostic of `check_function.py --object`,
-not exact credit: the functions are not in the ledger and in none of the measures above.
-Their code is the private candidate; the unit's own file name enters it through
-`__FILE__`, so the candidate is compiled under the original's drive letter and folder.
+initializers), the view class (17 of its functions so far: constructor, destructor,
+factory, initialiser, the two removal and reordering functions, both window getters,
+the state functions), the view list (5), the event class, the mouse tracker, an edit
+control that passes keys on and a global switch. That is 2 753 of 2 753 compared bytes
+over 116 relocation sites, in functions spanning 3 217 target bytes; 41 of the 80 hold
+no address and are byte-exact in the object. This is the diagnostic of
+`check_function.py --object`, not exact credit: the functions are not in the ledger and
+in none of the measures above. Their code is the private candidate; the unit's own file
+name enters it through `__FILE__`, so the candidate is compiled under the original's
+drive letter and folder. Three of the view class's functions differ in a few bytes
+(8, 11 and 17) whose source shape is still being sought.
 
-**What the chunk established about the compiler**
+**What the chunks established about the compiler**
 ([BUILD.md](BUILD.md#reference-toolchain)): where the vtable pointer store is scheduled
 and kept (initializer list against assignments in the body), the calling conventions of
 the original's copy constructors and assignment operators, the block order that nested
 conditions produce, the copy shape of a converting value type, the list loop idiom of the
-library and the form of `delete this`.
+library and the form of `delete this`; that a function defined before its caller is
+inlined by the front end only when it is declared inline; and, from a compile with the
+original release's back end, that the game's back end is the service pack's: the release
+back end reproduces six fewer functions of this unit than the service pack's and fixes
+none. Two shared-source shapes were identified from the image: one line number reported by
+two removal functions, which a single inline helper reproduces exactly at both sites, and
+a subview iteration whose compiled shape has not been found yet.
 
 ## Whole-file classification (M5 C1)
 
