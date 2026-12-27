@@ -23,6 +23,26 @@ produced a number; raw evidence stays in the private ledger under `.local/`.
 | Imports | measured | 483 imports of 14 DLLs (478 by name, 5 by ordinal); 727 of 727 table slots accounted (483 imports, 14 terminators, 230 padding slots that follow one rule); 490 of 490 thunks and 1 896 of 1 896 call sites attributed to an import; `_INMM.dll` is the renamed `WINMM` (18 of 18 hints) | `imports.py` |
 | Outstanding regressions | 0 | no exact byte lost coverage that was not declared (40 062 bytes compared at `m5-c1`, 826 at `m5-c2` and at `m5-mod3`, 907 at `m5-mod4`). The jump table's 39 236 bytes were reclassified from exact to approximate: they had never been compared with a build | `ledger.py` |
 
+## Runtime readiness
+
+**Separate module hosts are documented. No integrated application build
+or runtime result is documented.** This assessment uses the evidence at
+`2d0ce0e` on 2026-12-27. No executable was run for this review.
+
+| Question | Evidence | Assessment |
+| --- | --- | --- |
+| Is there a single candidate? | [M5 C3](#build-report-m5-c3) records no whole-image build. The three modules were evaluated in test hosts. | Integrated host unverified. No standalone candidate identified. |
+| Which placeholders remain? | The first two hosts have seven marked stand-ins. The third generated host has 114 empty bodies and 27 constant returns. | Host inventory only. The number reached at runtime is unknown. |
+| Does the application start and accept window input? | No build-specific startup or window observations recorded. | Both unverified |
+| Can a user interact with a menu or complete a gameplay action? | No recorded scenario with an expected and observed result. | Both unverified |
+| Does the application exit cleanly? | No recorded shutdown result. | Unverified |
+| Has another person reproduced any behavior? | No independent runtime record. | Unverified |
+
+**Next check** — [RT1](TASKS.md#runtime-readiness) identifies the most
+integrated available artifact and its entry point. Until a candidate is
+identified, the evidence supports neither a playability estimate nor a
+runtime completion percentage. See the [assessment rules](PLAN.md#runtime-readiness).
+
 ## Toolchain (obtained 2026-12-26, after the M1 measurements)
 
 The owner supplied disc images: Visual C++ 5.0 Professional (the base product) and a
@@ -164,7 +184,9 @@ python3 tools/module_evidence.py --target "<pinned executable>" --members <priva
     --out <private report.json> --summary <public summary.json>
 ```
 
-The summary holds counts and byte totals only. After any change to a shared declaration, a
+The summary holds counts, byte totals and an identity block of three digests (of the
+module's scope, of the object file and of the linked image), by which `tools/build_report.py`
+counts distinct modules and distinct builds. After any change to a shared declaration, a
 compiler option or a link input, the module is rebuilt twice and compared again; the ledger
 diff between revisions lists any exact byte that lost coverage.
 
@@ -501,6 +523,25 @@ the rebuild has 24.
 the eligible functions are exact. The report makes the size of the remainder visible; it does
 not reduce it. The residual bytes above are the work list of the module cycle, tracked by
 class until each range is resolved.
+
+**Revalidated after the review of 2026-12-27.** The review found that the build report
+compared the two ledgers with each other but not with the reported executable and revision
+(R1), and that it took a module's label at face value: one summary under two labels doubled
+a module, and one file supplied twice passed for two clean builds (R2). The three published
+build reports (`m5-c2`, `m5-mod3`, `m5-mod4`) and the evidence report of `m5-mod4` were
+produced again with the corrected tools from the same kept builds. **Every number is
+unchanged**: the ledgers are those of the reported executable and revisions, and each module
+had two distinct files under one label. What changed is what the report can show. The public
+module summaries now carry an identity block (digests of the module's scope, of the object
+file and of the linked image), and it confirms what the labels had asserted: the two clean
+builds of each module cover one scope and have distinct objects and linked images, and the
+three modules are three distinct scopes. The report records this in `module_identity` and
+`build_independence`; a summary without identifiers is reported as resting on its label with
+the independence of its builds unverified. The retained inputs were checked as well: the
+pinned executable is byte-identical to its manifest. The manifest's free-text label is empty
+and no earlier copy exists; the tool used to rewrite a stored manifest on every comparison
+run, so a label may have been lost that way, which cannot be confirmed. Its identity fields
+depend only on the file bytes and are unaffected.
 
 ## Ledger
 
