@@ -224,6 +224,55 @@ local one in two bytes of 337 408, both in the timestamp field. Two facts came w
   same code duplicated is not. A class derived from the library's list template, with
   no constructor of its own, runs the library constructor's body and then stores its
   own vtable pointer, last; the plain template's constructor stores it in the middle.
+- The class-key a type is first declared with decides its decorated name throughout the
+  unit: `class X;` followed by `struct X { … }` mangles `X` as a class (`VX`) and warns
+  `C4099`; a definition alone mangles by its own class-key. The decorated names in the
+  map are therefore evidence of how the original headers declare a type, and the candidate
+  must declare it the same way or the symbol differs. (`D` is `char`, `F` `short`,
+  `H` `int`, `J` `long`, `K` `unsigned long`, `N` `double`; `U` a struct, `V` a class.)
+- A constructor that assigns its scalar members in its body keeps immediate stores
+  (`mov [this+k],0`). The same members in a member-initializer list make the compiler hold
+  the constant in a callee-saved register (an extra `push`/`pop` of `ebp`, or `ebx` when
+  a zero register is already needed), and a class member with a constructor is then
+  constructed first with the vtable pointer store placed after the initializer-list stores.
+  Which form the original used is read from the image: a store from a zero register means
+  the list, an immediate store means the body.
+- A static data member with a destructor gets a guarded destructor wrapper: the `atexit`
+  callback tests a flag byte (`test al,cl; jne; or cl,al; mov flag,cl`) before running the
+  destructor, and the compiler also emits a guard-check stub (`mov al,[flag]; and al,1`)
+  that nothing calls. A plain global gets a plain wrapper (`mov ecx,object; jmp dtor`) and
+  no stub. Both register with `atexit` from the dynamic initializer.
+- The service pack's library list template (`CList`) frees its node blocks when the last
+  element goes: `FreeNode` ends with `if (m_nCount == 0) RemoveAll();`. A removal that
+  walks the nodes and then calls the block-chain free is therefore the stock template
+  expanded, not custom code. `CPlex::Create` is the out-of-line helper `(head-slot, count,
+  element size)` that chains the previous block at offset 0; `CPlex::FreeDataChain`
+  walks that chain.
+- Two calls in an `if`/`else` that differ only in one immediate (`SendMessage(…,2,…)`
+  against `SendMessage(…,3,…)`) merge into one call with a conditional push
+  (`test; je L3; push 2; jmp M; L3: push 3; M:`); a conditional expression as the
+  argument instead computes the value branchlessly (`neg; sbb; add`) before the pushes.
+- A guard whose body ends in `return` is laid out with the body as the fall-through when
+  the condition is written `if (x != k) { …; return; }` (`je` to the tail) and with the
+  tail as the fall-through when written `if (x == k) { …; return; }` (`jne` to the tail).
+- `return a == b;` in a function returning `char` is `xor ecx,ecx; cmp; sete cl; mov al,cl`;
+  `return 0;` after it is `xor al,al`. A conditional expression with an `int` zero
+  (`c ? member : 0`) gives `xor eax,eax` instead; casting the zero to the member's type
+  (`(unsigned char)0`) gives the byte form.
+- The operands of a comparison keep the order written (`cmp` reads its second operand as
+  the left one in the source): `target != target_` is `cmp target,target_`, and a
+  rectangle field compared with a member reloads the member into the register the
+  source names second. A pointer that is stored through and then deleted is loaded once
+  when it is a local (`mov ecx,[member]; cmp; mov [ecx+k],0; je; … call [edx+4]`) and
+  reloaded for the `delete` when the expression names the member twice.
+- The back end's per-caller inlining budget in the image is tighter than the candidate's
+  in three places of the fourth unit: the library list's `RemoveAll` stays a real call
+  inside an expanded `RemoveAt` in two functions where the candidate's back end expands
+  it; in one large function the image keeps a recursive member and one iterator call
+  real that the candidate expands; and the iterator's result-register copy. Placement
+  (top, before, after the caller), `inline` marking, `#pragma inline_depth`,
+  `#pragma auto_inline`, `/Ob1` and the loop's written form were all tried without
+  change; this remains the one open compiler question of the unit.
 - The compiler writes `__FILE__` exactly as the path is given to it. A unit that passes
   its own file name to a function carries a literal that depends on the build's drive
   letter and folder; compiling the source under the original's drive letter and folder,

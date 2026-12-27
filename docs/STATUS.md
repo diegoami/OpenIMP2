@@ -19,7 +19,7 @@ produced a number; raw evidence stays in the private ledger under `.local/`.
 | Whole-file classification | measured | every one of the 4 024 320 file bytes is in exactly one of 14 classes; the 70 468 bytes of zero-initialized memory are accounted apart from the file | `classify.py`, `reconcile.py` |
 | Library code | measured, a lower bound | **2 984** functions of the toolchain's MFC and run-time libraries located in the code by their bytes outside the relocation sites: **182 213 bytes**, 6.0% of the code section. The image holds the RTM versions of the libraries: of 104 functions present whose bytes differ between the RTM and SP3 sets, all 104 are RTM | `libmatch.py` |
 | Build inputs | audited for three modules | no literal bytes in the candidate sources of any module; the stand-in bodies are all in the host files and marked (7 in the first two; the third module's host is generated from its declarations and holds 114 empty and 27 constant-returning bodies) | `input_audit.py` |
-| Module in progress | a diagnostic that is not exact credit | **113 of 326** functions of the framework's user-interface core reproduce in the object file outside their relocation sites (5 420 of 5 420 compared bytes over 181 sites); the unit is not linked, and nothing of it is counted above | [fourth module](#fourth-module-m5-in-progress) |
+| Module in progress | a diagnostic that is not exact credit | **178 of 326** functions of the framework's user-interface core reproduce in the object file outside their relocation sites (8 593 of 8 593 compared bytes over 432 sites); the unit is not linked, and nothing of it is counted above | [fourth module](#fourth-module-m5-in-progress) |
 | Whole-file identity | not attempted | open: function and jump-table order, link-dependent addresses, link timestamp. Settled: the library set (RTM) and the import libraries (VC 5 system libraries and the DirectX 6 SDK) | [BUILD.md](BUILD.md) |
 | Imports | measured | 483 imports of 14 DLLs (478 by name, 5 by ordinal); 727 of 727 table slots accounted (483 imports, 14 terminators, 230 padding slots that follow one rule); 490 of 490 thunks and 1 896 of 1 896 call sites attributed to an import; `_INMM.dll` is the renamed `WINMM` (18 of 18 hints) | `imports.py` |
 | Outstanding regressions | 0 | no exact byte lost coverage that was not declared (40 062 bytes compared at `m5-c1`, 826 at `m5-c2` and at `m5-mod3`, 907 at `m5-mod4`). The jump table's 39 236 bytes were reclassified from exact to approximate: they had never been compared with a build | `ledger.py` |
@@ -345,6 +345,46 @@ image: one line number reported by two removal functions, which a single inline 
 reproduces exactly at both sites, and the subview iteration, which the back end kept
 in memory in a function with many live values and in registers in a small one; the
 exact source shape of its result-register copy has not been found yet.
+
+**Later chunks (2026-12-27, evening).** 178 functions of the unit reproduce in the object
+file outside their relocation sites, in functions spanning 10 321 target bytes; 74 of them
+hold no address and are byte-exact. New since the first chunks: the rest of the view class
+(26: the cursor query and its region, the hot text, the frame change, the two mouse
+handlers, the containment test, the three erase functions, open, close, the recursive
+window assignment, the part code and four empty overrides), the scroller (5), a view that
+stands in for one created on demand by a view server (6), and the window class (36 of its
+41): the modal-window stack (a list of windows with its two helpers and a static push
+function), the list of all windows as a static member, the constructor, the factory, the
+destructor, the dialog-behaviour accessors, the modality functions with their modal loop,
+the event handlers, the window target, open, coordinate update, close, centre, the four
+empty user operations, free and the floating-window test. Eight dynamic initializers of the
+unit reproduce as well (two point constants and the two lists with their destructor
+wrappers). Sixteen entries differ and four are not emitted yet: twelve by the iteration
+shape above (now also the window's close, its mouse handlers and the open and close of the
+view); two because the image keeps the library list's `RemoveAll` a real call inside an
+expanded removal where the candidate expands it; the window's open, where the image keeps
+the recursive window assignment and one iterator call real and the candidate expands them;
+and two file-scope helpers whose non-inlining caller is not written yet.
+
+The later chunks added these compiler facts ([BUILD.md](BUILD.md#reference-toolchain)):
+the class-key a type is first declared with decides its decorated name for the rest of the
+unit (`class` against `struct`, warning C4099), and the map's names show the game's point
+type is a class; a constructor that assigns its scalar members in its body keeps immediate
+stores where a member-initializer list makes the compiler hold a constant in a callee-saved
+register; a static data member receives a guarded destructor wrapper and an unreferenced
+guard-check stub where a plain global receives a plain wrapper; the service pack's library
+list already frees its node blocks when it empties, so the removal code that looked custom
+is the stock template; two calls in an `if`/`else` that differ only in one immediate merge
+into one call with a conditional push; a guard whose body ends in `return` is laid out with
+the body as the fall-through when written with `!=` and with the tail as the fall-through
+when written with `==`; `return a == b;` in a function returning `char` is `sete cl; mov
+al,cl`, a conditional there gives `xor al,al` in the null arm; the operands of a
+comparison keep the order written (twice confirmed: `target != target_`, `rect.left !=
+location_.x`); a pointer used for a store and a `delete` is loaded once when it is a local
+and reloaded when it is the member; and the back end's inlining budget in the image is
+tighter than the candidate's in three places (the list's `RemoveAll`, the window's open, and
+the iterator's result-register copy), which no placement, marking, pragma or flag tried
+reproduces.
 
 ## Whole-file classification (M5 C1)
 
