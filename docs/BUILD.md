@@ -144,6 +144,40 @@ local one in two bytes of 337 408, both in the timestamp field. Two facts came w
 - A structure that a function returns through its hidden result pointer is written
   directly into a local initialised from the call; a local assigned from the call is
   copied from a temporary.
+- A constructor that initialises its members in an initializer list emits the surviving
+  vtable pointer store *after* the member stores; with assignments in the body it comes
+  first. A copy constructor written with an initializer list keeps both stores, the base
+  class's and its own, its own last; with assignments in the body the base class's store
+  is eliminated and its own is moved to the top. The fourth unit shows the
+  initializer-list form throughout. The original's copy constructors take a non-constant
+  reference and its assignment operators return `void` (decorated names
+  `??0…@AAV0@@Z` and `??4…@QAEXABV0@@Z`); any other form is a different symbol.
+- `if (f()) f()->g();` calls the virtual function twice. Where the image calls it once,
+  the source kept the result in a local.
+- The order of the generated blocks follows the nesting of the conditions, not their
+  meaning: which branch is laid out after which and which `return` blocks are duplicated
+  identify the written form (a condition nested inside `if (a != this) { … } return 1;`
+  gives one return block shared with the end, and two jumps into one `return 0`). The
+  operands of a comparison keep the order in which they were written.
+- A value type with a converting constructor from the library's point type and a
+  conversion operator back to it reproduces every copy in the fourth unit's
+  mouse-tracking code: a copy goes through a temporary and loads both words before
+  storing them. An assignment operator for the same conversion gives interleaved loads
+  and stores instead.
+- An aggregate `{0, 0}` declared ahead of an `if` whose body constructs an object from it
+  gives two zero registers set up before the test and the two stores inside, in reverse
+  order.
+- Loops over the library's list template follow its `GetNext(POSITION&)` idiom:
+  `node = pos; pos = node->pNext; value = node->data`, which compiles to
+  `mov eax,ecx; mov ecx,[ecx]; mov eax,[eax+8]`. A list class modelled on the template
+  keeps the template's element loop although it has no effect; an inline function with
+  an empty body reproduces it.
+- `delete this` is a null test, then `push 1; call [vtable+4]`.
+- The compiler writes `__FILE__` exactly as the path is given to it. A unit that passes
+  its own file name to a function carries a literal that depends on the build's drive
+  letter and folder; compiling the source under the original's drive letter and folder,
+  which a drive mapping in the Wine prefix provides, reproduces the literal and its
+  symbol name.
 - Comparing a function in the object file masks exactly the positions in its relocation
   table (`check_function.py --object`, `tools/coff.py`); comparing a data object in a
   linked image masks the fields the target's base relocation table lists
@@ -213,7 +247,9 @@ bytes and strings copied from the reference.
   `/O2 /Ob2`, all 97 functions of three modules are identical outside their relocation
   sites and the 19 that contain no address are byte-identical with their padding and filler.
   Functions that call other code or load data addresses carry link-dependent bytes and can
-  only be verified inside a link that places those targets at the game's addresses.
+  only be verified inside a link that places those targets at the game's addresses. The
+  fourth unit is in progress: 63 of its functions are identical outside their relocation
+  sites in the object file; it has not been linked.
 - **Link order and jump table.** The image keeps 7 846 jump stubs and orders functions by
   the original build's link history. A small incremental link reproduces the *structure*;
   reproducing the *order* of the real build is the next research question.
