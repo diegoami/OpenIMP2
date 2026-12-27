@@ -82,6 +82,40 @@ class ValidationTests(unittest.TestCase):
         public = report.public_summary()
         self.assertNotIn(".local", json.dumps(public))
 
+    def test_report_load_rejects_conflicting_records_for_one_measure(self):
+        """R8: two records of one measure that differ make the report invalid in either order; identical repeats are one record."""
+        report = evidence.Report(BUILD, revision="abc")
+        report.add(good())
+        data = report.to_dict()
+        failed = good(status="failed")
+        for records in ([good(), failed], [failed, good()], [good(), good(build=OTHER)], [good(), good(numerator=2)],
+                        [good(), good(confidence="low")]):
+            with self.assertRaises(evidence.EvidenceError, msg=str(records[1])[:60]) as caught:
+                evidence.Report.from_dict(dict(data, records=records))
+            self.assertIn("name_attribution", str(caught.exception))
+        twice = evidence.Report.from_dict(dict(data, records=[good(), good(), good()]))
+        self.assertEqual(twice.to_dict(), report.to_dict())              # one record, the first
+        self.assertEqual(twice.summary()["name_attribution"]["status"], "verified")
+        several = evidence.Report(BUILD, revision="abc")
+        several.add(good())
+        several.add(evidence.record(BUILD, "compilation", "untested", scope="none"))
+        several.add(evidence.record(BUILD, "type_evidence", "unknown", scope="none", detail="no type data"))
+        self.assertEqual(evidence.Report.from_dict(several.to_dict()).to_dict(), several.to_dict())
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "report.json"
+            several.write(path)
+            self.assertEqual(evidence.Report.load(path).to_dict(), several.to_dict())
+            path.write_text(json.dumps(dict(several.to_dict(), records=[good(), failed, good()])), encoding="utf-8")
+            with self.assertRaises(evidence.EvidenceError):
+                evidence.Report.load(path)
+
+    def test_report_load_rejects_malformed_reports(self):
+        data = evidence.Report(BUILD, revision="abc").to_dict()
+        for broken in ({"records": []}, dict(data, schema="other"), dict(data, records={"a": 1}), dict(data, records=[good(), "text"]),
+                       dict(data, build={"sha256": "zz", "size": 1}), dict(data, revision=7)):
+            with self.assertRaises(evidence.EvidenceError, msg=str(broken)[:70]):
+                evidence.Report.from_dict(broken)
+
 
 class CompareBytesTests(unittest.TestCase):
     def setUp(self):

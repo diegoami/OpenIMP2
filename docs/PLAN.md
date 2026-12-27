@@ -227,13 +227,18 @@ tested independently of the M5 module work.
   measurement compares files of different lengths; the fixture comparison
   of M2 compares equal lengths.
 
-- [ ] **R8 · Medium · Reject conflicting evidence on report load.**
+- [x] **R8 · Medium · Reject conflicting evidence on report load.**
   In `tools/evidence.py`, reversing two records for the same measure
   changed the loaded result from failed to verified. `Report.from_dict`
   silently keeps the last record. Reject conflicting duplicates with
   `EvidenceError` in either order. Define how identical repeats are
   handled and test both cases in `tests/test_evidence.py`. Preserve
   round trips for reports with distinct measures.
+  Verified 2026-12-27: `Report.from_dict` validates the report's schema,
+  build, revision and record list, keeps one of several identical records
+  of a measure and drops the repeats, and raises `EvidenceError` for
+  records of one measure that differ, in either order. The six stored
+  evidence reports load and round-trip.
 
 Run the synthetic suite and tracked-file audit for each change. Keep the
 report fixes separate from ongoing module work so their effects can be

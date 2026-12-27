@@ -173,9 +173,29 @@ class Report:
 
     @classmethod
     def from_dict(cls, data):
+        """Build a report from its dictionary form.
+
+        Every record is validated. Two records of one measure must be identical: one is kept
+        and its repeats dropped. Records of one measure that differ make the report invalid,
+        whatever their order: keeping either would decide the measure by the file's order.
+        """
+        if not isinstance(data, dict):
+            raise EvidenceError("A report must be an object.")
+        if data.get("schema") != SCHEMA:
+            raise EvidenceError("Unknown schema %r." % data.get("schema"))
+        if "build" not in data or not isinstance(data.get("records"), list):
+            raise EvidenceError("A report needs a build and a list of records.")
+        if data.get("revision") is not None and not isinstance(data["revision"], str):
+            raise EvidenceError("revision must be a string or null.")
         report = cls(data["build"], data.get("revision"))
         for value in data["records"]:
-            report.add(value)
+            value = validate(value)
+            kept = report.records.get(value["measure"])
+            if kept is None:
+                report.add(value)
+            elif kept != value:
+                raise EvidenceError("Conflicting records for measure %s: a report states one result per measure."
+                                    % value["measure"])
         return report
 
     def write(self, path):
