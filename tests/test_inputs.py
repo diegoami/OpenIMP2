@@ -1,5 +1,6 @@
 import io
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -8,7 +9,7 @@ from pathlib import Path
 
 from tests import synth
 from tools import peinfo
-from tools.fingerprint import differences, manifest, store
+from tools.fingerprint import PinError, differences, load_pin, manifest, store
 from tools.inspect_inputs import classify, inspect, listing_id, summary
 
 TOOLS = Path(__file__).resolve().parents[1] / "tools"
@@ -93,6 +94,9 @@ class FingerprintTests(Workspace):
         store(manifest(game, "game"), self.out)
         self.assertEqual(target.read_bytes(), stored)
         self.assertEqual(target.name, first["sha256"] + ".json")
+        store(manifest(game, "another label"), self.out)      # a stored manifest is never modified
+        self.assertEqual(target.read_bytes(), stored)
+        self.assertEqual(load_pin(target), first)
 
     def test_changed_file_changes_identity(self):
         game = self.write("Game.exe", image())
@@ -120,11 +124,71 @@ class FingerprintTests(Workspace):
     def test_compare_detects_a_switched_target(self):
         game = self.write("Game.exe", image())
         pinned = store(manifest(game, "pinned"), self.out)
+        pinned_bytes = pinned.read_bytes()
         same = self.run_cli("fingerprint.py", "--exe", game, "--out", self.out, "--compare", pinned)
         self.assertEqual((same.returncode, "IDENTICAL" in same.stdout), (0, True))
         game.write_bytes(image(linker=(5, 10)))
         switched = self.run_cli("fingerprint.py", "--exe", game, "--out", self.out, "--compare", pinned)
         self.assertEqual((switched.returncode, "DIFFERS" in switched.stdout), (3, True))
+        self.assertEqual(pinned.read_bytes(), pinned_bytes)
+
+    def test_compare_with_a_missing_pin_stores_nothing(self):
+        game = self.write("Game.exe", image())
+        derived = self.out / "fingerprints" / (manifest(game)["sha256"] + ".json")
+        for pin in (derived, self.out / "pins" / "absent.json"):
+            result = self.run_cli("fingerprint.py", "--exe", game, "--out", self.out, "--compare", pin)
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertNotIn(str(self.out), result.stderr)
+            self.assertFalse(pin.exists(), pin)
+        self.assertFalse((self.out / "fingerprints").exists())
+
+    def test_compare_with_a_malformed_pin_changes_nothing(self):
+        game = self.write("Game.exe", image())
+        good = json.dumps(manifest(game, "pinned"))
+        broken = ["", "not json", "[]", '"a string"',
+                  json.dumps({"sha256": "ab" * 32, "size": -1}),
+                  json.dumps({"sha256": "AB" * 32, "size": 10}),
+                  json.dumps({"sha256": "ab" * 32}),
+                  json.dumps({"size": 10})]
+        for index, text in enumerate(broken):
+            pin = self.out / "pins" / ("broken%d.json" % index)
+            pin.parent.mkdir(parents=True, exist_ok=True)
+            pin.write_text(text, encoding="utf-8")
+            before = pin.read_bytes()
+            result = self.run_cli("fingerprint.py", "--exe", game, "--out", self.out, "--compare", pin)
+            self.assertEqual(result.returncode, 2, (text, result.stderr))
+            self.assertEqual(pin.read_bytes(), before, text)
+        self.assertTrue(json.loads(good))   # the reference record itself is well formed
+        self.assertFalse((self.out / "fingerprints").exists())
+
+    def test_compare_keeps_a_labeled_pin_byte_for_byte(self):
+        game = self.write("Game.exe", image())
+        pinned = store(manifest(game, "pinned"), self.out)
+        before = pinned.read_bytes()
+        self.assertIn('"pinned"', before.decode())
+        for extra in ([], ["--label", "other"], ["--quiet"]):
+            result = self.run_cli("fingerprint.py", "--exe", game, "--out", self.out, "--compare", pinned, *extra)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(pinned.read_bytes(), before, extra)
+        elsewhere = self.out / "pins" / "game.json"
+        elsewhere.parent.mkdir(parents=True, exist_ok=True)
+        elsewhere.write_bytes(before)
+        result = self.run_cli("fingerprint.py", "--exe", game, "--label", "other", "--out", self.out, "--compare", elsewhere)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(elsewhere.read_bytes(), before)
+        self.assertEqual(pinned.read_bytes(), before)
+
+    def test_compare_with_a_conflicting_pin_keeps_the_pin(self):
+        game = self.write("Game.exe", image())
+        pin = self.out / "pins" / "other.json"
+        pin.parent.mkdir(parents=True, exist_ok=True)
+        stored = store(manifest(self.write("Other.exe", image(timestamp=STAMP + 9)), "other"), self.out)
+        pin.write_bytes(stored.read_bytes())
+        before = pin.read_bytes()
+        result = self.run_cli("fingerprint.py", "--exe", game, "--out", self.out, "--compare", pin)
+        self.assertEqual((result.returncode, "DIFFERS" in result.stdout), (3, True))
+        self.assertEqual(pin.read_bytes(), before)
+        self.assertEqual(stored.read_bytes(), before)
 
 
 class InspectInputsTests(Workspace):

@@ -183,6 +183,15 @@ tested independently of the M5 module work.
   `tests/test_inputs.py` with missing and malformed pins (exit 2),
   an unchanged labeled pin (0) and a conflicting pin (3). Assert that
   a missing pin stays absent and existing pins remain unchanged.
+  Verified 2026-12-27: `--compare` loads and validates the manifest before the
+  executable is read or anything is stored; a missing, unreadable or malformed
+  manifest exits 2 and nothing is written. A stored manifest is never modified
+  by a later run: a first record is written once, and a run whose label differs
+  says so instead of replacing it. Retained inputs: the pinned executable is
+  byte-identical to its manifest; that manifest's free-text label is `null` and
+  no earlier copy exists, so a label lost to the former behaviour cannot be
+  restored or ruled out. Its identity fields depend only on the file bytes and
+  are unaffected.
 
 - [ ] **R7 · Medium · Count unmatched zero bytes in raw comparisons.**
   Comparing one byte with the same byte followed by two zeros returned
