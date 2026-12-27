@@ -9,7 +9,9 @@ Exit codes: 0 written, 2 usage error or inconsistent evidence.
 """
 
 import argparse
+import hashlib
 import json
+import os
 from pathlib import Path
 import sys
 
@@ -70,12 +72,24 @@ def module_labels(items):
 
     The clean builds of one module share a label. Without labels every item is one build of
     a single module; a mixture of labelled and unlabelled items is a usage error, because
-    an unlabelled build could then be counted as a module of its own.
+    an unlabelled build could then be counted as a module of its own. One file is one build:
+    a report supplied twice, through any path or link, is a usage error.
     """
     labelled = ["=" in item for item in items]
     if any(labelled) and not all(labelled):
         raise ValueError("Label every --module (LABEL=PATH) or none.")
-    return [(item.rpartition("=")[0], item.rpartition("=")[2]) if labelled[0] else ("", item) for item in items]
+    pairs = [(item.rpartition("=")[0], item.rpartition("=")[2]) if labelled[0] else ("", item) for item in items]
+    seen = {}
+    for _, path in pairs:
+        try:
+            stat = os.stat(path)
+            key = ("file", stat.st_dev, stat.st_ino) if stat.st_ino else ("path", os.path.normcase(os.path.abspath(path)))
+        except OSError:
+            key = ("path", os.path.normcase(os.path.abspath(path)))
+        if key in seen:
+            raise ValueError("The module report %s is supplied more than once; one file is one build." % path)
+        seen[key] = path
+    return pairs
 
 
 def labelled(modules):
@@ -83,11 +97,34 @@ def labelled(modules):
     return [item if isinstance(item, tuple) else ("", item) for item in modules]
 
 
+def scope_of(report):
+    """Return (identifier, footprint) of the module a report describes.
+
+    The identifier is the one tools/module_evidence.py writes, or None. The footprint is a
+    digest of the kinds, target entries and sizes of the members, never of their names, so it
+    is there for every report. Two reports describe one module when their identifiers are
+    equal, or, when one carries none, when their footprints are equal.
+    """
+    identity = report.get("identity")
+    identifier = identity.get("module") if isinstance(identity, dict) else None
+    lines = sorted("%s:%x:%d" % (row["kind"], int(str(row["target"]["start"]), 16), row["size"]) for row in report["members"])
+    return identifier, hashlib.sha256("\n".join(lines).encode("ascii")).hexdigest()
+
+
+def same_scope(first, second):
+    if first[0] and second[0]:
+        return first[0] == second[0]
+    return first[1] == second[1]
+
+
 def m4_records(build, modules):
     """Return module-level records from module_evidence.py reports of the clean builds.
 
     `modules` is a list of (label, report) or of bare reports (one unlabelled module). All
     reports must describe the compared target.
+    A module is identified by the scope it covers and may be counted once: the same scope
+    under two labels is an error. A linked image identifies a build; the same build is
+    supplied once per module, and the reports of one label must describe one module.
     The linked comparisons of the builds of one label must agree; otherwise a failed
     regressions record is returned instead of the module records. Every module record then
     sums all modules, and its detail states each module apart; the clean builds of one
@@ -96,11 +133,25 @@ def m4_records(build, modules):
     """
     method = {"tool": "module_evidence.py", "tool_version": "1", "reference": "module evidence reports",
               "configuration": "object file: relocation sites masked (diagnostic); linked image: raw comparison"}
-    groups, order = {}, []
+    groups, order, scopes, builds = {}, [], {}, {}
     for label, report in labelled(modules):
         if report["target"]["sha256"] != build["sha256"]:
             raise evidence.EvidenceError("A module report was measured on a different executable.")
         name = label or "module"
+        scope = scope_of(report)
+        for other_scope, other_name in scopes.items():
+            if same_scope(scope, other_scope) and other_name != name:
+                raise evidence.EvidenceError("Modules %s and %s cover the same scope: one module counted twice."
+                                             % (other_name, name))
+        if any(not same_scope(scope, scope_of(other)) for other in groups.get(name, [])):
+            raise evidence.EvidenceError("The reports of module %s cover different scopes: one label, two modules." % name)
+        scopes[scope] = name
+        linked = report.get("build")
+        if linked and linked.get("sha256"):
+            if (name, linked["sha256"]) in builds:
+                raise evidence.EvidenceError("The build %s is supplied more than once for module %s; one build is one build, "
+                                             "not two." % (linked["sha256"], name))
+            builds[(name, linked["sha256"])] = report
         if name not in groups:
             groups[name] = []
             order.append(name)

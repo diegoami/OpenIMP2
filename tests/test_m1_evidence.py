@@ -114,16 +114,18 @@ class AssembleTests(unittest.TestCase):
                          [("exact_function_match", "failed", 2), ("matching_code_bytes", "failed", 21)])
 
     @staticmethod
-    def module_report(exact=True):
-        """Return an invented module_evidence.py report: two functions, one data object."""
+    def module_report(exact=True, base=0x401000):
+        """Return an invented module_evidence.py report: two functions, one data object, at target addresses from base."""
         def code(name, size, linked, padding):
-            return {"name": name, "kind": "code", "size": size, "target": {"start": "00401000", "end": "00401000"},
+            return {"name": name, "kind": "code", "size": size,
+                    "target": {"start": "%08x" % base, "end": "%08x" % (base + 16)},
                     "object": {"exact": linked, "equal_bytes": size, "masked_bytes": 4, "equal_unmasked_bytes": size - 4,
                                "compared_unmasked_bytes": size - 4, "exact_outside_masks": True, "relocations": 1},
                     "linked": {"exact": linked, "equal_bytes": size if linked else size - 5, "padded_length": padding,
                                "exact_with_padding": linked, "target_length": size, "first_difference": None}}
         rows = [code("f1", 10, True, 16), code("f2", 20, exact, 32),
-                {"name": "s1", "kind": "data", "size": 8, "target": {"start": "00402000", "end": "00402008"}, "object": None,
+                {"name": "s1", "kind": "data", "size": 8, "target": {"start": "%08x" % (base + 0x1000), "end": "%08x" % (base + 0x1008)},
+                 "object": None,
                  "linked": {"exact": True, "equal_bytes": 8, "masked_bytes": 0, "equal_unmasked_bytes": 8,
                             "compared_unmasked_bytes": 8, "exact_outside_masks": True}}]
         linked = {"compared": 2, "missing": 0, "exact": 2 if exact else 1, "exact_bytes": 30 if exact else 10,
@@ -161,7 +163,14 @@ class AssembleTests(unittest.TestCase):
         self.assertEqual(m1_evidence.module_labels(["m=x/a.json", "n=y/b.json"]), [("m", "x/a.json"), ("n", "y/b.json")])
         with self.assertRaises(ValueError):
             m1_evidence.module_labels(["m=x/a.json", "b.json"])
-        modules = [("first", partial), ("first", self.module_report(False)), ("second", complete), ("second", self.module_report(True))]
+        with tempfile.TemporaryDirectory() as tmp:
+            report = Path(tmp) / "report.json"
+            report.write_text("{}", encoding="utf-8")
+            for again in (report, Path(tmp) / "." / "report.json"):
+                with self.assertRaises(ValueError):
+                    m1_evidence.module_labels(["m=%s" % report, "m=%s" % again])
+        far = self.module_report(True, 0x403000)                                     # another module: other addresses
+        modules = [("first", partial), ("first", self.module_report(False)), ("second", far), ("second", self.module_report(True, 0x403000))]
         records = [evidence.validate(r) for r in m1_evidence.m4_records(build, modules)]
         # two builds of each module: every module is counted once, both are summed
         self.assertEqual([(r["measure"], r["status"], r["numerator"], r["denominator"]["count"]) for r in records],
@@ -176,9 +185,31 @@ class AssembleTests(unittest.TestCase):
                          [("compilation", 2, 2), ("exact_function_match", 2, 2)])
         self.assertIn("1 module", one[0]["scope"])
         # the clean builds of one module that disagree stop the module records for all of them
-        disagree = m1_evidence.m4_records(build, [("first", complete), ("first", partial), ("second", complete)])
+        disagree = m1_evidence.m4_records(build, [("first", complete), ("first", partial), ("second", far)])
         self.assertEqual([(r["measure"], r["status"], r["numerator"]) for r in disagree], [("regressions", "failed", 1)])
         self.assertIn("first", disagree[0]["detail"])
+
+    def test_a_module_or_a_build_is_never_counted_twice(self):
+        build = {"sha256": DIGEST, "size": 100}
+
+        def built(module_at, linked, exact=True):
+            """A report placed by its scope (target addresses) and identified by its linked image."""
+            value = self.module_report(exact, module_at)
+            value["build"] = {"sha256": linked * 32, "size": 20}
+            return value
+
+        here, there = 0x401000, 0x403000
+        modules = m1_evidence.m4_records(build, [("one", built(here, "a")), ("one", built(here, "b")),
+                                                 ("two", built(there, "a"))])
+        self.assertIn("2 modules", modules[0]["scope"])            # one linked image may hold two modules
+        for repeated, message in (([("one", built(here, "a")), ("two", built(here, "b"))], "counted twice"),
+                                  ([("one", built(here, "a")), ("two", dict(built(here, "b"), identity={"module": "11" * 32}))], "counted twice"),
+                                  ([("one", built(here, "a")), ("one", built(there, "b"))], "one label"),
+                                  ([("one", built(here, "a")), ("one", built(here, "a"))], "supplied more than once")):
+            with self.assertRaises(evidence.EvidenceError, msg=message) as caught:
+                m1_evidence.m4_records(build, repeated)
+            self.assertIn(message, str(caught.exception))
+        self.assertEqual(len(m1_evidence.m4_records(build, [("one", built(here, "a")), ("one", built(here, "b"))])), 4)
 
     def test_a_disagreeing_module_replaces_the_ledger_regression_record(self):
         image, _, baseline, coverage, mapsum = synthetic()

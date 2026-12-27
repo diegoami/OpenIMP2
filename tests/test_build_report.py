@@ -251,8 +251,9 @@ class ModuleIdentityTests(unittest.TestCase):
     def test_repeated_builds_are_rejected(self):
         with self.assertRaises(ValueError):                       # a copied summary: the same build identifier twice
             self.complete(self.supply("core", identified(M1, B1), identified(M1, B1)))
-        with self.assertRaises(ValueError):                       # one build claimed for two modules
-            self.complete(self.supply("one", identified(M1, B1)) + self.supply("two", identified(M2, B1)))
+        # one linked image may hold several modules: the same build under two labels is two modules, not a repeat
+        shared = self.complete(self.supply("one", identified(M1, B1)) + self.supply("two", identified(M2, B1)))["modules_complete"]
+        self.assertEqual((shared["numerator"], shared["clean_builds_per_module"]), (2, {"one": 1, "two": 1}))
         path = self.dir / "m.json"
         path.write_text(json.dumps(MODULE), encoding="utf-8")
         aliases = [path] + [link for link in (self.link("symlink", "sym.json", path), self.link("link", "hard.json", path))

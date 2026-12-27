@@ -87,27 +87,27 @@ class Build:
 def module_builds(pairs):
     """Return {label: [Build, ...]} of the supplied (label, path, summary) items, rejecting repeated evidence.
 
-    One file is one build whatever path or link names it, and one build identifier names
-    one build: neither may be supplied twice, for one module or for two. A module identifier
-    may be supplied under one label only, and the builds of one label that carry one must
-    carry the same.
+    One file is one build whatever path or link names it: a file may be supplied once only.
+    One build identifier names one linked image, which may hold several modules, so within
+    one label it may be supplied once only. A module identifier may be supplied under one
+    label only, and the builds of one label that carry one must carry the same.
     """
     groups = {}
     by_file, by_build, by_module = {}, {}, {}
     for label, path, summary in pairs:
         build = Build(label, path, summary)
-        for seen, key, what in ((by_file, build.file, "build summary"), (by_build, build.build_id, "build identifier")):
+        for seen, key, what, scope in ((by_file, build.file, "build summary", "any"), (by_build, build.build_id, "build identifier", "label")):
             if key is None:
                 continue
-            if key in seen:
+            if key in seen and (scope == "any" or seen[key].label == label):
                 first = seen[key]
                 raise ValueError(
-                    "The %s %s is supplied for module %s and for module %s; one build is one build."
+                    "The %s %s is supplied for module %s and for module %s; one file is one build."
                     % (what, build.where() if build.file == key else key, first.label, label)
                     if first.label != label else
                     "The %s %s is supplied more than once for module %s; one build is one build, not two."
                     % (what, build.where() if build.file == key else key, label))
-            seen[key] = build
+            seen.setdefault(key, build)
         if build.module_id is not None:
             if build.module_id in by_module and by_module[build.module_id].label != label:
                 raise ValueError("Modules %s and %s carry the same module identifier: one module counted twice."
