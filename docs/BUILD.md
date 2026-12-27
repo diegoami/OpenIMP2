@@ -28,7 +28,7 @@ Observed facts come from the pinned executable and its linker map, read with the
 
 | Hypothesis | Confidence | Basis | What would confirm it |
 | --- | --- | --- | --- |
-| Compiled with Visual C++ 5.0 (Visual Studio 97), linked with LINK 5.10.7303 (VS97 SP3) | **high** | linker 5.10 in the header; with this toolchain all 42 functions of two modules are identical outside their relocation sites and the 12 that hold no address are byte-identical with their padding and slot layout | none needed for the code tried; library code is still open |
+| Compiled with Visual C++ 5.0 (Visual Studio 97), linked with LINK 5.10.7303 (VS97 SP3) | **high** | linker 5.10 in the header; with this toolchain all 97 functions of three modules are identical outside their relocation sites and the 19 that hold no address are byte-identical with their padding and slot layout | none needed for the code tried; library code is still open |
 | Service pack level of the compiler | low | none | comparison builds with each SP level |
 | MFC 4.2x and CRT linked statically from the VC5 CD libraries, the RTM set | **high** | `nafxcw:`/`libcmt:` object names in the map. The MFC *headers* of the toolchain match the game: a compiled `CDialog` vtable has the game's 56 slots and `CRuntimeClass` its six fields. 2 984 library functions are located in the image by their bytes, and where the RTM and SP3 libraries differ the image always holds the RTM bytes (104 of 104 such functions present) | none for the library set ([STATUS.md](STATUS.md#libraries-run-time-imports-resources-and-build-inputs-m5-c2)); the service pack level of the *compiler* is still open |
 | Final link used `/INCREMENTAL` | **high** | contiguous stub run at the start of `.text`; the same table, `NOP` padding and 32-byte slots appear when linking with `/INCREMENTAL:YES` | none needed |
@@ -127,7 +127,23 @@ local one in two bytes of 337 408, both in the timestamp field. Two facts came w
   dead flag-setting instruction.
 - The linker places zero bytes before a vtable. They are in no section of any object file
   and appear in the linked output only, so they are of linker origin; by what rule their
-  number is chosen (8, 16 or 24 were observed) is not established.
+  number is chosen (8, 16, 20, 24 or 32 were observed) is not established.
+- An implicitly declared destructor is emitted as a jump to the base class's destructor;
+  a destructor with a user-written empty body stores the vtable pointer first. Where the
+  base destructors are inline, only the last such store survives.
+- A virtual function new to a derived class takes the slot where its *name* is first
+  declared in that class, and overloads of one virtual name take their slots in reverse
+  declaration order. A virtual call made through an object rather than a pointer or a
+  reference is bound to the function directly.
+- Under `/Ob2` a function defined later in the unit is inlined into its callers as well,
+  and arguments of the callee that it never reads leave no trace in the caller.
+- The optimizer may place a local object in the slot of a parameter that is no longer
+  used: such a function reads its argument once and then works on the slot. A class
+  parameter passed by value is constructed by the caller in the callee's argument slot
+  and destroyed by the callee.
+- A structure that a function returns through its hidden result pointer is written
+  directly into a local initialised from the call; a local assigned from the call is
+  copied from a temporary.
 - Comparing a function in the object file masks exactly the positions in its relocation
   table (`check_function.py --object`, `tools/coff.py`); comparing a data object in a
   linked image masks the fields the target's base relocation table lists
@@ -194,8 +210,8 @@ bytes and strings copied from the reference.
 ## Constraints on exact matching
 
 - **Compiler.** Resolved for the code tried so far: with the reference toolchain and
-  `/O2 /Ob2`, all 42 functions of two modules are identical outside their relocation sites
-  and the 12 that contain no address are byte-identical with their padding and filler.
+  `/O2 /Ob2`, all 97 functions of three modules are identical outside their relocation
+  sites and the 19 that contain no address are byte-identical with their padding and filler.
   Functions that call other code or load data addresses carry link-dependent bytes and can
   only be verified inside a link that places those targets at the game's addresses.
 - **Link order and jump table.** The image keeps 7 846 jump stubs and orders functions by
