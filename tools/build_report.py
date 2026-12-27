@@ -10,8 +10,12 @@ exists. Bytes are counted once. Nothing is inferred: a measure
 whose input is not supplied is reported as unknown with the reason, never as zero.
 
 Every input is a public summary (counts and byte totals), so the report can be published.
-Module summaries carry a label (LABEL=PATH): the clean builds of one module share it, must
-agree, and are counted once.
+Module summaries are supplied as LABEL=PATH. The label is the module's identity; every
+summary of one label is one claimed clean build of that module and they must agree. A
+summary may carry identifiers (tools/module_evidence.py writes them): a module identifier,
+which must agree within a label and differ between labels, and a build identifier, which
+must differ between the builds of a label. Without identifiers the report says that module
+identity rests on the labels and that the independence of the builds is unverified.
 
 Exit codes: 0 report written, 2 usage error or inconsistent inputs.
 
@@ -22,7 +26,9 @@ previous ledger must be another revision. Anything else is refused before a repo
 
 import argparse
 import json
+import os
 from pathlib import Path
+import re
 
 try:
     from tools import classify, ledger
@@ -30,24 +36,119 @@ except ImportError:  # run as a script from any working directory
     import classify
     import ledger
 
-TOOL_VERSION = "1"
+TOOL_VERSION = "2"
 SCHEMA = "openimp2-build-report-1"
 UNKNOWN = {"status": "unknown", "numerator": None, "denominator": None}
+UNLABELLED = "module"
+HEX64 = re.compile(r"^[0-9a-f]{64}$")
 
 
 def load(path):
     return json.loads(Path(path).read_text(encoding="utf-8")) if path else None
 
 
-def modules_of(pairs):
-    """Return {label: summary} of the complete modules; the clean builds of one label must agree."""
+def file_identity(path):
+    """Identity of an existing file: device and inode, so that a relative path, an alias or a link is one file."""
+    if path is None:
+        return None
+    try:
+        stat = os.stat(path)
+        if stat.st_ino:
+            return ("file", stat.st_dev, stat.st_ino)
+    except OSError:
+        pass
+    return ("path", os.path.normcase(os.path.abspath(path)))
+
+
+def identifier(value, name):
+    """Return a 64-hex identifier or None; anything else is not an identifier."""
+    if value is None:
+        return None
+    if not isinstance(value, str) or not HEX64.match(value):
+        raise ValueError("A module summary carries a %s identifier that is not 64 lowercase hex digits." % name)
+    return value
+
+
+class Build:
+    """One supplied summary file: a claimed clean build of one module."""
+
+    def __init__(self, label, path, summary):
+        self.label, self.path, self.summary = label, path, summary
+        self.file = file_identity(path)
+        identity = summary.get("identity") if isinstance(summary, dict) else None
+        identity = identity if isinstance(identity, dict) else {}
+        self.module_id = identifier(identity.get("module"), "module")
+        self.build_id = identifier(identity.get("build") or identity.get("object"), "build")
+
+    def where(self):
+        return str(self.path) if self.path is not None else "an unnamed summary"
+
+
+def module_builds(pairs):
+    """Return {label: [Build, ...]} of the supplied (label, path, summary) items, rejecting repeated evidence.
+
+    One file is one build whatever path or link names it, and one build identifier names
+    one build: neither may be supplied twice, for one module or for two. A module identifier
+    may be supplied under one label only, and the builds of one label that carry one must
+    carry the same.
+    """
     groups = {}
-    for label, summary in pairs:
-        groups.setdefault(label, []).append(summary)
-    for label, summaries in groups.items():
+    by_file, by_build, by_module = {}, {}, {}
+    for label, path, summary in pairs:
+        build = Build(label, path, summary)
+        for seen, key, what in ((by_file, build.file, "build summary"), (by_build, build.build_id, "build identifier")):
+            if key is None:
+                continue
+            if key in seen:
+                first = seen[key]
+                raise ValueError(
+                    "The %s %s is supplied for module %s and for module %s; one build is one build."
+                    % (what, build.where() if build.file == key else key, first.label, label)
+                    if first.label != label else
+                    "The %s %s is supplied more than once for module %s; one build is one build, not two."
+                    % (what, build.where() if build.file == key else key, label))
+            seen[key] = build
+        if build.module_id is not None:
+            if build.module_id in by_module and by_module[build.module_id].label != label:
+                raise ValueError("Modules %s and %s carry the same module identifier: one module counted twice."
+                                 % (by_module[build.module_id].label, label))
+            by_module[build.module_id] = build
+        group = groups.setdefault(label, [])
+        identified = [item.module_id for item in group if item.module_id is not None]
+        if build.module_id is not None and identified and build.module_id not in identified:
+            raise ValueError("The builds of module %s carry different module identifiers: one label, two modules." % label)
+        group.append(build)
+    return groups
+
+
+def modules_of(groups):
+    """Return {label: summary} of the modules; the clean builds of one label must agree."""
+    modules = {}
+    for label, builds in groups.items():
+        summaries = [build.summary for build in builds]
         if any(summary["summary"] != summaries[0]["summary"] for summary in summaries):
             raise ValueError("The clean builds of module %s disagree; resolve the regression before reporting." % label)
-    return {label: summaries[0] for label, summaries in groups.items()}
+        modules[label] = summaries[0]
+    return modules
+
+
+def module_facts(groups):
+    """Return (builds per label, independence per label, identity basis, notes) for the module measure."""
+    builds = {label: len(items) for label, items in groups.items()}
+    independence = {label: "distinct build identifiers" if all(item.build_id for item in items) else "unverified"
+                    for label, items in groups.items()}
+    every = [item for items in groups.values() for item in items]
+    identity = "module identifier" if every and all(item.module_id for item in every) else "label"
+    notes = []
+    labels = sorted(groups)
+    for index, first in enumerate(labels):
+        for second in labels[index + 1:]:
+            if (not any(item.module_id for item in groups[first] + groups[second])
+                    and groups[first][0].summary["summary"] == groups[second][0].summary["summary"]):
+                notes.append("Modules %s and %s have equal summaries and no module identifier; they are counted as "
+                             "distinct because their labels differ, which equal totals alone do not establish."
+                             % (first, second))
+    return builds, independence, identity, notes
 
 
 def code_bytes(classification):
@@ -66,7 +167,7 @@ def report(args):
     target = classification["target"]
     if reconciliation.get("target") != target or any(
             other and other.get("target") != target
-            for other in [summary for _, summary in args.module] + [args.library_match, args.imports]):
+            for other in [item[2] for item in args.module] + [args.library_match, args.imports]):
         raise ValueError("Every input must describe the same executable.")
     if args.coverage and classification["functions"]["listed"] != args.coverage["function_discovery"]["decompiler_entries"]:
         raise ValueError("The coverage report and the classification do not describe the same function listing.")
@@ -80,10 +181,9 @@ def report(args):
     def unresolved(cls):
         return classes.get(cls, {}).get("unresolved", 0)
 
-    builds = {}
-    for label, _ in args.module:
-        builds[label] = builds.get(label, 0) + 1
-    modules = list(modules_of(args.module).values())
+    groups = module_builds(args.module)
+    modules = list(modules_of(groups).values())
+    builds, independence, identity, notes = module_facts(groups)
     measures = {
         "exact_functions": {
             "status": "measured" if modules else "unknown",
@@ -128,8 +228,17 @@ def report(args):
             "numerator": len(modules) if modules else None,
             "denominator": None,
             "clean_builds_per_module": dict(sorted(builds.items())),
-            "how": "numerator: module summaries supplied, one per unit whose every function and data object was compared; "
-                   "denominator: unknown, the number of the game's translation units in the shipped build is not established",
+            "build_independence": dict(sorted(independence.items())),
+            "module_identity": identity,
+            "notes": notes,
+            "how": "numerator: one per module label whose summaries agree, each unit compared function by function and "
+                   "object by object; module_identity: 'module identifier' when every summary carries one (a digest of "
+                   "the module's scope, equal within a label and different between labels), else 'label', the identity "
+                   "the caller declared; clean_builds_per_module: distinct summary files per module, one per clean build, "
+                   "a file supplied twice through any path or link and a repeated build identifier being refused; "
+                   "build_independence: 'distinct build identifiers' when every build of the module carries one, else "
+                   "'unverified', because equal totals alone establish neither identity nor independence; denominator: "
+                   "unknown, the number of the game's translation units in the shipped build is not established",
         },
         "unresolved_bytes": {
             "status": "measured", "numerator": reconciliation["ledger"]["unique_bytes_by_status"]["unresolved"],
@@ -215,7 +324,8 @@ def main():
     parser.add_argument("--classification", type=Path, help="public summary of classify.py")
     parser.add_argument("--reconciliation", type=Path, help="public summary of reconcile.py")
     parser.add_argument("--module", action="append", default=[], metavar="[LABEL=]PATH",
-                        help="public summary of module_evidence.py, one label per module (repeatable)")
+                        help="public summary of module_evidence.py, one file per clean build and one label per module "
+                             "(repeatable); summaries without a label form one module")
     parser.add_argument("--library-match", type=Path, help="public summary of libmatch.py")
     parser.add_argument("--imports", type=Path, help="public summary of imports.py")
     parser.add_argument("--coverage", type=Path, help="report of coverage.py (function discovery)")
@@ -232,7 +342,7 @@ def main():
         pairs = []
         for item in args.module:
             label, _, path = item.rpartition("=")
-            pairs.append((label or Path(path).stem, load(path)))
+            pairs.append((label or UNLABELLED, Path(path), load(path)))
         args.module = pairs
         result = report(args)
     except (OSError, ValueError, KeyError, TypeError) as exc:

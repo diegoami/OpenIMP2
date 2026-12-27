@@ -148,6 +148,17 @@ class ModuleEvidenceTests(unittest.TestCase):
                                                            "05-linked.json", "06-linked.json"])
         report = json.loads(written[0].read_text(encoding="utf-8"))
         self.assertEqual((report["member"], report["exact"], report["target"]["start"]), (ALIAS, True, "00401010"))
+        # the identity block carries digests only: the module's scope, the object and the linked image
+        members = module_evidence.load_members(self.members)
+        identity = json.loads(public_text)["identity"]
+        self.assertEqual(identity, {"module": module_evidence.footprint(members),
+                                    "object": module_evidence.digest(self.obj)["sha256"],
+                                    "build": module_evidence.digest(self.build)["sha256"]})
+        self.assertEqual(json.loads(out.read_text(encoding="utf-8"))["identity"], identity)
+        self.assertEqual(module_evidence.footprint([dict(row, name="renamed") for row in members]), identity["module"])
+        for changed in (dict(row, size=row["size"] + 1) for row in members):
+            self.assertNotEqual(module_evidence.footprint([changed]), identity["module"])
+        self.assertNotEqual(module_evidence.footprint(members[1:]), identity["module"])
 
     def test_relocation_table_reader(self):
         from tools import peinfo
@@ -163,6 +174,8 @@ class ModuleEvidenceTests(unittest.TestCase):
         run = self.run_tool("--target", self.target, "--members", self.members, "--object", self.obj, "--out", out)
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertIsNone(json.loads(out.read_text(encoding="utf-8"))["summary"]["linked"])
+        identity = json.loads(out.read_text(encoding="utf-8"))["identity"]
+        self.assertEqual((identity["build"], identity["object"]), (None, module_evidence.digest(self.obj)["sha256"]))
         self.assertEqual(self.run_tool("--target", self.target, "--members", self.members).returncode, 2)
         self.assertEqual(self.run_tool("--target", self.target, "--members", self.members, "--object", self.obj,
                                        "--build", self.build).returncode, 2)

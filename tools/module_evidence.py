@@ -21,8 +21,11 @@ its address, and "before": {"symbol": ..., "index": N} names the N-th function t
 the symbol in the build's code (functions are delimited by INT3 filler).
 
 The private report (--out) holds names, addresses and bytes. The public summary
-(--summary) holds counts and byte totals only. With --reports every linked comparison is
-also written as a check_function.py report, for the evidence assembler.
+(--summary) holds counts and byte totals only, and an identity block of three digests: of
+the module's scope (kinds, entries and sizes of its members, never their names), of the
+object file and of the linked image. The build report uses them to count distinct modules
+and distinct builds. With --reports every linked comparison is also written as a
+check_function.py report, for the evidence assembler.
 
 Members file: [{"name": "<symbol>", "entry": "<hex target address>", "size": <bytes>, "kind": "data"}, ...]
 
@@ -53,6 +56,12 @@ LINKED_KEYS = ("exact", "equal_bytes", "target_length", "first_difference")
 def digest(path):
     data = Path(path).read_bytes()
     return {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
+
+
+def footprint(members):
+    """Digest of a module's scope: the kinds, target entries and sizes of its members, never their names."""
+    lines = sorted("%s:%x:%d" % (row["kind"], row["entry"], row["size"]) for row in members)
+    return hashlib.sha256("\n".join(lines).encode("ascii")).hexdigest()
 
 
 def load_members(path):
@@ -282,9 +291,13 @@ def main():
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     summary = summarize(rows, args.build is not None)
+    # Identity for the build report: the module's scope, the object file and the linked image, by digest only.
+    object_id, build_id = (digest(args.object) if args.object else None), (digest(args.build) if args.build else None)
+    identity = {"module": footprint(members), "object": object_id["sha256"] if object_id else None,
+                "build": build_id["sha256"] if build_id else None}
     report = {"schema": 1, "tool": "module_evidence.py", "tool_version": TOOL_VERSION, "target": digest(args.target),
-              "object": digest(args.object) if args.object else None,
-              "build": digest(args.build) if args.build else None, "pad": args.pad, "members": rows, "summary": summary}
+              "object": object_id, "build": build_id, "pad": args.pad, "members": rows, "summary": summary,
+              "identity": identity}
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     if args.reports:
@@ -295,7 +308,7 @@ def main():
                     json.dumps(row["linked"]["report"] | {"member": row["name"]}, indent=1, sort_keys=True) + "\n",
                     encoding="utf-8")
     public = {"schema": 1, "tool": "module_evidence.py", "tool_version": TOOL_VERSION, "target": report["target"],
-              "summary": summary}
+              "summary": summary, "identity": identity}
     if args.summary:
         args.summary.parent.mkdir(parents=True, exist_ok=True)
         args.summary.write_text(json.dumps(public, indent=1, sort_keys=True) + "\n", encoding="utf-8")

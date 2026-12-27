@@ -1,5 +1,7 @@
 import argparse
 import json
+import os
+from itertools import chain
 import subprocess
 import sys
 import tempfile
@@ -43,13 +45,28 @@ IMPORTS = {"target": TARGET, "imports_by_name": 2, "imports_by_ordinal": 1,
                    "padding_rule": "rule", "dlls_following_padding_rule": 1, "dlls_checked_for_padding": 2}}
 
 
+M1, M2 = "11" * 32, "22" * 32          # module identifiers (digests of a module's scope)
+B1, B2, B3 = "aa" * 32, "bb" * 32, "cc" * 32     # build identifiers (digests of linked builds)
+
+
+def identified(module, build):
+    """A summary that carries its module and build identifiers, as tools/module_evidence.py writes them."""
+    return dict(MODULE, identity={"module": module, "build": build})
+
+
+def arguments(module=None, **overrides):
+    values = dict(classification=classification(), reconciliation=reconciliation(),
+                  module=[("m4", None, MODULE), ("m4", None, MODULE)], library_match=LIBRARY,
+                  coverage=COVERAGE, ledger_before=None, ledger_after=None, revision="r1", imports=None)
+    values.update(overrides)
+    if module is not None:
+        values["module"] = module
+    return argparse.Namespace(**values)
+
+
 class BuildReportTests(unittest.TestCase):
     def args(self, **overrides):
-        values = dict(classification=classification(), reconciliation=reconciliation(), module=[("m4", MODULE), ("m4", MODULE)],
-                      library_match=LIBRARY,
-                      coverage=COVERAGE, ledger_before=None, ledger_after=None, revision="r1", imports=None)
-        values.update(overrides)
-        return argparse.Namespace(**values)
+        return arguments(**overrides)
 
     def test_measures_and_their_denominators(self):
         measures = build_report.report(self.args())["measures"]
@@ -88,12 +105,12 @@ class BuildReportTests(unittest.TestCase):
         measures = build_report.report(self.args(module=[], library_match=None, coverage=None))["measures"]
         regressed = dict(MODULE, summary=dict(MODULE["summary"], linked={"exact": 9, "compared": 29}))
         with self.assertRaises(ValueError):
-            build_report.report(self.args(module=[("m4", MODULE), ("m4", regressed)]))
+            build_report.report(self.args(module=[("m4", None, MODULE), ("m4", None, regressed)]))
         self.assertEqual((measures["exact_functions"]["status"], measures["exact_functions"]["numerator"]), ("unknown", None))
         self.assertEqual(measures["library_code_bytes"]["status"], "unknown")
         self.assertNotIn("library_versions", measures)
         with self.assertRaises(ValueError):
-            build_report.report(self.args(module=[("m4", dict(MODULE, target={"sha256": "cd" * 32, "size": 1}))]))
+            build_report.report(self.args(module=[("m4", None, dict(MODULE, target={"sha256": "cd" * 32, "size": 1}))]))
         with self.assertRaises(ValueError):
             build_report.report(self.args(coverage={"function_discovery": {"eligible_entries": 100, "decompiler_entries": 21}}))
 
@@ -149,7 +166,8 @@ class BuildReportTests(unittest.TestCase):
     def test_cli_rejects_invalid_ledgers_without_publishing_a_report(self):
         foreign = {"sha256": "cd" * 32, "size": TARGET["size"]}
         with tempfile.TemporaryDirectory() as tmp:
-            for name, data in (("c.json", classification()), ("r.json", reconciliation()), ("m.json", MODULE)):
+            for name, data in (("c.json", classification()), ("r.json", reconciliation()), ("m.json", MODULE),
+                              ("m2.json", MODULE)):                     # two files of equal content: two claimed builds
                 (Path(tmp) / name).write_text(json.dumps(data))
             saved = lambda revision, ranges, target=TARGET: self.ledger(revision, ranges, target).save(Path(tmp))  # noqa: E731
             out = Path(tmp) / "out" / "report.json"
@@ -157,7 +175,7 @@ class BuildReportTests(unittest.TestCase):
                 [sys.executable, str(ROOT / "tools" / "build_report.py"), "--classification", str(Path(tmp) / "c.json"), *map(str, more)],
                 capture_output=True, text=True)
             common = ("--reconciliation", Path(tmp) / "r.json", "--module", "m4=" + str(Path(tmp) / "m.json"), "--module",
-                      "m4=" + str(Path(tmp) / "m.json"))
+                      "m4=" + str(Path(tmp) / "m2.json"))
             done = run(*common, "--out", out, "--revision", "r9")
             self.assertEqual(done.returncode, 0, done.stderr)
             self.assertEqual((json.loads(out.read_text())["revision"], json.loads(done.stdout)["revision"]), ("r9", "r9"))
@@ -184,5 +202,97 @@ class BuildReportTests(unittest.TestCase):
             self.assertEqual(json.loads(out.read_text())["measures"]["regressions"]["revision"], ["r0", "r1"])
 
 
-if __name__ == "__main__":
-    unittest.main()
+class ModuleIdentityTests(unittest.TestCase):
+    """R2: a module is identified by its label and, when present, its identifier; a build by its file and identifier."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = Path(tmp.name)
+
+    def supply(self, label, *summaries):
+        """Write each summary to a file of its own and return the (label, path, summary) items the CLI produces."""
+        items = []
+        for summary in summaries:
+            path = self.dir / ("%s-%d.json" % (label, len(list(self.dir.glob(label + "-*.json")))))
+            path.write_text(json.dumps(summary), encoding="utf-8")
+            items.append((label, path, summary))
+        return items
+
+    def complete(self, module):
+        return build_report.report(arguments(module=module))["measures"]
+
+    def link(self, kind, name, target):
+        path = self.dir / name
+        try:
+            getattr(os, kind)(target, path)
+        except (OSError, NotImplementedError, AttributeError):
+            return None
+        return path
+
+    def test_two_independent_builds_of_one_module_count_once(self):
+        measures = self.complete(self.supply("core", identified(M1, B1), identified(M1, B2)))
+        done = measures["modules_complete"]
+        self.assertEqual((done["numerator"], done["clean_builds_per_module"], done["build_independence"], done["module_identity"]),
+                         (1, {"core": 2}, {"core": "distinct build identifiers"}, "module identifier"))
+        self.assertEqual((measures["exact_functions"]["numerator"], measures["exact_functions"]["module_scope"]),
+                         (10, {"exact": 10, "compared": 29}))
+        self.assertEqual(done["notes"], [])
+
+    def test_distinct_modules_with_identical_counts_are_two(self):
+        first, second = identified(M1, B1), identified(M2, B2)          # equal counts, different modules
+        done = self.complete(self.supply("one", first) + self.supply("two", second))["modules_complete"]
+        self.assertEqual((done["numerator"], done["clean_builds_per_module"]), (2, {"one": 1, "two": 1}))
+        for repeated in (self.supply("one", first) + self.supply("two", identified(M1, B3)),   # one module, two labels
+                         self.supply("one", first, second)):                                  # one label, two modules
+            with self.assertRaises(ValueError):
+                self.complete(repeated)
+
+    def test_repeated_builds_are_rejected(self):
+        with self.assertRaises(ValueError):                       # a copied summary: the same build identifier twice
+            self.complete(self.supply("core", identified(M1, B1), identified(M1, B1)))
+        with self.assertRaises(ValueError):                       # one build claimed for two modules
+            self.complete(self.supply("one", identified(M1, B1)) + self.supply("two", identified(M2, B1)))
+        path = self.dir / "m.json"
+        path.write_text(json.dumps(MODULE), encoding="utf-8")
+        aliases = [path] + [link for link in (self.link("symlink", "sym.json", path), self.link("link", "hard.json", path))
+                            if link is not None]
+        for alias in aliases:
+            for labels in (("core", "core"), ("one", "two")):
+                with self.assertRaises(ValueError, msg=(alias, labels)):
+                    self.complete([(labels[0], path, MODULE), (labels[1], alias, MODULE)])
+
+    def test_without_identifiers_independence_is_unverified(self):
+        done = self.complete(self.supply("core", MODULE, MODULE))["modules_complete"]
+        self.assertEqual((done["clean_builds_per_module"], done["build_independence"], done["module_identity"]),
+                         ({"core": 2}, {"core": "unverified"}, "label"))
+        done = self.complete(self.supply("one", MODULE) + self.supply("two", MODULE))["modules_complete"]
+        self.assertEqual((done["numerator"], done["clean_builds_per_module"], done["build_independence"]), (2, {"one": 1, "two": 1}, {"one": "unverified", "two": "unverified"}))
+        self.assertEqual(len(done["notes"]), 1)
+        self.assertIn("one and two", done["notes"][0])
+        with self.assertRaises(ValueError):                       # the builds of one label must agree
+            self.complete(self.supply("core", MODULE, dict(MODULE, summary=dict(MODULE["summary"], functions=54))))
+
+    def test_cli_module_identity_comes_from_the_label(self):
+        for name, data in (("c.json", classification()), ("r.json", reconciliation()), ("a.json", MODULE), ("b.json", MODULE),
+                           ("i.json", identified(M1, B1)), ("j.json", identified(M1, B2))):
+            (self.dir / name).write_text(json.dumps(data), encoding="utf-8")
+        run = lambda *module: subprocess.run(  # noqa: E731
+            [sys.executable, str(ROOT / "tools" / "build_report.py"), "--classification", str(self.dir / "c.json"),
+             "--reconciliation", str(self.dir / "r.json"), *chain.from_iterable(("--module", str(item)) for item in module)],
+            cwd=self.dir, capture_output=True, text=True)
+        out = lambda result: json.loads(result.stdout)["measures"]  # noqa: E731
+        plain = run("a.json", "b.json")                               # no labels: one module
+        self.assertEqual((plain.returncode, out(plain)["modules_complete"]["numerator"],
+                          out(plain)["modules_complete"]["clean_builds_per_module"],
+                          out(plain)["modules_complete"]["module_identity"]), (0, 1, {"module": 2}, "label"))
+        labelled = run("core=i.json", "core=j.json")
+        self.assertEqual((labelled.returncode, out(labelled)["modules_complete"]["numerator"],
+                          out(labelled)["modules_complete"]["build_independence"]),
+                         (0, 1, {"core": "distinct build identifiers"}))
+        two = run("one=i.json", "two=j.json")                         # the same module identifier twice
+        self.assertEqual((two.returncode, "module" in two.stderr), (2, True))
+        for same in (("core=a.json", "core=./a.json"), ("core=a.json", "core=" + str(self.dir / "a.json")),
+                     ("one=a.json", "two=a.json"), ("core=a.json", "core=a.json")):
+            result = run(*same)
+            self.assertEqual(result.returncode, 2, (same, result.stderr))

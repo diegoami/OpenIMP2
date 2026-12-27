@@ -143,6 +143,13 @@ accept. Whether any published totals are affected remains unverified.
   module and distinct modules with identical counts. Equal totals alone
   establish neither identity nor independence. Recheck earlier reports
   after R1 and R2 and document any changes in [status](STATUS.md).
+  Verified 2026-12-27: the label is the module's identity and unlabeled
+  summaries form one module; one file is one build through any path, alias
+  or link, and a repeated file or build identifier is refused, as is one
+  module identifier under two labels. `tools/module_evidence.py` now writes
+  an identity block (digests of the module's scope, the object and the linked
+  image); with it the report states distinct build identifiers, without it
+  `unverified` and that identity rests on the labels.
 
 - [ ] **R3 · High · Cover nested environment files in the index audit.**
   Git ignores `nested/.env`, but `tools/audit_tracked.py` returns no path
