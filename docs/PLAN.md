@@ -90,6 +90,27 @@ Repeat the module cycle, prioritizing shared dependencies that block several uni
 
 For each build, report exact functions over known functions, exact unique code bytes over target code bytes, modules complete, unresolved ranges, regressions and total differing file bytes. State how each denominator was obtained. Count shared ranges once. Unknown bytes remain visible even if every named function matches. Keep generated and vendor inputs separate from game-owned source coverage.
 
+### Runtime readiness
+
+Maintain a [runtime assessment](STATUS.md#runtime-readiness) alongside
+the M5 coverage report. Answer two questions separately. Is there one
+integrated executable? What has someone observed that exact build do?
+Start with [RT1–RT4](TASKS.md#runtime-readiness) and update the assessment
+when the candidate or the available evidence changes.
+
+Distinguish a module test host, an integrated test host and a standalone
+application candidate. Record which provides the entry point and which
+behaviors depend on placeholders. A host that creates its own window
+demonstrates only the host's behavior. Record startup, window response,
+menu interaction, a gameplay action and clean exit separately.
+
+Use **unverified** for missing observations, **blocked** for a documented
+prerequisite, **failed** for an attempted check that missed its expected
+result and **observed** for a recorded success. Mark a result **independently
+verified** only after a second person repeats the check on the identified
+build. Retain prior results under their own build IDs. Runtime observations
+do not confer exact-match credit or change the M6 criteria.
+
 ### Open review issues for M5
 
 Review baseline `1e3de5b` (2026-12-27). These are local issue IDs.
@@ -142,13 +163,16 @@ Reproduced with temporary synthetic inputs at `1e3de5b`. Prioritize R5
 and R6 before running comparisons on retained inputs. R7 and R8 can be
 tested independently of the M5 module work.
 
-- [ ] **R5 · High · Preserve both comparator inputs.**
+- [x] **R5 · High · Preserve both comparator inputs.**
   In `tools/compare_bytes.py`, setting `--out` to the reference path
   replaced the reference with JSON and returned the ordinary difference
   code 1. Reject output paths that refer to either input before writing.
   In `tests/test_evidence.py`, exercise both paths, relative aliases and
   filesystem links where supported. Expect exit 2 and unchanged input
   bytes in every rejected case. A separate report path must still work.
+  Verified 2026-12-27: the report path is compared with both inputs by file
+  identity (aliases, symbolic and hard links) and by resolved path (a parent
+  folder that does not exist yet), before anything is read or written.
 
 - [ ] **R6 · High · Read the pinned fingerprint before storing results.**
   In `tools/fingerprint.py`, when `--compare` names the digest-derived

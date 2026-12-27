@@ -5,14 +5,16 @@ Offsets and runs are written to a private report; the console shows aggregate co
 An optional normalized comparison (--normalize pe-timestamp) ignores the PE TimeDateStamp
 field in both files. It explains a difference but never counts as identity.
 
-Exit codes: 0 identical, 1 differ, 2 usage error, 3 an input is missing or unreadable.
+Exit codes: 0 identical, 1 differ, 2 usage error (including a report path that names an
+input file, which is refused before anything is written), 3 an input is missing or unreadable.
 """
 
 import argparse
 import hashlib
 import json
-import re
+import os
 from pathlib import Path
+import re
 import struct
 import sys
 
@@ -26,6 +28,36 @@ def digest(path):
         for chunk in iter(lambda: handle.read(CHUNK), b""):
             value.update(chunk)
     return value.hexdigest()
+
+
+def same_file(first, second):
+    """True when both paths exist and name one file: the same path spelled differently, a hard link or a link."""
+    try:
+        return os.path.samefile(first, second)
+    except OSError:
+        return False
+
+
+def names_an_input(out, inputs):
+    """True when the report path would be one of the inputs.
+
+    File identity covers aliases and links. Resolved paths cover a report path whose parent
+    folder does not exist yet and is created before the report is written.
+    """
+    try:
+        resolved = Path(out).resolve()
+    except OSError:
+        resolved = None
+    for path in inputs:
+        if same_file(out, path):
+            return True
+        if resolved is not None:
+            try:
+                if resolved == Path(path).resolve():
+                    return True
+            except OSError:
+                pass
+    return False
 
 
 def pe_timestamp_range(path):
@@ -102,6 +134,10 @@ def main():
     parser.add_argument("--out", type=Path, help="private JSON report including every differing run")
     parser.add_argument("--normalize", choices=NORMALIZATIONS, help="diagnostic comparison only")
     args = parser.parse_args()
+    # The report is written after the comparison; refuse a path that is one of the inputs first.
+    if args.out and names_an_input(args.out, (args.reference, args.candidate)):
+        print("The report path names an input file. Give the report a path of its own.", file=sys.stderr)
+        return 2
     for path in (args.reference, args.candidate):
         if not path.is_file():
             print("An input file is missing or is not a regular file.", file=sys.stderr)

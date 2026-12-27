@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -127,6 +128,36 @@ class CompareBytesTests(unittest.TestCase):
         self.assertNotEqual(raw["identical"], normalized["identical"])
         with self.assertRaises(ValueError):
             compare_bytes.compare(first, self.reference, "pe-timestamp")
+
+    def link(self, kind, name, target):
+        """Create a symlink or hard link, or return None where the filesystem does not allow it."""
+        path = self.dir / name
+        try:
+            (getattr(os, "symlink") if kind == "symlink" else os.link)(target, path)
+        except (OSError, NotImplementedError, AttributeError):
+            return None
+        return path
+
+    def test_report_path_may_not_name_an_input(self):
+        """The report is refused while its path is an input, through a relative alias or a file link."""
+        candidate = self.write("candidate.bin", b"x" + self.base[1:])
+        before = (self.reference.read_bytes(), candidate.read_bytes())
+        aliases = [self.reference, candidate, Path("reference.bin"), Path("reports/../candidate.bin")]
+        links = [self.link(kind, "%s-%s" % (kind, target.name), target)
+                 for target in (self.reference, candidate) for kind in ("symlink", "hardlink")]
+        aliases += [link for link in links if link is not None]
+        for alias in aliases:
+            result = subprocess.run([sys.executable, str(TOOLS / "compare_bytes.py"), str(self.reference),
+                                     str(candidate), "--out", str(alias)], cwd=self.dir, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 2, (alias, result.stderr))
+            self.assertEqual((self.reference.read_bytes(), candidate.read_bytes()), before, alias)
+            self.assertNotIn("runs", result.stdout)
+        self.assertGreaterEqual(len([link for link in links if link is not None]), 1, "no filesystem link could be made")
+        report = self.dir / "reports" / "report.json"
+        result = subprocess.run([sys.executable, str(TOOLS / "compare_bytes.py"), str(self.reference),
+                                 str(candidate), "--out", str(report)], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual(json.loads(report.read_text())["runs"], [[0, 1]])
 
     def test_cli_exit_codes(self):
         result = subprocess.run([sys.executable, str(TOOLS / "compare_bytes.py"), str(self.reference),
