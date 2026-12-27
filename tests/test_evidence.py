@@ -159,6 +159,33 @@ class CompareBytesTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertEqual(json.loads(report.read_text())["runs"], [[0, 1]])
 
+    def test_unmatched_bytes_count_as_differences(self):
+        """Every position beyond the shorter input differs, whatever the longer file holds there."""
+        short, longer = self.write("short.bin", b"A"), self.write("longer.bin", b"A\0\0")
+        for reference, candidate in ((short, longer), (longer, short)):
+            report, runs = compare_bytes.compare(reference, candidate)
+            self.assertEqual((report["identical"], report["differing_bytes"], runs, report["first_difference"],
+                              report["last_difference"], report["differing_runs"], report["compared_bytes"]),
+                             (False, 2, [(1, 3)], 1, 2, 1, 3), (reference, candidate))
+            result = subprocess.run([sys.executable, str(TOOLS / "compare_bytes.py"), str(reference), str(candidate)],
+                                    capture_output=True, text=True)
+            self.assertEqual((result.returncode, json.loads(result.stdout)["differing_bytes"]), (1, 2))
+        empty = self.write("empty.bin", b"")
+        report, runs = compare_bytes.compare(empty, longer)
+        self.assertEqual((report["identical"], report["differing_bytes"], runs), (False, 3, [(0, 3)]))
+        report, runs = compare_bytes.compare(longer, empty)
+        self.assertEqual((report["differing_bytes"], runs), (3, [(0, 3)]))
+        report, _ = compare_bytes.compare(empty, self.write("also-empty.bin", b""))
+        self.assertTrue(report["identical"])
+        # a run that crosses the read buffer boundary and continues into the unmatched tail
+        size = compare_bytes.CHUNK
+        reference = self.write("buffered.bin", bytes(size + 100))
+        changed = bytes(size - 10) + b"\xff" * 110 + b"\0" * 50
+        report, runs = compare_bytes.compare(reference, self.write("crossing.bin", changed))
+        self.assertEqual((report["differing_bytes"], runs, report["last_difference"]), (160, [(size - 10, size + 150)], size + 149))
+        report, runs = compare_bytes.compare(self.write("crossing.bin", changed), reference)
+        self.assertEqual((report["differing_bytes"], runs), (160, [(size - 10, size + 150)]))
+
     def test_cli_exit_codes(self):
         result = subprocess.run([sys.executable, str(TOOLS / "compare_bytes.py"), str(self.reference),
                                  str(self.write("copy.bin", self.base))], capture_output=True, text=True)

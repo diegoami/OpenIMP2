@@ -90,14 +90,15 @@ def compare(reference, candidate, normalize=None):
             a, b = left.read(CHUNK), right.read(CHUNK)
             if not a and not b:
                 break
-            length = max(len(a), len(b))
+            common, length = min(len(a), len(b)), max(len(a), len(b))
             # Differing bytes become non-zero bytes of the XOR; a regex then finds their runs.
-            xor = (int.from_bytes(a.ljust(length, b"\0"), "little")
-                   ^ int.from_bytes(b.ljust(length, b"\0"), "little")).to_bytes(length, "little")
+            xor = (int.from_bytes(a[:common], "little") ^ int.from_bytes(b[:common], "little")).to_bytes(common, "little")
             for start, size in ignored:
                 if start < offset + length and start + size > offset:
-                    low, high = max(start, offset) - offset, min(start + size, offset + length) - offset
+                    low, high = max(start, offset) - offset, min(start + size, offset + common) - offset
                     xor = xor[:low] + b"\0" * (high - low) + xor[high:]
+            # Every position beyond the shorter input differs, whatever the longer file holds there.
+            xor += b"\xff" * (length - common)
             for match in NONZERO.finditer(xor):
                 begin, end = offset + match.start(), offset + match.end()
                 if open_run is not None and open_run[1] == begin:

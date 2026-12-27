@@ -221,6 +221,11 @@ tested independently of the M5 module work.
   Expect two differences at offsets 1 and 2, one half-open run [1, 3)
   and exit 1. Also cover an empty input and a run that crosses the
   read buffer boundary and continues into the unmatched tail.
+  Verified 2026-12-27: every position beyond the shorter input is a
+  difference, whatever the longer file holds there, merged into one run with
+  a difference that reaches the end of the shorter input. No published
+  measurement compares files of different lengths; the fixture comparison
+  of M2 compares equal lengths.
 
 - [ ] **R8 · Medium · Reject conflicting evidence on report load.**
   In `tools/evidence.py`, reversing two records for the same measure
