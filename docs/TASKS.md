@@ -123,8 +123,28 @@ The following IDs are repository tasks. Use them in the private session log and 
 ### M5 · Complete coverage
 
 - [x] **C1** Reconcile the module ledger with every section and the full file length. Explain gaps, overlapping ownership and zero-filled memory. Done ([STATUS.md](STATUS.md#whole-file-classification-m5-c1)): every file byte is classified; the ledger's 937 092 uncovered bytes are padding and undiscovered code, named by class; all overlaps are layered or contained ranges; 70 468 bytes of zero-initialized memory are accounted apart from the file. A third analysis configuration, seeded also at the start of every undiscovered stretch, is reported beside the second: 97.1% ([STATUS.md](STATUS.md#a-third-analysis-configuration)).
-- [x] **C2** Account for runtime, libraries, resources and linker-produced regions. Audit build inputs for placeholders and copied reference bytes. Done ([STATUS.md](STATUS.md#libraries-run-time-imports-resources-and-build-inputs-m5-c2)): the image holds the RTM versions of the MFC and run-time libraries (104 of 104 differing functions present); 2 984 library functions located (182 213 bytes); start-up, imports, resources and linker regions listed; the candidate sources hold no literal bytes and 7 marked stand-ins.
+- [x] **C2** Account for runtime, libraries, resources and linker-produced regions. Audit build inputs for placeholders and copied reference bytes. Done ([STATUS.md](STATUS.md#libraries-run-time-imports-resources-and-build-inputs-m5-c2)): the image holds the RTM versions of the MFC and run-time libraries (104 of 104 differing functions present); 2 984 library functions located (182 213 bytes); start-up, imports, resources and linker regions listed; the candidate sources of the first two modules hold no literal bytes, and their hosts carry 7 marked stand-ins. The third module's host is generated from its declarations and was audited apart ([STATUS.md](STATUS.md#third-complete-module-m5)).
 - [ ] **C3** Confirm source coverage, exact byte counts and regressions independently. Track residual differences by region until resolved. Started ([STATUS.md](STATUS.md#build-report-m5-c3)): the build report states every measure with the origin of its denominator and lists the residual bytes by class; the first module's numbers were re-derived from the stored clean builds and are identical to the record. Resolving the residual bytes is the work of the module cycle. A second module is complete and the procedure was repeated on a second site ([STATUS.md](STATUS.md#second-complete-module-m5)); a third one, the unit that holds the root of the framework's class hierarchy, followed ([STATUS.md](STATUS.md#third-complete-module-m5)): 55 functions, 7 byte-identical, 0 regressions.
+
+### Runtime readiness
+
+Use the [assessment rules](PLAN.md#runtime-readiness) and update
+[status](STATUS.md#runtime-readiness). Keep paths, logs and binaries private.
+
+- [ ] **RT1** Inventory available builds by source revision, artifact digest,
+  entry point owner and included modules. Identify the most integrated
+  artifact. If there are only separate hosts, record that finding and the
+  missing prerequisite for an application check.
+- [ ] **RT2** Reconcile placeholder counts by host and candidate. Separate
+  generated bodies from marked stand-ins and record whether each tested
+  behavior reached a placeholder. Leave reachability unknown without evidence.
+- [ ] **RT3** For an identified candidate, record environment, scenario,
+  expected result, observed result and first blocker for each runtime check.
+  Distinguish application behavior from host behavior. Leave unattempted
+  checks unverified and retain failures.
+- [ ] **RT4** Have a second person repeat each claimed success using the
+  same artifact digest and scenario. Record the environment and any
+  disagreement before marking that behavior independently verified.
 
 ### M6 · Final verification
 

@@ -170,6 +170,12 @@ accept. Whether any published totals are affected remains unverified.
   checklist's seven stand-ins to the first two modules and point to the
   separate third-host audit. Keep module accounting distinct from exact
   matches and whole-file verification.
+  Verified 2026-12-27: the README's introduction states the current tool
+  (VC 5.0 with the SP3 linker, available since December 2026), the three
+  complete modules and their exact matches as separate counts with a link
+  to the live figures, and marks the modern-compiler match as historical;
+  the C2 checklist scopes its seven stand-ins to the first two modules and
+  points to the third module's own input audit in the status page.
 
 ### Additional review issues for comparison and evidence
 
