@@ -90,6 +90,97 @@ Repeat the module cycle, prioritizing shared dependencies that block several uni
 
 For each build, report exact functions over known functions, exact unique code bytes over target code bytes, modules complete, unresolved ranges, regressions and total differing file bytes. State how each denominator was obtained. Count shared ranges once. Unknown bytes remain visible even if every named function matches. Keep generated and vendor inputs separate from game-owned source coverage.
 
+### Open review issues for M5
+
+Review baseline `1e3de5b` (2026-12-27). These are local issue IDs.
+[The checklist](TASKS.md) leaves C3 open. Address R1 and R2 before relying
+on a new aggregate report. The synthetic cases below show what the tools
+accept. Whether any published totals are affected remains unverified.
+
+- [ ] **R1 · High · Bind regression evidence to the report.**
+  In `tools/build_report.py`, two ledgers for the same *other* executable
+  passed comparison and returned measured regressions for a report on the
+  fixture target. Even the current ledger revision could differ from the
+  requested revision. Check both ledger targets against the classification
+  (digest and size). Define the relationship between source and ledger
+  revisions and reject unexplained mismatches. In `tests/test_build_report.py`,
+  cover a foreign pair of equal size, a stale current revision and a valid
+  pair. Invalid CLI inputs must exit 2 without publishing a report. With
+  neither ledger, regressions must remain unknown.
+
+- [ ] **R2 · High · Count distinct modules and independent builds.**
+  Giving the same synthetic summary two labels changed 10/29 exact functions
+  to 20/58 and one module to two. The CLI test also counts one file supplied
+  twice under one label as two clean builds. Separate module identity, build
+  identity and display label. Reject or deduplicate repeated evidence, flag
+  conflicting summaries and report unverified independence when identifiers
+  are missing. Test repeated paths, aliases, two independent builds of one
+  module and distinct modules with identical counts. Equal totals alone
+  establish neither identity nor independence. Recheck earlier reports
+  after R1 and R2 and document any changes in [status](STATUS.md).
+
+- [ ] **R3 · High · Cover nested environment files in the index audit.**
+  Git ignores `nested/.env`, but `tools/audit_tracked.py` returns no path
+  finding for it. Match the basename at any depth. Force-add an invented
+  plain-text example in the temporary repository in `tests/test_audit.py`.
+  Require exit 1 and a path-only finding in text and JSON, with a clean
+  control. Close the fixture's append handle before invoking Git to clear
+  the observed `ResourceWarning`.
+
+- [ ] **R4 · Medium · Align contributor guidance with measured status.**
+  The README still describes one modern-compiler match and an unavailable
+  original toolchain. [Status](STATUS.md) records three modules built with
+  VC 5.0 SP3. Update the introduction, distinguish historical results from
+  current tool availability and link to the live counts. Scope the C2
+  checklist's seven stand-ins to the first two modules and point to the
+  separate third-host audit. Keep module accounting distinct from exact
+  matches and whole-file verification.
+
+### Additional review issues for comparison and evidence
+
+Reproduced with temporary synthetic inputs at `1e3de5b`. Prioritize R5
+and R6 before running comparisons on retained inputs. R7 and R8 can be
+tested independently of the M5 module work.
+
+- [ ] **R5 · High · Preserve both comparator inputs.**
+  In `tools/compare_bytes.py`, setting `--out` to the reference path
+  replaced the reference with JSON and returned the ordinary difference
+  code 1. Reject output paths that refer to either input before writing.
+  In `tests/test_evidence.py`, exercise both paths, relative aliases and
+  filesystem links where supported. Expect exit 2 and unchanged input
+  bytes in every rejected case. A separate report path must still work.
+
+- [ ] **R6 · High · Read the pinned fingerprint before storing results.**
+  In `tools/fingerprint.py`, when `--compare` names the digest-derived
+  output path, a missing pin was created and reported as IDENTICAL.
+  Comparing against an existing labeled pin also erased its label.
+  Load and validate the pin before writing anything. Preserve it byte
+  for byte even if the output resolves to the same file. Extend
+  `tests/test_inputs.py` with missing and malformed pins (exit 2),
+  an unchanged labeled pin (0) and a conflicting pin (3). Assert that
+  a missing pin stays absent and existing pins remain unchanged.
+
+- [ ] **R7 · Medium · Count unmatched zero bytes in raw comparisons.**
+  Comparing one byte with the same byte followed by two zeros returned
+  `identical=false` but zero differing bytes and no offsets. In
+  `tools/compare_bytes.py`, count every position beyond the shorter
+  input as different. Test both directions in `tests/test_evidence.py`.
+  Expect two differences at offsets 1 and 2, one half-open run [1, 3)
+  and exit 1. Also cover an empty input and a run that crosses the
+  read buffer boundary and continues into the unmatched tail.
+
+- [ ] **R8 · Medium · Reject conflicting evidence on report load.**
+  In `tools/evidence.py`, reversing two records for the same measure
+  changed the loaded result from failed to verified. `Report.from_dict`
+  silently keeps the last record. Reject conflicting duplicates with
+  `EvidenceError` in either order. Define how identical repeats are
+  handled and test both cases in `tests/test_evidence.py`. Preserve
+  round trips for reports with distinct measures.
+
+Run the synthetic suite and tracked-file audit for each change. Keep the
+report fixes separate from ongoing module work so their effects can be
+reviewed independently.
+
 ## M6 · Independent verification
 
 Freeze a candidate revision, build manifest and list of required local inputs. Verify the source and build provenance before comparing outputs. Run a clean build without using the target executable as an input. Compare against the pinned reference and repeat from a fresh checkout. Record lengths, digests, raw difference counts and the independent verification result.
