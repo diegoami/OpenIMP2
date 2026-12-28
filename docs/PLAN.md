@@ -338,7 +338,9 @@ tested independently of the M5 module work.
   module (`UMockBattle`, 2 functions, no data object) followed in `m5-mod17`
   and brings the count to **thirteen**, the fourth still the only one listed. A fifteenth
   module (`UFuzzy`, 17 functions, six data objects) followed in `m5-mod18`
-  and brings the count to **fourteen**, the fourth still the only one listed.
+  and brings the count to **fourteen**, the fourth still the only one listed. A sixteenth
+  module (`WSoundPlayer`, 20 functions, no data object) followed in `m5-mod19`
+  and brings the count to **fifteen**, the fourth still the only one listed.
 
 Run the synthetic suite and tracked-file audit for each change. Keep the
 report fixes separate from ongoing module work so their effects can be
