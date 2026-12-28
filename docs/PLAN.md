@@ -332,7 +332,9 @@ tested independently of the M5 module work.
   module (`Sioux`, 5 functions, one zero-initialised object) followed in `m5-mod14`
   and brings the count to **ten**, the fourth still the only one listed. A twelfth
   module (`SiouxDialog`, 8 functions, four data objects) followed in `m5-mod15`
-  and brings the count to **eleven**, the fourth still the only one listed.
+  and brings the count to **eleven**, the fourth still the only one listed. A thirteenth
+  module (`McResFile`, 14 functions, seven data objects) followed in `m5-mod16`
+  and brings the count to **twelve**, the fourth still the only one listed.
 
 Run the synthetic suite and tracked-file audit for each change. Keep the
 report fixes separate from ongoing module work so their effects can be
