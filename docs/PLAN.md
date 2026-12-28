@@ -316,7 +316,9 @@ tested independently of the M5 module work.
   without counting them. The earlier reports are unchanged — modules complete
   1, 2 and 3 at `m5-c2`, `m5-mod3` and `m5-mod4`; at `m5-mod5` three are
   complete and the fourth is listed with 333, 308 and 97; at `m5-mod6` the fifth is
-  listed with 24, 23 and 1.
+  listed with 24, 23 and 1. On 2026-12-28 the fifth module's paint handler was closed,
+  and at `m5-mod7` the rule counts **four** complete modules and lists only the fourth
+  (333, 308 and 97).
 
 Run the synthetic suite and tracked-file audit for each change. Keep the
 report fixes separate from ongoing module work so their effects can be

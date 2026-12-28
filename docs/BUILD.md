@@ -28,7 +28,7 @@ Observed facts come from the pinned executable and its linker map, read with the
 
 | Hypothesis | Confidence | Basis | What would confirm it |
 | --- | --- | --- | --- |
-| Compiled with Visual C++ 5.0 (Visual Studio 97), linked with LINK 5.10.7303 (VS97 SP3) | **high** | linker 5.10 in the header; with this toolchain all 97 functions of three modules are identical outside their relocation sites and the 19 that hold no address are byte-identical with their padding and slot layout | none needed for the code tried; library code is still open |
+| Compiled with Visual C++ 5.0 (Visual Studio 97), linked with LINK 5.10.7303 (VS97 SP3) | **high** | linker 5.10 in the header; with this toolchain all 121 functions of four complete modules are identical outside their relocation sites and the 20 that hold no address are byte-identical with their padding and slot layout | none needed for the code tried; library code is still open |
 | Service pack level of the compiler | low | none | comparison builds with each SP level |
 | MFC 4.2x and CRT linked statically from the VC5 CD libraries, the RTM set | **high** | `nafxcw:`/`libcmt:` object names in the map. The MFC *headers* of the toolchain match the game: a compiled `CDialog` vtable has the game's 56 slots and `CRuntimeClass` its six fields. 2 984 library functions are located in the image by their bytes, and where the RTM and SP3 libraries differ the image always holds the RTM bytes (104 of 104 such functions present) | none for the library set ([STATUS.md](STATUS.md#libraries-run-time-imports-resources-and-build-inputs-m5-c2)); the service pack level of the *compiler* is still open |
 | Final link used `/INCREMENTAL` | **high** | contiguous stub run at the start of `.text`; the same table, `NOP` padding and 32-byte slots appear when linking with `/INCREMENTAL:YES` | none needed |
@@ -229,6 +229,14 @@ local one in two bytes of 337 408, both in the timestamp field. Two facts came w
   point and a size that arrive through conversion operators loads the size first, sums
   both pairs and stores last; built from explicit point and size constructions it loads
   point first, keeps each sum in the point's register and stores as it computes.
+- The order in which two related locals are evaluated decides whether the back end keeps
+  a rectangle's extremes in registers. In the fifth unit's paint handler, declaring
+  `int height = rect.Height(), width = rect.Width();` before the `BitBlt` call (the same
+  two declarations in that order give the same bytes, as does computing bottom minus top
+  before right minus left) makes the compiler compute both and load the origin once
+  before pushing the call's arguments; with width first it keeps the constant-zero
+  register to the end of the function and computes the extents lazily from memory (14 of
+  374 compared bytes differ; reading them at the call differs in 123).
 - A nested `if` around a `while` over a list that may be absent gives two separate null
   tests that both leave the loop; a conditional expression in a `for` gives one merged
   test. An object released explicitly before its scope ends runs the cleanup copy
@@ -385,10 +393,11 @@ bytes and strings copied from the reference.
 ## Constraints on exact matching
 
 - **Compiler.** Resolved for the code tried so far, with open differences in the fourth
-  unit: with the reference toolchain and `/O2 /Ob2`, all 97 functions of the first three
-  modules and 308 of the fourth unit's 333 are identical outside their relocation sites;
-  the 116 that contain no address are byte-identical in the linked images with their
-  padding and filler. Functions that call other code or load data addresses carry
+  unit: with the reference toolchain and `/O2 /Ob2`, all 121 functions of the first,
+  second, third and fifth modules and 308 of the fourth unit's 333 are identical outside
+  their relocation sites; the 117 that contain no address are byte-identical in the
+  linked images with their padding and filler. Functions that call other code or load
+  data addresses carry
   link-dependent bytes and can only be verified inside a link that places those targets
   at the game's addresses. The fourth unit's 25 differing functions fall into four
   shapes: the iteration over a view's subviews (13), the order of loads and stores
