@@ -368,7 +368,9 @@ tested independently of the M5 module work.
   module (`DirectPlay`, 32 functions, three data objects) followed in `m5-mod32`
   and brings the count to **28**, the fourth still the only one listed. A thirtieth
   module (`ULanguageMgr`, 15 functions, seven data objects) followed in `m5-mod33`
-  and brings the count to **29**, the fourth still the only one listed.
+  and brings the count to **29**, the fourth still the only one listed. A thirty-first
+  module (`WMovie`, 16 functions, three data objects) followed in `m5-mod34`
+  and brings the count to **30**, the fourth still the only one listed.
 
 Run the synthetic suite and tracked-file audit for each change. Keep the
 report fixes separate from ongoing module work so their effects can be
