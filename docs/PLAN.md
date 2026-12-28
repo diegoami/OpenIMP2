@@ -366,7 +366,9 @@ tested independently of the M5 module work.
   module (`UDevViews`, 19 functions, nine data objects) followed in `m5-mod31`
   and brings the count to **27**, the fourth still the only one listed. A twenty-ninth
   module (`DirectPlay`, 32 functions, three data objects) followed in `m5-mod32`
-  and brings the count to **28**, the fourth still the only one listed.
+  and brings the count to **28**, the fourth still the only one listed. A thirtieth
+  module (`ULanguageMgr`, 15 functions, seven data objects) followed in `m5-mod33`
+  and brings the count to **29**, the fourth still the only one listed.
 
 Run the synthetic suite and tracked-file audit for each change. Keep the
 report fixes separate from ongoing module work so their effects can be
