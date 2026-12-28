@@ -342,7 +342,9 @@ tested independently of the M5 module work.
   module (`WSoundPlayer`, 20 functions, no data object) followed in `m5-mod19`
   and brings the count to **fifteen**, the fourth still the only one listed. A seventeenth
   module (`Wave`, 12 functions, no data object) followed in `m5-mod20` and
-  brings the count to **sixteen**, the fourth still the only one listed.
+  brings the count to **sixteen**, the fourth still the only one listed. An eighteenth
+  module (`UIcon`, 18 functions, six data objects) followed in `m5-mod21` and
+  brings the count to **seventeen**, the fourth still the only one listed.
 
 Run the synthetic suite and tracked-file audit for each change. Keep the
 report fixes separate from ongoing module work so their effects can be
