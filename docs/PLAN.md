@@ -376,7 +376,9 @@ tested independently of the M5 module work.
   module (`Splash`, 21 functions, six data objects) followed in `m5-mod36`
   and brings the count to **32**, the fourth still the only one listed. A thirty-fourth
   module (`UTechEffects`, 123 functions, no file-backed data object) followed in
-  `m5-mod37` and brings the count to **33**, the fourth still the only one listed.
+  `m5-mod37` and brings the count to **33**, the fourth still the only one listed. A thirty-fifth
+  module (`UDisplayMgr`, 38 functions, 13 data objects) followed in `m5-mod38`
+  and brings the count to **34**, the fourth still the only one listed.
 
 Run the synthetic suite and tracked-file audit for each change. Keep the
 report fixes separate from ongoing module work so their effects can be
