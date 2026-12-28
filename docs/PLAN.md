@@ -354,7 +354,9 @@ tested independently of the M5 module work.
   module (`DibPalette`, 16 functions, four data objects) followed in `m5-mod25`
   and brings the count to **twenty-one**, the fourth still the only one listed. A twenty-third
   module (`UDefenseMinister`, 50 functions, 18 data objects) followed in
-  `m5-mod26` and brings the count to **twenty-two**, the fourth still the only one listed.
+  `m5-mod26` and brings the count to **twenty-two**, the fourth still the only one listed. A twenty-fourth
+  module (`USoundPlayer`, 16 functions, six data objects) followed in
+  `m5-mod27` and brings the count to **twenty-three**, the fourth still the only one listed.
 
 Run the synthetic suite and tracked-file audit for each change. Keep the
 report fixes separate from ongoing module work so their effects can be
