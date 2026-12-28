@@ -542,6 +542,37 @@ approximate ranges; its 25 differing functions and 3 absent ones stay
 unresolved, tracked by shape. The zero bytes the linker places before its
 vtables were not compared. Nothing of it is in the "modules complete" count.
 
+## Fifth module (M5, compared in two clean builds; not yet in the ledger)
+
+The fifth unit is the framework's outer window class: 22 functions — a constructor of
+544 bytes with a 24-byte jump table among them — and two static-destructor wrappers that
+the map does not name. Its candidate was compared in two clean builds made with the
+reference toolchain two seconds apart (`tools/module_evidence.py`, padding 16), and the
+two runs give the same counts:
+
+| Measure | Result |
+| --- | --- |
+| Functions, object against target | 24 compared, 1 788 bytes compared and 1 665 equal: 23 identical outside their relocation sites and 1 byte-identical (a 3-byte handler); 0 missing |
+| Functions, linked against target | 24 compared, 1 byte-identical with its padding (3 and 16 bytes): every other function holds link-dependent addresses |
+| Gap between two functions | 1 compared, 1 exact (16 bytes), 0 layout differences |
+| Data objects | 7 compared, 360 bytes compared and 354 equal: 3 byte-identical and 4 exact outside their relocation sites (a run-time record, a message map with its 15 entries, a vtable of 48 slots, three strings) |
+| The two builds | objects differ in 1 byte, linked images in 1 of 356 352 |
+| Build inputs | `tools/input_audit.py`, three source files of 2 540 lines: no byte array, no string in hex escapes, no inline assembly, no numeric table; 14 string literals, each in the reference (two header file names that stand-ins pass to the error reporter, ten class names in the host's run-time records, and the class name the unit registers, written twice). The host is generated from the declarations: 288 stand-ins in 48 classes and 17 run-time records |
+
+The one function that differs is the paint handler (454 bytes): the same calls, the same
+frame and the same stores, with other callee-saved registers for its short-lived values
+and another order for the arguments of its final bit-block transfer.
+
+**What this does and does not say.** These counts come from the tracked tool on two
+builds that agree, so they are measurements; they are not yet in the ledger, in the
+reconciliation or in the build report, so none of the module's bytes is in the totals
+above, and the module is neither complete nor counted. Its 23 functions that are
+identical outside relocation sites and its 4 data objects that are exact outside
+relocations are approximate ranges until the cycle is run; the paint handler's
+difference is unresolved. Labels that a `switch` sends to its `default` body leave no
+trace in the code except the shape of the compare tree, so the candidate's set of them
+is one of several that reproduce the same bytes ([BUILD.md](BUILD.md#reference-toolchain)).
+
 ## Whole-file classification (M5 C1)
 
 `tools/classify.py` partitions the pinned file from its own layout, the jump table and the

@@ -209,6 +209,26 @@ local one in two bytes of 337 408, both in the timestamp field. Two facts came w
   differ in what the optimizer folds: point-and-size folds a constant point into
   immediate stores when the size is an explicit object, and keeps it in two zero
   registers when the size comes through the implicit conversion.
+- The compare tree the back end makes of a `switch` depends on the *set* of its case
+  values, not on their order in the source (swapping whole `case` blocks changes
+  nothing). Labels stacked on `default:` leave the tree. Up to three sparse values become
+  a chain — subtractions when the values lie close together, compares otherwise — and a
+  sub-tree of four or more values takes its lower median as pivot. A pivot that leads to
+  the default body, with nothing but default on its left, becomes one `compare; jle
+  default`. The tree decides the layout: a case body and a sub-tree can follow the
+  epilogue. Case values that only the default body handles are therefore invisible in
+  the image except through that shape, and any set that gives the same shape reproduces
+  the bytes.
+- Which callee-saved register a value receives follows the order of the declarations
+  that first use it: in the fifth unit's constructor, with the extended-style local
+  declared after the style local, `this` is kept in `edi` and the argument in `esi`;
+  declared before it, `this` is in `esi` and the argument in `edi`, with no other byte
+  changed. The parameter's name, the order of the member-initializer list and `register`
+  change nothing. An `int` local in place of a `short` one that receives a 16-bit member
+  moves the sign extension to the load and compares 32 bits. A rectangle built from a
+  point and a size that arrive through conversion operators loads the size first, sums
+  both pairs and stores last; built from explicit point and size constructions it loads
+  point first, keeps each sum in the point's register and stores as it computes.
 - A nested `if` around a `while` over a list that may be absent gives two separate null
   tests that both leave the loop; a conditional expression in a `for` gives one merged
   test. An object released explicitly before its scope ends runs the cleanup copy
