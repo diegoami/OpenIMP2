@@ -348,7 +348,9 @@ tested independently of the M5 module work.
   module (`UBehaviorClasses`, 20 functions, nine data objects) followed in
   `m5-mod22` and brings the count to **eighteen**, the fourth still the only one listed. A twentieth
   module (`UGameWindow`, 37 functions, seven data objects) followed in
-  `m5-mod23` and brings the count to **nineteen**, the fourth still the only one listed.
+  `m5-mod23` and brings the count to **nineteen**, the fourth still the only one listed. A twenty-first
+  module (`WBlitMask`, 6 functions, no data object) followed in `m5-mod24`
+  and brings the count to **twenty**, the fourth still the only one listed.
 
 Run the synthetic suite and tracked-file audit for each change. Keep the
 report fixes separate from ongoing module work so their effects can be
