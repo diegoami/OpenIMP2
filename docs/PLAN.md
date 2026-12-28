@@ -324,7 +324,9 @@ tested independently of the M5 module work.
   count at five with 32 functions in that module; a seventh module (`MemFile`, 7
   functions) followed in `m5-mod10` and brings the count to **six**, the fourth still the
   only one listed; an eighth module (`CDPlayer`, 12 functions, no data object) followed in
-  `m5-mod11` and brings the count to **seven**, the fourth still the only one listed.
+  `m5-mod11` and brings the count to **seven**, the fourth still the only one listed; a
+  ninth module (`DisclaimerDialog`, 14 functions, three data objects) followed in
+  `m5-mod12` and brings the count to **eight**, the fourth still the only one listed.
 
 Run the synthetic suite and tracked-file audit for each change. Keep the
 report fixes separate from ongoing module work so their effects can be
