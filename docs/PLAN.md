@@ -372,7 +372,9 @@ tested independently of the M5 module work.
   module (`WMovie`, 16 functions, three data objects) followed in `m5-mod34`
   and brings the count to **30**, the fourth still the only one listed. A thirty-second
   module (`win_cd`, 15 functions, two data objects) followed in `m5-mod35`
-  and brings the count to **31**, the fourth still the only one listed.
+  and brings the count to **31**, the fourth still the only one listed. A thirty-third
+  module (`Splash`, 21 functions, six data objects) followed in `m5-mod36`
+  and brings the count to **32**, the fourth still the only one listed.
 
 Run the synthetic suite and tracked-file audit for each change. Keep the
 report fixes separate from ongoing module work so their effects can be
