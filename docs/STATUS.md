@@ -10,19 +10,19 @@ produced a number; raw evidence stays in the private ledger under `.local/`.
 | Function discovery | measured | 16 027 eligible entries; function bodies cover 2 068 664 of the 2 242 233 code bytes that are not padding (92.3%) when the jump-table targets are seeded before the analysis. With the start of every undiscovered code stretch seeded as well, a third configuration: 19 720 entries and 2 177 815 of 2 243 051 such bytes (97.1%), leaving 26 006 bytes in 488 stretches. The M1 estimate, which took runs of 8 padding bytes or more as padding, gave 89% | `classify.py`, [REPORT-M1 §3](REPORT-M1.md#3-decompiler-baseline), [third configuration](#a-third-analysis-configuration) |
 | Symbol attribution | measured | 5 986 of 16 027 entries named (37.3%); 415 of them carry several candidate names | [REPORT-M1 §4](REPORT-M1.md#4-symbol-attribution) |
 | Symbol confidence | measured | 8 of 12 reviewed placements consistent with behavior; 2 of 60 automatic string checks corroborated | manual review, seeded sample |
-| Type and structure evidence | measured for six modules | the first module's two classes typed from decorated names and code: 21 signatures, member layouts (16 and 36 bytes), the base classes and the vtable slot counts (14 and 19); eight file-scope objects of that unit known by size and initializer only. The second module's class typed from its decorated names, its runtime-class record and its vtable: 24 bytes, 12 slots, on a 20-byte base class; five file-scope objects known by size and initializer only. The third module's six classes typed from decorated names, runtime-class records and code: the root of the framework's class hierarchy (4 bytes, ten slots, a writable record with schema 1), a 156-byte text view with 119 slots that adds none, two 4-byte document classes, a 12-byte decorator and a 100-byte view class with 105 slots; the three base classes of the view are 100, 136 and 152 bytes; nine file-scope objects known by size and initializer only The fourth module's sixteen classes typed the same way: an event handler of 32 bytes with 38 virtual slots, the view (100 bytes, 105 slots), the window (164, 121), the control (136, 114), the text, picture, cluster, number-text and floating-window classes (up to 164 bytes and 123 slots), a view server with 16 slots, an event of 20 bytes, three lists and two iterators; 20 vtables of 1 736 slots checked against the declarations. The fifth module's class typed the same way: the outer window (72 bytes, 48 virtual slots) on the library's window class, with its run-time record and its message table of 14 entries. The sixth module holds three free functions typed from their decorated names (no class, no data object) | map names, runtime-class records, vtables, disassembly |
+| Type and structure evidence | measured for six modules | the first module's two classes typed from decorated names and code: 21 signatures, member layouts (16 and 36 bytes), the base classes and the vtable slot counts (14 and 19); eight file-scope objects of that unit known by size and initializer only. The second module's class typed from its decorated names, its runtime-class record and its vtable: 24 bytes, 12 slots, on a 20-byte base class; five file-scope objects known by size and initializer only. The third module's six classes typed from decorated names, runtime-class records and code: the root of the framework's class hierarchy (4 bytes, ten slots, a writable record with schema 1), a 156-byte text view with 119 slots that adds none, two 4-byte document classes, a 12-byte decorator and a 100-byte view class with 105 slots; the three base classes of the view are 100, 136 and 152 bytes; nine file-scope objects known by size and initializer only The fourth module's sixteen classes typed the same way: an event handler of 32 bytes with 38 virtual slots, the view (100 bytes, 105 slots), the window (164, 121), the control (136, 114), the text, picture, cluster, number-text and floating-window classes (up to 164 bytes and 123 slots), a view server with 16 slots, an event of 20 bytes, three lists and two iterators; 20 vtables of 1 736 slots checked against the declarations. The fifth module's class typed the same way: the outer window (72 bytes, 48 virtual slots) on the library's window class, with its run-time record and its message table of 14 entries, and eight file-scope objects known by shape. The sixth module holds three free functions typed from their decorated names (no class, no data object) | map names, runtime-class records, vtables, disassembly |
 | Decompiler success | measured | 15 787 of 15 793 eligible functions (99.96%), 5 timeouts, 1 error | `DecompBaseline.java` |
-| Compilation | measured | **457 of 457** functions of the six compared modules (29, 13, 55, 333, 24 and 3) compile with the reference toolchain (VC 5.0 SP3, `/O2 /Ob2 /MT /GX`), each into one object with the same symbols and the same layout | `module_evidence.py`, private source |
-| Exact function matches | measured, not complete | **117 of 457** byte-identical to their target ranges in two clean linked builds that agree (10 of 29, 2 of 13, 7 of 55, 97 of 333, 1 of 24 and 0 of 3). 315 more are identical outside their relocation sites: over all 432 functions that match outside relocations 22 756 of 22 756 compared bytes are equal, across 1 337 relocation sites — a diagnostic that is not exact credit; 25 functions of the fourth module differ | `module_evidence.py` |
-| Unique matching bytes | measured, not complete | **6 384** contiguous code bytes of the target in 59 blocks (3 557 of authored code, 2 827 of `NOP` padding and `INT3` filler of linker origin; the largest blocks are 608 and 576 bytes) and **418** data bytes (350 authored, 68 zero filler of linker origin); 25 615 of the modules' 32 657 function bytes are equal | `module_evidence.py` |
+| Compilation | measured | **465 of 465** functions of the six compared modules (29, 13, 55, 333, 32 and 3) compile with the reference toolchain (VC 5.0 SP3, `/O2 /Ob2 /MT /GX`), each into one object with the same symbols and the same layout | `module_evidence.py`, private source |
+| Exact function matches | measured, not complete | **117 of 465** byte-identical to their target ranges in two clean linked builds that agree (10 of 29, 2 of 13, 7 of 55, 97 of 333, 1 of 32 and 0 of 3). 323 more are identical outside their relocation sites: over all 440 functions that match outside relocations 22 842 of 22 842 compared bytes are equal, across 1 359 relocation sites — a diagnostic that is not exact credit; 25 functions of the fourth module differ | `module_evidence.py` |
+| Unique matching bytes | measured, not complete | **6 384** contiguous code bytes of the target in 59 blocks (3 557 of authored code, 2 827 of `NOP` padding and `INT3` filler of linker origin; the largest blocks are 608 and 576 bytes) and **418** data bytes (350 authored, 68 zero filler of linker origin); 25 648 of the modules' 32 831 function bytes are equal | `module_evidence.py` |
 | Data coverage | measured for six modules (the sixth owns no data object) | 95 of 95 data objects of the modules (8, 4, 17, 59 and 7) are in the linked output with a documented origin: 350 authored bytes byte-exact (50, 9, 55, 192 and 44: string literals, three floating-point constants and one initialised switch); 26 run-time class records and two message tables exact in their plain fields; 28 vtables and two message maps of the expected size, every entry a link-dependent address; and 68 zero bytes that the linker places before vtables, byte-exact too but of linker origin, beside 32 more such bytes in the third module of which the first 24 are equal. The zero filler before the fourth module's vtables was not compared. Whole-program data: unknown | `module_evidence.py` |
 | Whole-file classification | measured | every one of the 4 024 320 file bytes is in exactly one of 14 classes; the 70 468 bytes of zero-initialized memory are accounted apart from the file | `classify.py`, `reconcile.py` |
 | Library code | measured, a lower bound | **2 984** functions of the toolchain's MFC and run-time libraries located in the code by their bytes outside the relocation sites: **182 213 bytes**, 6.0% of the code section. The image holds the RTM versions of the libraries: of 104 functions present whose bytes differ between the RTM and SP3 sets, all 104 are RTM | `libmatch.py` |
-| Build inputs | audited for six modules | no literal bytes in the candidate sources of any module; the stand-in bodies are all in the host files (7 in the first, 8 in the second, hand written; the third, fourth and fifth hosts are generated from their declarations and hold 122, 94 and 305 empty or constant-returning bodies besides 7, 3 and 20 functions with a body; the sixth, hand written, holds none). The shared declarations also hold 15, 16 and 16 empty inline bodies (two of them compared members); the candidates' own hold 4, 28 and 1 empty or constant-returning members plus 5 in the fourth's header unit, all compared; the sixth has no empty or constant body and no string literal | `input_audit.py`, [reconciliation](#runtime-readiness) |
-| Module compared, differences open | exact bytes counted above; the rest a diagnostic that is not exact credit | The framework's user-interface core, compared in two clean linked builds that agree: **97 of 333** functions byte-identical (3 009 code bytes, 3 792 with padding and filler), 308 of 333 identical outside their relocation sites, **25 differ** (tracked by four shapes) and 3 are not emitted by the candidate; 20 of 59 data objects byte-exact (192 bytes), 17 more exact outside relocations. It is not a complete module. The framework's outer window class is complete: **1 of 24** functions byte-identical (3 code bytes, 16 with its padding and the filler after it), all 24 identical outside their relocation sites; 3 of 7 data objects byte-identical (44 bytes), 2 more exact outside relocations and 2 made of link-dependent addresses only | [fourth module](#fourth-module-m5-in-progress), [fifth module](#fifth-module-m5-complete) |
+| Build inputs | audited for six modules | no literal bytes in the candidate sources of any module; the stand-in bodies are all in the host files (7 in the first, 8 in the second, hand written; the third, fourth and fifth hosts are generated from their declarations and hold 122, 94 and 305 empty or constant-returning bodies besides 7, 3 and 20 functions with a body; the sixth, hand written, holds none). The shared declarations also hold 15, 16 and 17 empty inline bodies (two of them compared members); the candidates' own hold 4, 28 and 1 empty or constant-returning members plus 5 in the fourth's header unit, all compared; the sixth has no empty or constant body and no string literal | `input_audit.py`, [reconciliation](#runtime-readiness) |
+| Module compared, differences open | exact bytes counted above; the rest a diagnostic that is not exact credit | The framework's user-interface core, compared in two clean linked builds that agree: **97 of 333** functions byte-identical (3 009 code bytes, 3 792 with padding and filler), 308 of 333 identical outside their relocation sites, **25 differ** (tracked by four shapes) and 3 are not emitted by the candidate; 20 of 59 data objects byte-exact (192 bytes), 17 more exact outside relocations. It is not a complete module. The framework's outer window class is complete: **1 of 32** functions byte-identical (3 code bytes, 16 with its padding and the filler after it), all 32 identical outside their relocation sites; 3 of 7 data objects byte-identical (44 bytes), 2 more exact outside relocations and 2 made of link-dependent addresses only | [fourth module](#fourth-module-m5-in-progress), [fifth module](#fifth-module-m5-complete) |
 | Whole-file identity | not attempted | open: function and jump-table order, link-dependent addresses, link timestamp. Settled: the library set (RTM) and the import libraries (VC 5 system libraries and the DirectX 6 SDK) | [BUILD.md](BUILD.md) |
 | Imports | measured | 483 imports of 14 DLLs (478 by name, 5 by ordinal); 727 of 727 table slots accounted (483 imports, 14 terminators, 230 padding slots that follow one rule); 490 of 490 thunks and 1 896 of 1 896 call sites attributed to an import; `_INMM.dll` is the renamed `WINMM` (18 of 18 hints) | `imports.py` |
-| Outstanding regressions | 0 | no exact byte lost coverage that was not declared (40 062 bytes compared at `m5-c1`, 826 at `m5-c2` and at `m5-mod3`, 907 at `m5-mod4`, 1 238 at `m5-mod5`, 6 726 at `m5-mod6`, 6 802 at `m5-mod7` and at `m5-mod8`). The jump table's 39 236 bytes were reclassified from exact to approximate: they had never been compared with a build | `ledger.py` |
+| Outstanding regressions | 0 | no exact byte lost coverage that was not declared (40 062 bytes compared at `m5-c1`, 826 at `m5-c2` and at `m5-mod3`, 907 at `m5-mod4`, 1 238 at `m5-mod5`, 6 726 at `m5-mod6`, 6 802 at `m5-mod7`, at `m5-mod8` and at `m5-mod9`). The jump table's 39 236 bytes were reclassified from exact to approximate: they had never been compared with a build | `ledger.py` |
 
 ## Runtime readiness
 
@@ -53,8 +53,8 @@ summaries recorded.
 | third | b | `m5-mod4`, 1e3de5b | 352 256 | 1 / 1 / 169 | 129 (122, 7) | 10 | 224 of 290 | 0 |
 | fourth | a | `m5-mod7`, this revision | 403 968 | 2 / 1 / 170 | 97 (94, 3) | 30 | 112 of 1 766 | 0 |
 | fourth | b | `m5-mod7`, this revision | 403 968 | 2 / 1 / 170 | 97 (94, 3) | 30 | 112 of 1 766 | 0 |
-| fifth | a | `m5-mod7`, this revision | 356 352 | 1 / 1 / 153 | 325 (305, 20) | 13 | 7 of 68 | 0 |
-| fifth | b | `m5-mod7`, this revision | 356 352 | 1 / 1 / 153 | 325 (305, 20) | 13 | 7 of 68 | 0 |
+| fifth | a | `m5-mod9`, this revision | 369 152 | 1 / 1 / 167 | 325 (305, 20) | 13 | 7 of 68 | 0 |
+| fifth | b | `m5-mod9`, this revision | 369 152 | 1 / 1 / 167 | 325 (305, 20) | 13 | 7 of 68 | 0 |
 | sixth | a | `m5-mod8`, this revision | 49 152 | 1 / 1 / 36 | 0 (0, 0) | 0 | 0 of 0 | 0 |
 | sixth | b | `m5-mod8`, this revision | 49 152 | 1 / 1 / 36 | 0 (0, 0) | 0 | 0 of 0 | 0 |
 
@@ -68,8 +68,8 @@ summaries recorded.
 | third b | `bbaf007077a92e8b54ac2b75e388901dbca236e5201702920c3c2effcbcccdd3` |
 | fourth a | `797b2b207511f32b428c943cc08d44a52bde407f8a4e917d48502a217e2fbd64` |
 | fourth b | `6b0071ade5da94d5fa2e79563758190124eba6521a139875a3eb5b7b1737ad7b` |
-| fifth a | `c6a7ce649a8a162f5566717d7a5abc190c2db13ad154601c4acab62b885c6059` |
-| fifth b | `a1dc006a8d2f14b46f737b1dc23e304b59c40a29146dc67080d10c071a4844cb` |
+| fifth a | `03a80c9492d9b79cfebfb0cb0506891eeeaa837f589a3fb779ed6825bec2bd88` |
+| fifth b | `92191315ec3f04b3e61280b8d44980417ac48b6fefa8233c0d54d29e367058df` |
 | sixth a | `e7153429e88206048bc91879f31a890889f918464867f94d81cd574c48058c29` |
 | sixth b | `27b21814610168f2dbaa44c1f0b7d70eaf6cec2fbfd6037607def6c25d541474` |
 
@@ -92,7 +92,7 @@ unit itself does not define; the sixth is by hand and needs no stand-in.
 | second | by hand on the second site | 8: 6 / 2 (seven stand-ins and one inline member of another unit, defined in the host to keep the candidate's object clean) | 0 | 1 (not compared) | 1 |
 | third | generated from the declarations | 122: 96 / 26 | 7 | 15 (2 compared members; 13 of other units' classes) | 4: 3 empty, 1 constant |
 | fourth | generated from the declarations | 94: 64 / 30 | 3 | 16 (small value-type constructors and forwarders; none a compared member) | 28: 22 empty, 6 constant, plus 5 in the header unit (4, 1), all compared |
-| fifth | generated from the declarations | 305: 231 / 74 | 20 | 16 (none a compared member) | 1 empty, compared |
+| fifth | generated from the declarations | 305: 231 / 74 | 20 | 17 (none a compared member) | 1 empty, compared |
 | sixth | by hand | 0: 0 / 0 | 0 | none | 0 |
 
 **A correction.** Earlier text said the third host holds 114 empty bodies and
@@ -563,24 +563,29 @@ complete" count.
 ## Fifth module (M5, complete)
 
 The fifth unit is the framework's outer window class: 22 functions — a constructor of
-544 bytes with a 24-byte jump table among them — and two static-destructor wrappers that
-the map does not name. Its candidate was compared in two clean builds made with the
-reference toolchain two seconds apart (`tools/module_evidence.py`, padding 16) and
-rebuilt and measured independently on the second site: every function count agreed, and
-the site's data counts corrected two of the maintainer's readings (end of this section).
-The unit was recorded in ledger revision `m5-mod6`; after its one differing
-function was closed on 2026-12-28 both clean builds were made again and its
-evidence is current in ledger revision `m5-mod7`. They give the same results:
+544 bytes with a 24-byte jump table among them — two static-destructor wrappers that
+the map does not name, and eight dynamic initializers of file-scope objects (two
+points, two rectangles, a flag, two periods and ticks). Its candidate was compared in
+two clean builds made with the reference toolchain two seconds apart
+(`tools/module_evidence.py`, padding 16) and rebuilt and measured independently on the
+second site: every function count agreed, and the site's data counts corrected two of
+the maintainer's readings (end of this section). The unit was recorded in ledger
+revision `m5-mod6`; after its one differing function was closed on 2026-12-28 both
+clean builds were made again (`m5-mod7`). Its eight initializers, which the analyzer
+never listed and the first comparison therefore left in the uncovered gap, were added
+after the neighbouring units were read: they are the unit's own file-scope objects,
+34 to 30 bytes each in the image, and were verified in `m5-mod9`. The builds of
+`m5-mod9` give the same results:
 
 | Measure | Result |
 | --- | --- |
-| Functions, object against target | 24 compared, 1 788 bytes compared and 1 788 equal: all 24 identical outside their relocation sites, 1 of them byte-identical (a 3-byte handler); 0 missing |
-| Functions, linked against target | 24 compared, 1 byte-identical with its padding (3 and 16 bytes): every other function holds link-dependent addresses |
+| Functions, object against target | 32 compared, 1 874 bytes compared and 1 874 equal: all 32 identical outside their relocation sites, 1 of them byte-identical (a 3-byte handler); 0 missing |
+| Functions, linked against target | 32 compared, 1 byte-identical with its padding (3 and 16 bytes): every other function holds link-dependent addresses |
 | Gap between two functions | 1 compared, 1 exact (16 bytes), 0 layout differences |
 | Data objects | 7 compared, 360 bytes compared and 360 equal: 3 byte-identical (44 bytes: three string literals), 2 more exact outside their relocation sites (a run-time record and the message table with its 14 entries and terminator), and 2 that consist only of link-dependent addresses (the vtable of 48 slots and the message map) |
-| The two builds | objects differ in 1 byte, linked images in 1 of 356 352 |
-| Build inputs | `tools/input_audit.py`, three source files of 2 541 lines: no byte array, no string in hex escapes, no inline assembly, no numeric table; 14 string literals, each in the reference (two header file names that stand-ins pass to the error reporter, ten class names in the host's run-time records, and the class name the unit registers, written twice). The host is generated from the declarations: 305 empty or constant-returning bodies in 48 classes, 20 functions with a body |
-| In the ledger | 76 bytes gained, no regression: 3 of code, 13 of `NOP` padding and 16 of filler after the byte-identical handler, 44 of data |
+| The two builds | objects differ in 1 byte, linked images in 1 of 369 152 |
+| Build inputs | `tools/input_audit.py`, three source files of 2 585 lines: no byte array, no string in hex escapes, no inline assembly, no numeric table; 14 string literals, each in the reference (two header file names that stand-ins pass to the error reporter, ten class names in the host's run-time records, and the class name the unit registers, written twice). The host is generated from the declarations: 305 empty or constant-returning bodies in 48 classes, 20 functions with a body |
+| In the ledger | `m5-mod6`: 76 bytes gained, no regression (3 of code, 13 of `NOP` padding and 16 of filler after the byte-identical handler, 44 of data); `m5-mod9`: 174 approximate bytes of the eight initializers added, no exact byte, 174 bytes taken from the uncovered gap |
 
 The paint handler (454 bytes) that differed was closed on 2026-12-28: all 374
 of its compared bytes now equal the target outside its 20 relocation sites
@@ -594,13 +599,16 @@ read at the call, it keeps the constant-zero register to the end of the
 function and computes width and height lazily from memory (251 or 360 of 374
 equal; [BUILD.md](BUILD.md#reference-toolchain)).
 
-**What this does and does not say.** The module is complete: all 24 functions
+**What this does and does not say.** The module is complete: all 32 functions
 are identical outside their relocation sites, 1 is byte-identical in the link,
 and 5 of its 7 data objects are exact outside relocation sites (3
 byte-identical). Its exact bytes in the ledger are 76 (3 of code, 29 of padding
 and filler, 44 of data), gained in `m5-mod6` with no regression; the evidence
-update in `m5-mod7` gained no exact byte. Its 23 other functions and 2 data
-objects are approximate ranges, identical outside the link-dependent addresses.
+updates in `m5-mod7` and `m5-mod9` gained no exact byte. The eight initializers
+added in `m5-mod9` contribute 174 approximate bytes and take 174 bytes out of
+the uncovered gap (114 764 to 114 590 undiscovered bytes), with no regression.
+Its 31 other functions and 2 data objects are approximate ranges, identical
+outside the link-dependent addresses.
 With the ledger's boundaries the Mac-message handler's range is 25 bytes
 longer than the analyzer's body, which stops before the function's jump table;
 the reconciliation names that range. Labels that a `switch` sends to its
@@ -846,11 +854,11 @@ python3 tools/input_audit.py --source <candidate sources> --input <library> --ta
 `tools/build_report.py` assembles the public summaries of the other tools into one public
 report and states, for each measure, how its denominator was obtained. Bytes are counted
 once, authored and linker-produced coverage are kept apart, and a measure without an input
-is reported as unknown, never as zero. Current report, revision `m5-mod8`:
+is reported as unknown, never as zero. Current report, revision `m5-mod9`:
 
 | Measure | Result | Numerator and denominator |
 | --- | --- | --- |
-| Exact functions over known functions | **117 of 16 027** (in the six compared modules' scope 117 of 457; 432 of 457 identical outside their relocation sites) | functions byte-identical to their target ranges in the linked images of two clean builds, over the eligible entries (jump-table targets and analyzer-defined functions); functions the analyzer never defined are in no denominator |
+| Exact functions over known functions | **117 of 16 027** (in the six compared modules' scope 117 of 465; 440 of 465 identical outside their relocation sites) | functions byte-identical to their target ranges in the linked images of two clean builds, over the eligible entries (jump-table targets and analyzer-defined functions); functions the analyzer never defined are in no denominator |
 | Exact code bytes over target code bytes | **3 557** authored function bytes and **2 824** bytes of linker-produced padding and filler, of 3 045 455 mapped code bytes (2 242 233 without padding) | ledger bytes with status exact, counted once, by origin; code section from the classification |
 | Library code located | 182 213 of 3 045 455, approximate and never exact | functions of the libraries searched located by their bytes |
 | Import thunks attributed | **490 of 490** (483 distinct import slots) | thunks in the code that jump through an import slot, over such thunks found; `imports.py` |
@@ -858,8 +866,8 @@ is reported as unknown, never as zero. Current report, revision `m5-mod8`:
 | Exact data bytes | **350** of 457 725 | ledger bytes with status exact and authored origin; read-only and writable data of the file |
 | Modules complete | **5**, each confirmed in two clean builds that agree; one (the framework's user-interface core) is compared with open differences (333 functions: 308 identical outside relocations, 97 byte-identical; 25 differ and 3 not emitted) | one unit whose every function and data object was compared and whose every function is identical to the target outside its relocation sites; the number of the game's translation units is not established |
 | Unresolved bytes | 2 886 862 of 4 024 320 | bytes in no exact or approximate ledger range: 1 907 997 in function bodies, 473 222 in data and imports, 265 745 in resources, 237 152 relocation records, 2 746 headers and fill |
-| Uncovered bytes | 915 157 | bytes in no ledger range at all: 731 084 of `INT3` filler, 69 309 of `NOP` padding, 114 764 of undiscovered code |
-| Regressions | **0** of 6 802 exact bytes of the previous revision; 0 reclassified, 0 gained | ledger comparison from `m5-mod7` to `m5-mod8` |
+| Uncovered bytes | 914 983 | bytes in no ledger range at all: 731 084 of `INT3` filler, 69 309 of `NOP` padding, 114 590 of undiscovered code |
+| Regressions | **0** of 6 802 exact bytes of the previous revision; 0 reclassified, 0 gained | ledger comparison from `m5-mod8` to `m5-mod9` |
 | Differing file bytes | unknown | no build of the whole image exists |
 
 **Confirmed on two sites.** Here, the numbers of both modules were derived again from the
@@ -931,4 +939,4 @@ outside their relocation sites (`approximate`) and their data objects. Padding a
 undiscovered bytes are deliberately not ranges: they are the gaps, named by class in the
 section above.
 
-Current totals (revision `m5-mod8`): 16 675 ranges; **6 802 bytes exact** (3 907 of authored origin, 3 557 of code and 350 of data; 2 895 of linker origin: 2 827 bytes of `NOP` padding and `INT3` filler compared raw and 68 bytes of zero filler before vtables); 256 753 bytes approximate (39 230 of jump-table stubs, 38 048 module bytes outside relocation sites, 32 bytes of zero filler the rebuild does not reproduce and 179 443 bytes of located library code); 2 886 862 bytes unresolved; 915 157 bytes in no range (731 084 of `INT3` filler, 69 309 of `NOP` padding and 114 764 of undiscovered code); 514 overlapping pairs of ranges (41 254 bytes) and 406 alias groups, all accounted for above, and four ranges of 254 bytes whose kind disagrees with the class of their bytes — the analyzer's body boundary of two functions of the fourth module runs one to three bytes short of the code, one body three bytes into the filler after it, and the analyzer's body of the fifth module's Mac-message handler stops before the 24-byte jump table that ends the function; the fourth module's 5 488 exact bytes (3 009 code, 2 287 padding and filler, 192 data) and the fifth's 76 (3 code, 29 padding and filler, 44 data) are counted with the boundaries the code shows. The comparison with `m5-mod7` lists no regression and no exact byte gained; 69 approximate bytes were added by the sixth module's three functions (no exact byte: each reaches an import through the import table). The comparison with `m5-mod6` listed no regression and no exact byte gained; 8 approximate bytes were added (the last 4-byte pointer field of the fourth module's window and floating-window vtables, which the corrected declarations now emit) and the overlap of those ranges with their section grew by the same 8 bytes. The comparison with `m5-mod5` listed no regression and a gain of 76 bytes; the ones before it listed no regression and gains of 5 488, 331 and 81 bytes; 39 236 bytes were reclassified on declaration at `m5-c1`.
+Current totals (revision `m5-mod9`): 16 683 ranges; **6 802 bytes exact** (3 907 of authored origin, 3 557 of code and 350 of data; 2 895 of linker origin: 2 827 bytes of `NOP` padding and `INT3` filler compared raw and 68 bytes of zero filler before vtables); 256 927 bytes approximate (39 230 of jump-table stubs, 38 222 module bytes outside relocation sites, 32 bytes of zero filler the rebuild does not reproduce and 179 443 bytes of located library code); 2 886 862 bytes unresolved; 914 983 bytes in no range (731 084 of `INT3` filler, 69 309 of `NOP` padding and 114 590 of undiscovered code); 514 overlapping pairs of ranges (41 254 bytes) and 406 alias groups, all accounted for above, and four ranges of 254 bytes whose kind disagrees with the class of their bytes — the analyzer's body boundary of two functions of the fourth module runs one to three bytes short of the code, one body three bytes into the filler after it, and the analyzer's body of the fifth module's Mac-message handler stops before the 24-byte jump table that ends the function; the fourth module's 5 488 exact bytes (3 009 code, 2 287 padding and filler, 192 data) and the fifth's 76 (3 code, 29 padding and filler, 44 data) are counted with the boundaries the code shows. The comparison with `m5-mod8` lists no regression and no exact byte gained; 174 approximate bytes were added (the eight dynamic initializers of the fifth module, 13 to 30 bytes each, which the analyzer never listed) and the uncovered gap fell by the same 174 bytes. The comparison with `m5-mod7` listed no regression and no exact byte gained; 69 approximate bytes were added by the sixth module's three functions (no exact byte: each reaches an import through the import table). The comparison with `m5-mod6` listed no regression and no exact byte gained; 8 approximate bytes were added (the last 4-byte pointer field of the fourth module's window and floating-window vtables, which the corrected declarations now emit) and the overlap of those ranges with their section grew by the same 8 bytes. The comparison with `m5-mod5` listed no regression and a gain of 76 bytes; the ones before it listed no regression and gains of 5 488, 331 and 81 bytes; 39 236 bytes were reclassified on declaration at `m5-c1`.

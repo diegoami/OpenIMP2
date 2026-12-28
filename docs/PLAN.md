@@ -320,7 +320,8 @@ tested independently of the M5 module work.
   and at `m5-mod7` the rule counts **four** complete modules and lists only the fourth
   (333, 308 and 97); a sixth module (three free functions, no data object) followed in
   `m5-mod8` and brings the complete count to **five**, the fourth still the only one
-  listed.
+  listed; `m5-mod9` adds the fifth module's eight file-scope initializers, leaving the
+  count at five with 32 functions in that module.
 
 Run the synthetic suite and tracked-file audit for each change. Keep the
 report fixes separate from ongoing module work so their effects can be
