@@ -321,7 +321,9 @@ tested independently of the M5 module work.
   (333, 308 and 97); a sixth module (three free functions, no data object) followed in
   `m5-mod8` and brings the complete count to **five**, the fourth still the only one
   listed; `m5-mod9` adds the fifth module's eight file-scope initializers, leaving the
-  count at five with 32 functions in that module.
+  count at five with 32 functions in that module; a seventh module (`MemFile`, 7
+  functions) followed in `m5-mod10` and brings the count to **six**, the fourth still the
+  only one listed.
 
 Run the synthetic suite and tracked-file audit for each change. Keep the
 report fixes separate from ongoing module work so their effects can be
