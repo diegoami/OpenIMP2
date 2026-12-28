@@ -358,7 +358,9 @@ tested independently of the M5 module work.
   module (`USoundPlayer`, 16 functions, six data objects) followed in
   `m5-mod27` and brings the count to **twenty-three**, the fourth still the only one listed. A twenty-fifth
   module (`SoundPlayer`, 18 functions, three data objects) followed in
-  `m5-mod28` and brings the count to **twenty-four**, the fourth still the only one listed.
+  `m5-mod28` and brings the count to **twenty-four**, the fourth still the only one listed. A twenty-sixth
+  module (`UTask`, 41 functions, 13 data objects) followed in `m5-mod29` and
+  brings the count to **25**, the fourth still the only one listed.
 
 Run the synthetic suite and tracked-file audit for each change. Keep the
 report fixes separate from ongoing module work so their effects can be
