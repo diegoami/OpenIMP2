@@ -315,6 +315,10 @@ class ModuleIdentityTests(unittest.TestCase):
         # a summary without missing counts reads them as zero: the first fixture's module is complete
         bare = self.complete(self.supply("core", MODULE, MODULE))["modules_complete"]
         self.assertEqual((bare["numerator"], bare["compared_with_open_differences"]), (1, {}))
+        # module_evidence writes data as null for a unit with no data objects: no data object is missing
+        no_data = dict(complete, summary=dict(complete["summary"], data=None))
+        done = self.complete(self.supply("core", no_data, no_data))["modules_complete"]
+        self.assertEqual((done["numerator"], done["compared_with_open_differences"]), (1, {}))
 
     def test_without_identifiers_independence_is_unverified(self):
         done = self.complete(self.supply("core", MODULE, MODULE))["modules_complete"]

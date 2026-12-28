@@ -138,10 +138,11 @@ def module_complete(summary):
 
     Agreement between the clean builds is checked before (modules_of); a unit whose builds agree while
     some of its functions differ from the target, or whose object lacks a member, is compared with open
-    differences and is not complete. A missing count that the summary does not carry reads as zero.
+    differences and is not complete. A missing count that the summary does not carry, or a
+    section the summary holds as null (a unit with no data object), reads as zero.
     """
     def part(section, field):
-        return summary.get(section, {}).get(field, 0)
+        return (summary.get(section) or {}).get(field, 0)
 
     return (part("object", "exact_outside_relocations") == part("object", "compared")
             and not (part("linked", "missing") or part("object", "missing") or part("data", "missing")))
