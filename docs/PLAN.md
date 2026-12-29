@@ -380,7 +380,9 @@ tested independently of the M5 module work.
   module (`UDisplayMgr`, 38 functions, 13 data objects) followed in `m5-mod38`
   and brings the count to **34**, the fourth still the only one listed. A thirty-sixth
   module (`FakeDialogs`, 67 functions, 36 data objects) followed in `m5-mod39`
-  and brings the count to **35**, the fourth still the only one listed.
+  and brings the count to **35**, the fourth still the only one listed. A thirty-seventh
+  module (`UPictureClasses`, 49 functions, 18 data objects) followed in `m5-mod40`
+  and brings the count to **36**, the fourth still the only one listed.
 
 Run the synthetic suite and tracked-file audit for each change. Keep the
 report fixes separate from ongoing module work so their effects can be
