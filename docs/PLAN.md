@@ -388,7 +388,9 @@ tested independently of the M5 module work.
   module (`UTestDialogs`, 43 functions, 25 data objects) followed in `m5-mod42`
   and brings the count to **38**, the fourth still the only one listed. A fortieth
   module (`UMultiCountry`, 80 functions, 15 data objects) followed in `m5-mod43`
-  and brings the count to **39**, the fourth still the only one listed.
+  and brings the count to **39**, the fourth still the only one listed. A forty-first
+  module (`ResourceMgr`, 41 functions, 8 data objects) followed in `m5-mod44`
+  and brings the count to **40**, the fourth still the only one listed.
 
 Run the synthetic suite and tracked-file audit for each change. Keep the
 report fixes separate from ongoing module work so their effects can be
