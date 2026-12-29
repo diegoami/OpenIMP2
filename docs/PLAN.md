@@ -384,7 +384,9 @@ tested independently of the M5 module work.
   module (`UPictureClasses`, 49 functions, 18 data objects) followed in `m5-mod40`
   and brings the count to **36**, the fourth still the only one listed. A thirty-eighth
   module (`CheatDialogs`, 62 functions, 28 data objects) followed in `m5-mod41`
-  and brings the count to **37**, the fourth still the only one listed.
+  and brings the count to **37**, the fourth still the only one listed. A thirty-ninth
+  module (`UTestDialogs`, 43 functions, 25 data objects) followed in `m5-mod42`
+  and brings the count to **38**, the fourth still the only one listed.
 
 Run the synthetic suite and tracked-file audit for each change. Keep the
 report fixes separate from ongoing module work so their effects can be

@@ -28,7 +28,7 @@ Observed facts come from the pinned executable and its linker map, read with the
 
 | Hypothesis | Confidence | Basis | What would confirm it |
 | --- | --- | --- | --- |
-| Compiled with Visual C++ 5.0 (Visual Studio 97), linked with LINK 5.10.7303 (VS97 SP3) | **high** | linker 5.10 in the header; with this toolchain all 946 functions of thirty-seven complete modules are identical outside their relocation sites and the 83 that hold no address are byte-identical with their padding and slot layout (the sixteenth additionally with `/Oa`) | none needed for the code tried; library code is still open |
+| Compiled with Visual C++ 5.0 (Visual Studio 97), linked with LINK 5.10.7303 (VS97 SP3) | **high** | linker 5.10 in the header; with this toolchain all 989 functions of thirty-eight complete modules are identical outside their relocation sites and the 84 that hold no address are byte-identical with their padding and slot layout (the sixteenth additionally with `/Oa`) | none needed for the code tried; library code is still open |
 | Service pack level of the compiler | low | none | comparison builds with each SP level |
 | MFC 4.2x and CRT linked statically from the VC5 CD libraries, the RTM set | **high** | `nafxcw:`/`libcmt:` object names in the map. The MFC *headers* of the toolchain match the game: a compiled `CDialog` vtable has the game's 56 slots and `CRuntimeClass` its six fields. 2 984 library functions are located in the image by their bytes, and where the RTM and SP3 libraries differ the image always holds the RTM bytes (104 of 104 such functions present) | none for the library set ([STATUS.md](STATUS.md#libraries-run-time-imports-resources-and-build-inputs-m5-c2)); the service pack level of the *compiler* is still open |
 | Final link used `/INCREMENTAL` | **high** | contiguous stub run at the start of `.text`; the same table, `NOP` padding and 32-byte slots appear when linking with `/INCREMENTAL:YES` | none needed |
@@ -393,9 +393,9 @@ bytes and strings copied from the reference.
 ## Constraints on exact matching
 
 - **Compiler.** Resolved for the code tried so far, with open differences in the fourth
-  unit: with the reference toolchain and `/O2 /Ob2`, all 946 functions of the first,
-  second, third, fifth, sixth, seventh, eighth, ninth, tenth, eleventh, twelfth, thirteenth, fourteenth, fifteenth, sixteenth, seventeenth, eighteenth, nineteenth, twentieth, twenty-first, twenty-second, twenty-third, twenty-fourth, twenty-fifth, twenty-sixth, twenty-seventh, twenty-eighth, twenty-ninth, thirtieth, thirty-first, thirty-second, thirty-third, thirty-fourth, thirty-fifth, thirty-sixth, thirty-seventh and thirty-eighth modules and 308 of the fourth unit's 333 are
-  identical outside their relocation sites; the 180 that contain no address are
+  unit: with the reference toolchain and `/O2 /Ob2`, all 989 functions of the first,
+  second, third, fifth, sixth, seventh, eighth, ninth, tenth, eleventh, twelfth, thirteenth, fourteenth, fifteenth, sixteenth, seventeenth, eighteenth, nineteenth, twentieth, twenty-first, twenty-second, twenty-third, twenty-fourth, twenty-fifth, twenty-sixth, twenty-seventh, twenty-eighth, twenty-ninth, thirtieth, thirty-first, thirty-second, thirty-third, thirty-fourth, thirty-fifth, thirty-sixth, thirty-seventh, thirty-eighth and thirty-ninth modules and 308 of the fourth unit's 333 are
+  identical outside their relocation sites; the 181 that contain no address are
   byte-identical in the linked images with their padding and filler. Functions that call other code or load
   data addresses carry
   link-dependent bytes and can only be verified inside a link that places those targets
