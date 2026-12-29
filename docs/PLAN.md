@@ -390,7 +390,9 @@ tested independently of the M5 module work.
   module (`UMultiCountry`, 80 functions, 15 data objects) followed in `m5-mod43`
   and brings the count to **39**, the fourth still the only one listed. A forty-first
   module (`ResourceMgr`, 41 functions, 8 data objects) followed in `m5-mod44`
-  and brings the count to **40**, the fourth still the only one listed.
+  and brings the count to **40**, the fourth still the only one listed. A forty-second
+  module (`UAmbit`, 52 functions, 11 data objects) followed in `m5-mod45`
+  and brings the count to **41**, the fourth still the only one listed.
 
 Run the synthetic suite and tracked-file audit for each change. Keep the
 report fixes separate from ongoing module work so their effects can be
