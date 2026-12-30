@@ -394,7 +394,9 @@ tested independently of the M5 module work.
   module (`UAmbit`, 52 functions, 11 data objects) followed in `m5-mod45`
   and brings the count to **41**, the fourth still the only one listed. A forty-third
   module (`UArmyViews`, 82 functions, 36 data objects) followed in `m5-mod46`
-  and brings the count to **42**, the fourth still the only one listed.
+  and brings the count to **42**, the fourth still the only one listed. A forty-fourth
+  module (`UPageView`, 47 functions, 16 data objects) followed in `m5-mod47`
+  and brings the count to **43**, the fourth still the only one listed.
 
 Run the synthetic suite and tracked-file audit for each change. Keep the
 report fixes separate from ongoing module work so their effects can be
