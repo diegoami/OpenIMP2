@@ -179,7 +179,7 @@ def main():
     parser.add_argument("--out", type=Path, help="private listing")
     parser.add_argument("--summary", type=Path, help="public aggregate (counts only)")
     args = parser.parse_args()
-    paths = sorted({path for root in args.source for path in (root.rglob("*") if root.is_dir() else [path])})
+    paths = sorted({item for root in args.source for item in (root.rglob("*") if root.is_dir() else [root])})
     sources = [path for path in paths if path.is_file() and path.suffix.lower() in SOURCE_SUFFIXES]
     others = [path for path in paths if path.is_file() and path.suffix.lower() not in SOURCE_SUFFIXES]
     try:

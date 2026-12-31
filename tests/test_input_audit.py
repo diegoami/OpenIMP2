@@ -83,6 +83,21 @@ class InputAuditTests(unittest.TestCase):
                                       "--target", str(root / "absent.exe")], capture_output=True, text=True)
             self.assertEqual(missing.returncode, 3)
 
+    def test_command_line_audits_a_single_source_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            unit = root / "unit.cpp"
+            unit.write_text(SOURCE)
+            done = subprocess.run([sys.executable, str(ROOT / "tools" / "input_audit.py"), "--source", str(unit)],
+                                  capture_output=True, text=True)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            public = json.loads(done.stdout)
+            self.assertEqual((public["source_files"], public["source_lines"]), (1, 13))
+            self.assertEqual(public["placeholder_marker_lines"], 2)
+            self.assertEqual(public["inline_asm_lines"], 1)
+            for private in ("unit.cpp", "SyntheticDialog", str(tmp)):
+                self.assertNotIn(private, done.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
