@@ -21,6 +21,8 @@
 
 **⇒ A TOOL'S RANKING IS NOT AN APPROVAL.** `quota-tracker`'s `/recommend` endpoint ranks by forecast, not by remaining capacity, and it will happily name a provider the owner has refused. **Read the owner's list above; never take the model from `/recommend`.** If the approved pool is exhausted, **STOP and report it to the owner** — do not substitute another provider.
 
+**⇒ LIGHT MODELS ONLY (owner, 2026-12-31, this project):** every lane and subagent here runs a **light** model — `zai-coding-plan/glm-5.3-flash`. The heavy variant (`zai/glm-5.3`) stays unapproved even with a provider-level green light, and no other provider's heavy tier may substitute.
+
 ## 1a. What the 2026-12-31 cost review actually measured
 
 The project's own sessions spent **$128.69 of real money** in 24 h (OpenCode's own cost accounting, both OpenIMP2 sessions). The attribution is the reason for the rules above and must not be re-derived by guessing:
