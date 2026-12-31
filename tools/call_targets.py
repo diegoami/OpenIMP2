@@ -61,6 +61,10 @@ def candidate_class(name):
     """Classify a call by the symbol it names."""
     if name.startswith("??0"):
         return "constructor"
+    if name.startswith("??_G"):
+        # A deleting destructor stores the vtable too, so the target's callee is
+        # classified "constructor" by target_class; keep the two distinguishable.
+        return "deleting destructor"
     if name.startswith("??1"):
         return "destructor"
     if name.startswith("??2"):
@@ -174,7 +178,7 @@ def compare(target_calls, candidate_calls):
         findings.append({"kind": "count", "target_calls": len(target_calls), "candidate_calls": len(candidate_calls)})
         return findings
     for (target_offset, address, target_kind), (candidate_offset, symbol, candidate_kind) in zip(target_calls, candidate_calls):
-        if target_kind == "constructor" and candidate_kind != "constructor":
+        if target_kind == "constructor" and candidate_kind not in ("constructor", "deleting destructor"):
             findings.append({"kind": "callee", "offset": target_offset, "target_address": address,
                              "target_kind": target_kind, "candidate_symbol": symbol, "candidate_kind": candidate_kind})
         elif target_kind == "empty" and candidate_kind in ("constructor", "destructor"):

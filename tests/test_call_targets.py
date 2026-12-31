@@ -72,6 +72,23 @@ class CallTargetsTests(unittest.TestCase):
         self.assertEqual(call_targets.candidate_class("??3@YAXAX@Z"), "release")
         self.assertEqual(call_targets.candidate_class("?Free@TObject@@UAEXXZ"), "call")
 
+    def test_a_deleting_destructor_answers_a_vtable_storing_callee(self):
+        """A deleting destructor (??_G) stores the vtable too, so it answers the target's
+        vtable-storing callee just as a constructor does."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / "target.exe"
+            target.write_bytes(build_target())
+            obj = root / "candidate.obj"
+            obj.write_bytes(build_object("??_GClass@@UAE@XZ"))
+            with open(target, "rb") as handle:
+                image = call_targets.peinfo.summarize(handle)
+            report = call_targets.compare(
+                call_targets.calls_of_target(str(target), 0x401000 + CALLER, 6, image),
+                call_targets.calls_of_object(call_targets.coff.ObjectFile(str(obj)), "caller", 6))
+        self.assertEqual(report, [])
+        self.assertEqual(call_targets.candidate_class("??_GClass@@UAE@XZ"), "deleting destructor")
+
     def test_a_different_number_of_calls_is_a_finding(self):
         findings = call_targets.compare([(0, 0x401030, "call"), (6, 0x401040, "call")],
                                         [(0, "?a@@YAXXZ", "call")])
