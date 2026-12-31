@@ -137,7 +137,39 @@ def calls_of_object(obj, name, size):
     return calls
 
 
-def calls_of_target(path, entry, size, image):
+def member_names(path):
+    """Return the (start, end, name) of the target's functions, from a module's members.json.
+
+    With the names, a callee that stores the vtable can be told apart from the
+    constructor: the deleting destructor calls the destructor, and both store the
+    vtable, so the bytes alone cannot say which one was called.
+    """
+    entries = json.loads(Path(path).read_text())
+    if isinstance(entries, dict):
+        entries = entries.get("members", entries.get("functions", []))
+    out = []
+    for entry in entries:
+        name = entry.get("name") or entry.get("symbol")
+        start = entry.get("entry", entry.get("address"))
+        size = entry.get("size")
+        if name is None or start is None or size is None:
+            continue
+        out.append((int(str(start), 16), int(str(start), 16) + int(size), name))
+    return out
+
+
+def classify_by_name(address, names):
+    """Classify a target callee by the name of the function it falls in."""
+    for start, end, name in names:
+        if start <= address < end:
+            if name.startswith("??_G") or name.startswith("??1"):
+                return "destructor"
+            if name.startswith("??0"):
+                return "constructor"
+    return None
+
+
+def calls_of_target(path, entry, size, image, names=None):
     """Return the target's calls: [(offset, address, class)]."""
     with open(path, "rb") as handle:
         _, fields, sections, _ = peinfo.read_headers(handle)
@@ -162,11 +194,21 @@ def calls_of_target(path, entry, size, image):
             if displacement >= 0x80000000:
                 displacement -= 0x100000000
             address = entry + displacement
-            kind = target_class(read(address, 24), ranges, base)
-            if kind == "thunk":
-                jump = read(address, 6)
-                if jump[:1] == b"\xe9":
-                    kind = target_class(read(address + 5 + struct.unpack_from("<i", jump, 1)[0], 24), ranges, base)
+            kind = None
+            if names:
+                kind = classify_by_name(address, names)
+            if kind is None:
+                kind = target_class(read(address, 24), ranges, base)
+                if kind == "thunk":
+                    jump = read(address, 6)
+                    if jump[:1] == b"\xe9":
+                        # The call goes through a thunk: classify the function it jumps to.
+                        target = address + 5 + struct.unpack_from("<i", jump, 1)[0]
+                        kind = None
+                        if names:
+                            kind = classify_by_name(target, names)
+                        if kind is None:
+                            kind = target_class(read(target, 24), ranges, base)
             calls.append((instruction.address, address, kind))
     return calls
 
@@ -194,6 +236,7 @@ def main():
     parser.add_argument("--function", required=True, help="the decorated name of the function")
     parser.add_argument("--entry", required=True, help="the function's virtual address in the target")
     parser.add_argument("--size", type=int, required=True, help="the function's size in the target")
+    parser.add_argument("--members", type=Path, help="the module's members.json, to tell the target's callees apart by name")
     parser.add_argument("--out", type=Path, help="private report")
     args = parser.parse_args()
     try:
@@ -207,7 +250,8 @@ def main():
         with open(args.target, "rb") as handle:
             image = peinfo.summarize(handle)
         candidate_calls = calls_of_object(obj, args.function, args.size)
-        target_calls = calls_of_target(str(args.target), entry, args.size, image)
+        names = member_names(args.members) if args.members else None
+        target_calls = calls_of_target(str(args.target), entry, args.size, image, names)
     except (OSError, ValueError, coff.CoffError) as exc:
         print(str(exc), file=sys.stderr)
         return 3

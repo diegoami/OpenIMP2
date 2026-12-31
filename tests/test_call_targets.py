@@ -65,6 +65,28 @@ class CallTargetsTests(unittest.TestCase):
                 call_targets.calls_of_object(call_targets.coff.ObjectFile(str(obj)), "caller", 6))
         self.assertEqual(report, [])
 
+    def test_the_target_names_tell_a_destructor_from_a_constructor(self):
+        """A callee that stores the vtable is a constructor or a destructor; the bytes
+        cannot say which, but the target's own function names can."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / "target.exe"
+            target.write_bytes(build_target())
+            obj = root / "candidate.obj"
+            obj.write_bytes(build_object("??1TObject@@UAE@XZ"))
+            with open(target, "rb") as handle:
+                image = call_targets.peinfo.summarize(handle)
+            candidate = call_targets.calls_of_object(call_targets.coff.ObjectFile(str(obj)), "caller", 6)
+            members = root / "members.json"
+            members.write_text(json.dumps([{"name": "??1TObject@@UAE@XZ", "entry": "00401000", "size": 16}]))
+            named = call_targets.calls_of_target(str(target), 0x401000 + CALLER, 6, image,
+                                                 call_targets.member_names(members))
+            unnamed = call_targets.calls_of_target(str(target), 0x401000 + CALLER, 6, image)
+        self.assertEqual([kind for _, _, kind in named], ["destructor"])
+        self.assertEqual([kind for _, _, kind in unnamed], ["constructor"])
+        self.assertEqual(call_targets.compare(named, candidate), [])
+        self.assertEqual(len(call_targets.compare(unnamed, candidate)), 1)
+
     def test_the_symbol_classes_follow_the_mangled_name(self):
         self.assertEqual(call_targets.candidate_class("??0TObject@@QAE@XZ"), "constructor")
         self.assertEqual(call_targets.candidate_class("??1TObject@@UAE@XZ"), "destructor")
