@@ -305,7 +305,7 @@ tested independently of the M5 module work.
 - [x] **R11 · Medium · Count a module as complete only when its functions all
   match.** Found while reporting the fourth unit, not by the reviewer:
   `tools/build_report.py` counted every module label whose clean builds agree
-  as a complete module, so a unit with 25 differing functions and 3 not emitted
+  as a complete module, so a unit with 24 differing functions and 3 not emitted
   would have raised the count from 3 to 4. Verified 2026-12-27: a module is
   complete when its builds agree, every compared function is identical to the
   target outside its relocation sites and nothing is missing from its object

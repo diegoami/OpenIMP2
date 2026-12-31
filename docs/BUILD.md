@@ -399,9 +399,9 @@ bytes and strings copied from the reference.
   byte-identical in the linked images with their padding and filler. Functions that call other code or load
   data addresses carry
   link-dependent bytes and can only be verified inside a link that places those targets
-  at the game's addresses. The fourth unit's 25 differing functions fall into four
+  at the game's addresses. The fourth unit's 24 differing functions fall into four
   shapes: the iteration over a view's subviews (13), the order of loads and stores
-  around a call (6), inlining decisions (4) and register spills in two large functions
+  around a call (5), inlining decisions (4) and register spills in two large functions
   (2); the source shape of each is still being sought, and 3 of its functions are not
   emitted by the candidate ([the breakdown](STATUS.md#fourth-module-m5-in-progress)).
 - **Link order and jump table.** The image keeps 7 846 jump stubs and orders functions by
