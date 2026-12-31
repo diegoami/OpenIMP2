@@ -76,7 +76,7 @@ Judge every accepted change by **three numbers**, never by one:
 2. the **EXACT-MEMBER COUNT** (absolute),
 3. the **member's own window** (equal_unmasked_bytes / first_difference / differing_bytes),
 
-plus **whether the member's LENGTH changed** — compare the BUILT length against the target's (the score's length column is the unmasked length and hides it). A length-changing variant that improves a member's window while the total falls is **NEUTRAL-PENDING**, not a rejection.
+plus **whether the member's LENGTH changed** — compare the BUILT length against the target's (the score's length column is the unmasked length and hides it). A length-changing variant that improves a member's window while the total falls is **NEUTRAL-PENDING**, not a rejection. **Length-exact claims are judged on `built_stripped` vs `target_stripped` (or the object's symbol extent), never on `linked.report.built_length_available`, which was vacuous by construction until the 2027-01-01 tool fix (review finding F8).**
 
 **The byte score is a PROXY, not the goal.** An out-of-bounds write once scored better than the correct code, and a function that does nothing once scored better than the faithful one. **⇒ When the target's semantics are KNOWN, the semantics win over the proxy** — ship the correct spelling and report the byte cost. **⇒ When they are not known, DO NOT SHIP A GUESS** — establish them first (the semantic audit: initial value of every accumulator, each loop's trip count and start, each branch's condition and polarity, the width of every operand and store, the order of side effects, every early exit) and record the verdict (CLEARED / FIXED / still-a-guess) in the module's `RESULT.md`.
 

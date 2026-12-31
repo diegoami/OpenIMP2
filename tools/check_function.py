@@ -93,7 +93,10 @@ def check(target, start, end, build, symbol=None, nm=None, build_range=None, mas
     """
     target_bytes, target_image = read_range(target, start, end)
     if object_file:
-        built_bytes, masks = coff.ObjectFile(object_file).function(symbol, end - start)
+        # The symbol's true extent, not the target's length: a shorter built function must
+        # be visible in built_length_available (it was vacuous when sliced to the target
+        # length by construction — review F8, 2027-01-01).
+        built_bytes, masks = coff.ObjectFile(object_file).function(symbol)
         built_start = 0
         report = compare(target_bytes, built_bytes, masks)
         report.update({"target": {"start": "%08x" % start, "end": "%08x" % end, "sha256": None},
@@ -104,11 +107,9 @@ def check(target, start, end, build, symbol=None, nm=None, build_range=None, mas
     if build_range:
         built_start, built_end = (int(part, 16) for part in build_range.split(":"))
     else:
-        built_start = symbol_address(nm, build, symbol)
-        if built_start is None:
-            raise LookupError("Symbol not found in the build.")
-        built_end = built_start + (end - start)
-    built_bytes, built_image = read_range(build, built_start, max(built_end, built_start + (end - start)))
+        # The symbol's true extent (to the next text symbol), never the target's length.
+        built_start, built_end = symbol_span(nm, build, symbol)
+    built_bytes, built_image = read_range(build, built_start, max(built_end, built_start + 1))
     report = compare(target_bytes, built_bytes, masks)
     report.update({
         "target": {"start": "%08x" % start, "end": "%08x" % end, "sha256": None},
