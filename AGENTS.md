@@ -52,7 +52,7 @@ The project's own sessions spent **$128.69 of real money** in 24 h (OpenCode's o
 
 ## 3. Module ownership
 
-Two sessions may work this repo. **The owner's other session owns these modules — do not touch them:** `unewspaper`, `udiplomacymgr`, `utechviews`, `uscrollview`, `umapdlog`.
+~~Two sessions may work this repo.~~ **2026-12-31, owner: all other sessions are dead** — the former reservation of `unewspaper`, `udiplomacymgr`, `utechviews`, `uscrollview`, `umapdlog` is **lifted**; they are ordinary candidate modules again (`udiplomacymgr` has 33 open members, `uscrollview` 3, `unewspaper` 2). The anti-collision rule below still applies to every module, including these.
 
 **Never two lanes on one module**, in any session. Before touching a module, check the file timestamps in `.local/m5/modules/<dir>/src/` for recent foreign edits; if another lane has touched it in the last few hours, leave it alone.
 
