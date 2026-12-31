@@ -66,7 +66,7 @@ The project's own sessions spent **$128.69 of real money** in 24 h (OpenCode's o
 
 **May not:** touch git, the public docs (`README.md`, `docs/`), the ledger (`.local/m5/ledger_build.py`, `.local/m5/rt_inventory.py`), or any shared tool under `tools/`. **If a lane finds a tool bug it REPORTS it — the main session fixes the tool.**
 
-**Pure C++ only** in candidate sources: no inline asm, no `_emit`, no byte arrays, no hex escapes, no copied reference bytes, no number arrays. Multi-character constants are honest spellings. Never regress a currently-exact member.
+**Pure C++ only** in candidate sources: no inline asm, no `_emit`, no byte arrays, no hex escapes, no copied reference bytes, no number arrays. **One exception (owner ruling 2026-12-31, the ubrv merc height table): a decoded lookup table whose values were each read individually from the target's instructions may ship — the input audit's `number_arrays` flag then stands as the honest record. Wholesale transcribed blobs (hex escapes, byte arrays, bulk copies) remain forbidden.** Multi-character constants are honest spellings. Never regress a currently-exact member.
 
 ## 5. The measurement rules (the three numbers)
 
