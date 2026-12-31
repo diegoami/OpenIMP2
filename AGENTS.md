@@ -84,7 +84,7 @@ plus **whether the member's LENGTH changed** — compare the BUILT length agains
 
 ## 6. Integrity
 
-- The drift check is `python3 /tmp/opencode/hunt_drift.py .local/m5/modules/<dir> <Obj>.obj <tag>` and it compares the **CODE SECTIONS only** — **"OK (code identical; N non-code bytes differ)" IS A PASS.** A whole-file object comparison flags non-code differences (debug frame records, symbol table, local names) and is not a gate.
+- The drift check is `python3 /tmp/opencode/hunt_drift.py .local/m5/modules/<dir> <Obj>.obj <tag>` and it compares the **CODE SECTIONS only** — **"OK (code identical; N non-code bytes differ)" IS A PASS.** A whole-file object comparison flags non-code differences (debug frame records, symbol table, local names) and is not a gate. **Operational note (2026-12-31, ubrv lane): the script wipes the canonical build directory it compiles into — always give it a throwaway tag, never the canonical tag (`…-a`/`…-b`).**
 - **Always pass the canonical flags** `/O2 /Ob2` — a plain `./compile.sh <tag>` emits a frame pointer and changes every member.
 - **Check the source hash before AND after every build, and refuse on a mismatch.** The staging copy is not atomic; a build racing an edit sees a mixed source.
 - Run the drift check at the start, after **every** revert, and twice at the end. Snapshot before every edit; restore the snapshot **before** compiling.
