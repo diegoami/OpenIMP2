@@ -108,10 +108,14 @@ class ObjectFile:
             index += 1 + auxiliary  # skip the auxiliary records that follow some symbols
         return result
 
-    def function(self, name, length=None):
-        """Return (bytes, relocation masks) of a function symbol, or raise CoffError.
+    def function(self, name, length=None, pad_to=None):
+        """Return (bytes, masks, extent) of a function symbol, or raise CoffError.
 
-        masks are (offset, size) pairs relative to the function start.
+        masks are (offset, size) pairs relative to the function start. extent is the
+        symbol's true content end (the next function symbol or the section end).
+        When pad_to is given, the read covers max(extent, pad_to) bytes so the caller
+        can compare the full target window positionally (the reconstruction's objects
+        reproduce the target's layout) while still knowing the true extent.
         """
         matches = [symbol for symbol in self.symbols if symbol["name"] in (name, "_" + name) and symbol["section"] > 0
                    and symbol["type"] == 0x20]
@@ -128,9 +132,10 @@ class ObjectFile:
                          if other["section"] == symbol["section"] and other["type"] == 0x20
                          and other["value"] > start]
             length = (min(following) if following else section["size"]) - start
+        read_end = max(length, pad_to or 0)
         masks = []
         for index in range(section["relocation_count"]):
             address, _, kind = struct.unpack_from("<IIH", self.data, section["relocations"] + 10 * index)
-            if start <= address < start + length and kind in RELOCATION_SIZES:
-                masks.append((address - start, min(RELOCATION_SIZES[kind], start + length - address)))
-        return self.data[section["raw"] + start: section["raw"] + start + length], sorted(masks)
+            if start <= address < start + read_end and kind in RELOCATION_SIZES:
+                masks.append((address - start, min(RELOCATION_SIZES[kind], start + read_end - address)))
+        return self.data[section["raw"] + start: section["raw"] + start + read_end], sorted(masks), length

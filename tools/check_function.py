@@ -102,16 +102,18 @@ def check(target, start, end, build, symbol=None, nm=None, build_range=None, mas
     """
     target_bytes, target_image = read_range(target, start, end)
     if object_file:
-        # The symbol's true extent, not the target's length: a shorter built function must
-        # be visible in built_length_available (it was vacuous when sliced to the target
-        # length by construction — review F8, 2027-01-01).
-        built_bytes, masks = coff.ObjectFile(object_file).function(symbol)
+        # Read covers the full target window (positional compare — the reconstruction's
+        # objects reproduce the target's layout) while built_extent carries the symbol's
+        # TRUE content end, so honest length reporting survives (review F8 + follow-ups,
+        # 2027-01-01). built_stripped is computed from the extent slice only.
+        built_bytes, masks, built_extent = coff.ObjectFile(object_file).function(symbol, pad_to=end - start)
         built_start = 0
         report = compare(target_bytes, built_bytes, masks)
+        report["built_extent"] = built_extent
         report.update({"target": {"start": "%08x" % start, "end": "%08x" % end, "sha256": None},
                        "build": {"object": "yes", "symbol": symbol, "relocations": len(masks)},
                        "target_stripped": len(target_bytes.rstrip(bytes(PADDING))),
-                       "built_stripped": len(built_bytes.rstrip(bytes(PADDING)))})
+                       "built_stripped": len(built_bytes[:built_extent].rstrip(bytes(PADDING)))})
         return report, target_bytes, built_bytes
     if build_range:
         built_start, built_end = (int(part, 16) for part in build_range.split(":"))

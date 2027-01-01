@@ -116,7 +116,7 @@ def image_ranges(image):
 
 def calls_of_object(obj, name, size):
     """Return the candidate's calls: [(offset, symbol name, class)]."""
-    body, _ = obj.function(name, size)
+    body, _, _ = obj.function(name, size)
     names = symbol_table(obj)
     symbols = [s for s in obj.symbols if s["name"] in (name, "_" + name) and s["section"] > 0 and s["type"] == 0x20]
     if not symbols:

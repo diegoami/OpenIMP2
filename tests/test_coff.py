@@ -18,7 +18,7 @@ class CoffTests(unittest.TestCase):
     def test_symbols_and_relocations(self):
         with tempfile.TemporaryDirectory() as tmp:
             obj = coff.ObjectFile(self.write(tmp, relocations=[(1, 0x14), (6, 0x06)]))
-            data, masks = obj.function("f", 11)
+            data, masks, _ = obj.function("f", 11)
         self.assertEqual(data, TEXT[:11])
         self.assertEqual(masks, [(1, 4), (6, 4)])
         self.assertEqual(obj.sections[0]["name"], ".text")
@@ -60,7 +60,7 @@ class CompiledObjectTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             record = build_fixture.build(Path(tmp) / "toy", "i686-w64-mingw32-gcc")
             obj = coff.ObjectFile(Path(tmp) / "toy" / "obj" / "util.o")
-            data, masks = obj.function("toy_grade")
+            data, masks, _ = obj.function("toy_grade")
             self.assertGreaterEqual(len(masks), 2)  # calls toy_clamp and reaches data
             report = check_function.compare(data, data, masks)
             self.assertTrue(report["exact"] and report["exact_outside_masks"])
