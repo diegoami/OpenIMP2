@@ -1,0 +1,3962 @@
+{
+ "task": "Re-baseline of all module evidence to the final measurement convention",
+ "date": "2027-01-01",
+ "convention": {
+  "commit": "70da921",
+  "object_path": "coff.function(pad_to=target_length): read max(extent, target_length) bytes; the compare is the FULL target window positionally; built_extent/built_stripped carry the symbol's true content end",
+  "linked_path": "unchanged by 70da921 (reads the linked image at the symbol's true extent, compare pinned to the target window)"
+ },
+ "target": {
+  "path": "/mnt/c/Program Files (x86)/GOG Galaxy/Games/Imperialism II/Imperialism II.exe",
+  "sha256": "63346490c488d2a4ef528e3c0884d823e60ac59f602fa82657b39aa040253279",
+  "verified": true
+ },
+ "method": [
+  "inventory: 140 evidence stems (70 prefixes x a/b) mapped to module dirs by object+build SHA-256 match; 140/140 full digest match (no drift)",
+  "measurement: tools/module_evidence.py re-run per stem against the existing canonical build-a/build-b objects, maps and members.json with the stored evidence's own pad; outputs to .local/evidence/rebaseline/<pfx>-{a,b}.json; no rebuild, no Wine, no overwrite",
+  "diff: per member, object-side keys (exact, equal_bytes, masked_bytes, equal_unmasked_bytes, compared_unmasked_bytes, exact_outside_masks), linked keys (exact, equal_bytes, target_length, first_difference, address, exact_with_padding, padded_length) and gap keys; then classified (a)-(d)"
+ ],
+ "global": {
+  "functions": 3282,
+  "object_exact_stored_now": 3023,
+  "object_exact_final": 3023,
+  "object_exact_final_b": 3023,
+  "object_exact_stored_now_b": 3023,
+  "linked_exact_stored": 518,
+  "linked_exact_final": 518,
+  "data_exact_stored": 421,
+  "data_exact_final": 421,
+  "gaps_exact_stored": 415,
+  "gaps_exact_final": 415
+ },
+ "delta_vs_post_f8_audit_3019": {
+  "audit_headline": 3019,
+  "final_now": 3023,
+  "delta": 4,
+  "attribution": [
+   {
+    "module": "udiplomacymgr",
+    "delta": 3,
+    "why": "?RemoveEmbassiesOf closed (r13, +1); ?IDiplomacyMgr and ?GetAttackApproval closed (r15, +2) with canonical evidence regenerated at 13:44 under the final convention (byte-identical to this re-run)"
+   },
+   {
+    "module": "utechviews (utvw)",
+    "delta": 1,
+    "why": "r3/r4 accepted changes (UpdateSlot shipped; 63/66 held) with evidence regenerated at 13:25 (byte-identical to this re-run)"
+   }
+  ],
+  "note": "the audit's 3,019 already folded uocean +3 (honest-extent firsts) and usimmgr +1 (EnterOptionalPhase restoration); those are inside both numbers"
+ },
+ "modules": {
+  "cdplayer": {
+   "dir": "cdplayer",
+   "status": "current",
+   "object_exact_stored_now": 12,
+   "object_exact_final": 12,
+   "functions": 12,
+   "linked_exact_stored": 0,
+   "linked_exact_final": 0,
+   "data_exact_stored": null,
+   "data_exact_final": null,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "chdl": {
+   "dir": "cheatdialogs",
+   "status": "current",
+   "object_exact_stored_now": 62,
+   "object_exact_final": 62,
+   "functions": 62,
+   "linked_exact_stored": 3,
+   "linked_exact_final": 3,
+   "data_exact_stored": 8,
+   "data_exact_final": 8,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "dcdl": {
+   "dir": "deconsoledlg",
+   "status": "current",
+   "object_exact_stored_now": 53,
+   "object_exact_final": 53,
+   "functions": 55,
+   "linked_exact_stored": 5,
+   "linked_exact_final": 5,
+   "data_exact_stored": 25,
+   "data_exact_final": 25,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "dibpalette": {
+   "dir": "dibpalette",
+   "status": "current",
+   "object_exact_stored_now": 16,
+   "object_exact_final": 16,
+   "functions": 16,
+   "linked_exact_stored": 0,
+   "linked_exact_final": 0,
+   "data_exact_stored": 3,
+   "data_exact_final": 3,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "directplay": {
+   "dir": "directplay",
+   "status": "current",
+   "object_exact_stored_now": 32,
+   "object_exact_final": 32,
+   "functions": 32,
+   "linked_exact_stored": 6,
+   "linked_exact_final": 6,
+   "data_exact_stored": 3,
+   "data_exact_final": 3,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "directshow": {
+   "dir": "directshow",
+   "status": "current",
+   "object_exact_stored_now": 7,
+   "object_exact_final": 7,
+   "functions": 7,
+   "linked_exact_stored": 0,
+   "linked_exact_final": 0,
+   "data_exact_stored": null,
+   "data_exact_final": null,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "disclaimer": {
+   "dir": "disclaimer",
+   "status": "current",
+   "object_exact_stored_now": 14,
+   "object_exact_final": 14,
+   "functions": 14,
+   "linked_exact_stored": 1,
+   "linked_exact_final": 1,
+   "data_exact_stored": 1,
+   "data_exact_final": 1,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "fkdl": {
+   "dir": "fakedialogs",
+   "status": "current",
+   "object_exact_stored_now": 67,
+   "object_exact_final": 67,
+   "functions": 67,
+   "linked_exact_stored": 10,
+   "linked_exact_final": 10,
+   "data_exact_stored": 10,
+   "data_exact_final": 10,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "incv": {
+   "dir": "includeview",
+   "status": "current",
+   "object_exact_stored_now": 67,
+   "object_exact_final": 67,
+   "functions": 69,
+   "linked_exact_stored": 6,
+   "linked_exact_final": 6,
+   "data_exact_stored": 6,
+   "data_exact_final": 6,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "mapio": {
+   "dir": "mapio",
+   "status": "current",
+   "object_exact_stored_now": 10,
+   "object_exact_final": 10,
+   "functions": 11,
+   "linked_exact_stored": 0,
+   "linked_exact_final": 0,
+   "data_exact_stored": null,
+   "data_exact_final": null,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "mcapp": {
+   "dir": "mcapp",
+   "status": "current",
+   "object_exact_stored_now": 55,
+   "object_exact_final": 55,
+   "functions": 55,
+   "linked_exact_stored": 7,
+   "linked_exact_final": 7,
+   "data_exact_stored": 6,
+   "data_exact_final": 6,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "mcappcommand": {
+   "dir": "mcappcommand",
+   "status": "current",
+   "object_exact_stored_now": 13,
+   "object_exact_final": 13,
+   "functions": 13,
+   "linked_exact_stored": 2,
+   "linked_exact_final": 2,
+   "data_exact_stored": 2,
+   "data_exact_final": 2,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "mcappui": {
+   "dir": "mcappui",
+   "status": "current",
+   "object_exact_stored_now": 309,
+   "object_exact_final": 309,
+   "functions": 333,
+   "linked_exact_stored": 97,
+   "linked_exact_final": 97,
+   "data_exact_stored": 20,
+   "data_exact_final": 20,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "mcos": {
+   "dir": "mcos",
+   "status": "current",
+   "object_exact_stored_now": 3,
+   "object_exact_final": 3,
+   "functions": 3,
+   "linked_exact_stored": 0,
+   "linked_exact_final": 0,
+   "data_exact_stored": null,
+   "data_exact_final": null,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "mcresfile": {
+   "dir": "mcresfile",
+   "status": "current",
+   "object_exact_stored_now": 14,
+   "object_exact_final": 14,
+   "functions": 14,
+   "linked_exact_stored": 1,
+   "linked_exact_final": 1,
+   "data_exact_stored": 1,
+   "data_exact_final": 1,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "mcwindow": {
+   "dir": "mcwindow",
+   "status": "current",
+   "object_exact_stored_now": 32,
+   "object_exact_final": 32,
+   "functions": 32,
+   "linked_exact_stored": 1,
+   "linked_exact_final": 1,
+   "data_exact_stored": 3,
+   "data_exact_final": 3,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "memfile": {
+   "dir": "memfile",
+   "status": "current",
+   "object_exact_stored_now": 7,
+   "object_exact_final": 7,
+   "functions": 7,
+   "linked_exact_stored": 0,
+   "linked_exact_final": 0,
+   "data_exact_stored": null,
+   "data_exact_final": null,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "resm": {
+   "dir": "resourcemgr",
+   "status": "current",
+   "object_exact_stored_now": 41,
+   "object_exact_final": 41,
+   "functions": 41,
+   "linked_exact_stored": 8,
+   "linked_exact_final": 8,
+   "data_exact_stored": 6,
+   "data_exact_final": 6,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "sioux": {
+   "dir": "sioux",
+   "status": "current",
+   "object_exact_stored_now": 5,
+   "object_exact_final": 5,
+   "functions": 5,
+   "linked_exact_stored": 0,
+   "linked_exact_final": 0,
+   "data_exact_stored": null,
+   "data_exact_final": null,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "siouxdialog": {
+   "dir": "siouxdialog",
+   "status": "current",
+   "object_exact_stored_now": 8,
+   "object_exact_final": 8,
+   "functions": 8,
+   "linked_exact_stored": 1,
+   "linked_exact_final": 1,
+   "data_exact_stored": 2,
+   "data_exact_final": 2,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "soundplayer": {
+   "dir": "soundplayer",
+   "status": "current",
+   "object_exact_stored_now": 18,
+   "object_exact_final": 18,
+   "functions": 18,
+   "linked_exact_stored": 4,
+   "linked_exact_final": 4,
+   "data_exact_stored": 3,
+   "data_exact_final": 3,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "splash": {
+   "dir": "splash",
+   "status": "current",
+   "object_exact_stored_now": 21,
+   "object_exact_final": 21,
+   "functions": 21,
+   "linked_exact_stored": 0,
+   "linked_exact_final": 0,
+   "data_exact_stored": 3,
+   "data_exact_final": 3,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "splitdialog": {
+   "dir": "splitdialog",
+   "status": "current",
+   "object_exact_stored_now": 8,
+   "object_exact_final": 8,
+   "functions": 8,
+   "linked_exact_stored": 0,
+   "linked_exact_final": 0,
+   "data_exact_stored": null,
+   "data_exact_final": null,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "uamb": {
+   "dir": "uambit",
+   "status": "current",
+   "object_exact_stored_now": 52,
+   "object_exact_final": 52,
+   "functions": 52,
+   "linked_exact_stored": 7,
+   "linked_exact_final": 7,
+   "data_exact_stored": 6,
+   "data_exact_final": 6,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "uavy": {
+   "dir": "uarmyviews",
+   "status": "current",
+   "object_exact_stored_now": 82,
+   "object_exact_final": 82,
+   "functions": 82,
+   "linked_exact_stored": 10,
+   "linked_exact_final": 10,
+   "data_exact_stored": 17,
+   "data_exact_final": 17,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "ubehaviorclasses": {
+   "dir": "ubehaviorclasses",
+   "status": "current",
+   "object_exact_stored_now": 20,
+   "object_exact_final": 20,
+   "functions": 20,
+   "linked_exact_stored": 0,
+   "linked_exact_final": 0,
+   "data_exact_stored": 3,
+   "data_exact_final": 3,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "ubrv": {
+   "dir": "ubattlereportviews",
+   "status": "current",
+   "object_exact_stored_now": 77,
+   "object_exact_final": 77,
+   "functions": 85,
+   "linked_exact_stored": 0,
+   "linked_exact_final": 0,
+   "data_exact_stored": 14,
+   "data_exact_final": 14,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "ucb": {
+   "dir": "ucompiledbitmap",
+   "status": "current",
+   "object_exact_stored_now": 20,
+   "object_exact_final": 20,
+   "functions": 24,
+   "linked_exact_stored": 0,
+   "linked_exact_final": 0,
+   "data_exact_stored": null,
+   "data_exact_final": null,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "ucdl": {
+   "dir": "ucitydialogs",
+   "status": "stored_windows_clipped_lineage",
+   "object_exact_stored_now": 45,
+   "object_exact_final": 45,
+   "functions": 53,
+   "linked_exact_stored": 3,
+   "linked_exact_final": 3,
+   "data_exact_stored": 18,
+   "data_exact_final": 18,
+   "member_diffs": {
+    "a": 5,
+    "b": 5
+   }
+  },
+  "ucgr": {
+   "dir": "ucontrolgroup",
+   "status": "current",
+   "object_exact_stored_now": 98,
+   "object_exact_final": 98,
+   "functions": 123,
+   "linked_exact_stored": 13,
+   "linked_exact_final": 13,
+   "data_exact_stored": 11,
+   "data_exact_final": 11,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "ucityviews": {
+   "dir": "ucityviews",
+   "status": "current",
+   "object_exact_stored_now": 13,
+   "object_exact_final": 13,
+   "functions": 14,
+   "linked_exact_stored": 0,
+   "linked_exact_final": 0,
+   "data_exact_stored": 2,
+   "data_exact_final": 2,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "ucmn": {
+   "dir": "ucountrymission",
+   "status": "current",
+   "object_exact_stored_now": 28,
+   "object_exact_final": 28,
+   "functions": 31,
+   "linked_exact_stored": 2,
+   "linked_exact_final": 2,
+   "data_exact_stored": 9,
+   "data_exact_final": 9,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "ucty": {
+   "dir": "ucity",
+   "status": "current",
+   "object_exact_stored_now": 81,
+   "object_exact_final": 81,
+   "functions": 108,
+   "linked_exact_stored": 24,
+   "linked_exact_final": 24,
+   "data_exact_stored": 5,
+   "data_exact_final": 5,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "udefenseminister": {
+   "dir": "udefenseminister",
+   "status": "current",
+   "object_exact_stored_now": 50,
+   "object_exact_final": 50,
+   "functions": 50,
+   "linked_exact_stored": 0,
+   "linked_exact_final": 0,
+   "data_exact_stored": 6,
+   "data_exact_final": 6,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "udevviews": {
+   "dir": "udevviews",
+   "status": "current",
+   "object_exact_stored_now": 19,
+   "object_exact_final": 19,
+   "functions": 19,
+   "linked_exact_stored": 1,
+   "linked_exact_final": 1,
+   "data_exact_stored": 3,
+   "data_exact_final": 3,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "udip": {
+   "dir": "udiplomacymgr",
+   "status": "current",
+   "object_exact_stored_now": 73,
+   "object_exact_final": 73,
+   "functions": 102,
+   "linked_exact_stored": 13,
+   "linked_exact_final": 13,
+   "data_exact_stored": 3,
+   "data_exact_final": 3,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "udm": {
+   "dir": "udisplaymgr",
+   "status": "current",
+   "object_exact_stored_now": 38,
+   "object_exact_final": 38,
+   "functions": 38,
+   "linked_exact_stored": 2,
+   "linked_exact_final": 2,
+   "data_exact_stored": 7,
+   "data_exact_final": 7,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "ufuzzy": {
+   "dir": "ufuzzy",
+   "status": "current",
+   "object_exact_stored_now": 17,
+   "object_exact_final": 17,
+   "functions": 17,
+   "linked_exact_stored": 3,
+   "linked_exact_final": 3,
+   "data_exact_stored": 2,
+   "data_exact_final": 2,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "ugamewindow": {
+   "dir": "ugamewindow",
+   "status": "current",
+   "object_exact_stored_now": 37,
+   "object_exact_final": 37,
+   "functions": 37,
+   "linked_exact_stored": 4,
+   "linked_exact_final": 4,
+   "data_exact_stored": 3,
+   "data_exact_final": 3,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "uicon": {
+   "dir": "uicon",
+   "status": "current",
+   "object_exact_stored_now": 18,
+   "object_exact_final": 18,
+   "functions": 18,
+   "linked_exact_stored": 2,
+   "linked_exact_final": 2,
+   "data_exact_stored": 2,
+   "data_exact_final": 2,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "ulanguagemgr": {
+   "dir": "ulanguagemgr",
+   "status": "current",
+   "object_exact_stored_now": 15,
+   "object_exact_final": 15,
+   "functions": 15,
+   "linked_exact_stored": 1,
+   "linked_exact_final": 1,
+   "data_exact_stored": 5,
+   "data_exact_final": 5,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "umct": {
+   "dir": "umulticountry",
+   "status": "current",
+   "object_exact_stored_now": 80,
+   "object_exact_final": 80,
+   "functions": 80,
+   "linked_exact_stored": 28,
+   "linked_exact_final": 28,
+   "data_exact_stored": 5,
+   "data_exact_final": 5,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "umdl": {
+   "dir": "umapdlog",
+   "status": "current",
+   "object_exact_stored_now": 47,
+   "object_exact_final": 47,
+   "functions": 51,
+   "linked_exact_stored": 3,
+   "linked_exact_final": 3,
+   "data_exact_stored": 6,
+   "data_exact_final": 6,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "umin": {
+   "dir": "uminister",
+   "status": "stored_windows_clipped_lineage",
+   "object_exact_stored_now": 49,
+   "object_exact_final": 49,
+   "functions": 59,
+   "linked_exact_stored": 18,
+   "linked_exact_final": 18,
+   "data_exact_stored": 4,
+   "data_exact_final": 4,
+   "member_diffs": {
+    "a": 5,
+    "b": 5
+   }
+  },
+  "umockbattle": {
+   "dir": "umockbattle",
+   "status": "current",
+   "object_exact_stored_now": 2,
+   "object_exact_final": 2,
+   "functions": 2,
+   "linked_exact_stored": 2,
+   "linked_exact_final": 2,
+   "data_exact_stored": null,
+   "data_exact_final": null,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "umpv": {
+   "dir": "umultiplayerviews",
+   "status": "current",
+   "object_exact_stored_now": 31,
+   "object_exact_final": 31,
+   "functions": 32,
+   "linked_exact_stored": 1,
+   "linked_exact_final": 1,
+   "data_exact_stored": 7,
+   "data_exact_final": 7,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "umsn": {
+   "dir": "umission",
+   "status": "current",
+   "object_exact_stored_now": 106,
+   "object_exact_final": 106,
+   "functions": 108,
+   "linked_exact_stored": 74,
+   "linked_exact_final": 74,
+   "data_exact_stored": 2,
+   "data_exact_final": 2,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "unws": {
+   "dir": "unewspaper",
+   "status": "current",
+   "object_exact_stored_now": 73,
+   "object_exact_final": 73,
+   "functions": 75,
+   "linked_exact_stored": 9,
+   "linked_exact_final": 9,
+   "data_exact_stored": 3,
+   "data_exact_final": 3,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "uocn": {
+   "dir": "uocean",
+   "status": "stored_windows_clipped_lineage",
+   "object_exact_stored_now": 101,
+   "object_exact_final": 101,
+   "functions": 139,
+   "linked_exact_stored": 21,
+   "linked_exact_final": 21,
+   "data_exact_stored": 6,
+   "data_exact_final": 6,
+   "member_diffs": {
+    "a": 26,
+    "b": 26
+   }
+  },
+  "upageview": {
+   "dir": "upageview",
+   "status": "current",
+   "object_exact_stored_now": 47,
+   "object_exact_final": 47,
+   "functions": 47,
+   "linked_exact_stored": 13,
+   "linked_exact_final": 13,
+   "data_exact_stored": 6,
+   "data_exact_final": 6,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "upcl": {
+   "dir": "upictureclasses",
+   "status": "current",
+   "object_exact_stored_now": 49,
+   "object_exact_final": 49,
+   "functions": 49,
+   "linked_exact_stored": 3,
+   "linked_exact_final": 3,
+   "data_exact_stored": 6,
+   "data_exact_final": 6,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "uscr": {
+   "dir": "uscrollview",
+   "status": "current",
+   "object_exact_stored_now": 31,
+   "object_exact_final": 31,
+   "functions": 34,
+   "linked_exact_stored": 1,
+   "linked_exact_final": 1,
+   "data_exact_stored": 4,
+   "data_exact_final": 4,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "usim": {
+   "dir": "usimmgr",
+   "status": "stored_windows_clipped_lineage",
+   "object_exact_stored_now": 76,
+   "object_exact_final": 76,
+   "functions": 111,
+   "linked_exact_stored": 22,
+   "linked_exact_final": 22,
+   "data_exact_stored": 10,
+   "data_exact_final": 10,
+   "member_diffs": {
+    "a": 13,
+    "b": 13
+   }
+  },
+  "usoundplayer": {
+   "dir": "usoundplayer",
+   "status": "current",
+   "object_exact_stored_now": 16,
+   "object_exact_final": 16,
+   "functions": 16,
+   "linked_exact_stored": 0,
+   "linked_exact_final": 0,
+   "data_exact_stored": 3,
+   "data_exact_final": 3,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "ustatusviews": {
+   "dir": "ustatusviews",
+   "status": "current",
+   "object_exact_stored_now": 12,
+   "object_exact_final": 12,
+   "functions": 15,
+   "linked_exact_stored": 1,
+   "linked_exact_final": 1,
+   "data_exact_stored": 6,
+   "data_exact_final": 6,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "utask": {
+   "dir": "utask",
+   "status": "current",
+   "object_exact_stored_now": 41,
+   "object_exact_final": 41,
+   "functions": 41,
+   "linked_exact_stored": 8,
+   "linked_exact_final": 8,
+   "data_exact_stored": 5,
+   "data_exact_final": 5,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "utdl": {
+   "dir": "utestdialogs",
+   "status": "current",
+   "object_exact_stored_now": 43,
+   "object_exact_final": 43,
+   "functions": 43,
+   "linked_exact_stored": 1,
+   "linked_exact_final": 1,
+   "data_exact_stored": 9,
+   "data_exact_final": 9,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "ute": {
+   "dir": "utecheffects",
+   "status": "current",
+   "object_exact_stored_now": 123,
+   "object_exact_final": 123,
+   "functions": 123,
+   "linked_exact_stored": 1,
+   "linked_exact_final": 1,
+   "data_exact_stored": null,
+   "data_exact_final": null,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "utrd": {
+   "dir": "utrademgr",
+   "status": "stored_windows_clipped_lineage",
+   "object_exact_stored_now": 47,
+   "object_exact_final": 47,
+   "functions": 63,
+   "linked_exact_stored": 22,
+   "linked_exact_final": 22,
+   "data_exact_stored": 3,
+   "data_exact_final": 3,
+   "member_diffs": {
+    "a": 5,
+    "b": 5
+   }
+  },
+  "uturnsummary": {
+   "dir": "uturnsummary",
+   "status": "current",
+   "object_exact_stored_now": 16,
+   "object_exact_final": 16,
+   "functions": 16,
+   "linked_exact_stored": 1,
+   "linked_exact_final": 1,
+   "data_exact_stored": 3,
+   "data_exact_final": 3,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "utvw": {
+   "dir": "utechviews",
+   "status": "current",
+   "object_exact_stored_now": 63,
+   "object_exact_final": 63,
+   "functions": 66,
+   "linked_exact_stored": 13,
+   "linked_exact_final": 13,
+   "data_exact_stored": 9,
+   "data_exact_final": 9,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "utxc": {
+   "dir": "utextclasses",
+   "status": "current",
+   "object_exact_stored_now": 78,
+   "object_exact_final": 78,
+   "functions": 80,
+   "linked_exact_stored": 3,
+   "linked_exact_final": 3,
+   "data_exact_stored": 10,
+   "data_exact_final": 10,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "uunit": {
+   "dir": "uunit",
+   "status": "current",
+   "object_exact_stored_now": 66,
+   "object_exact_final": 66,
+   "functions": 68,
+   "linked_exact_stored": 15,
+   "linked_exact_final": 15,
+   "data_exact_stored": 12,
+   "data_exact_final": 12,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "uvmg": {
+   "dir": "uviewmgr",
+   "status": "current",
+   "object_exact_stored_now": 74,
+   "object_exact_final": 74,
+   "functions": 77,
+   "linked_exact_stored": 8,
+   "linked_exact_final": 8,
+   "data_exact_stored": 60,
+   "data_exact_final": 60,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "wam": {
+   "dir": "wassetmgr",
+   "status": "current",
+   "object_exact_stored_now": 26,
+   "object_exact_final": 26,
+   "functions": 27,
+   "linked_exact_stored": 4,
+   "linked_exact_final": 4,
+   "data_exact_stored": 21,
+   "data_exact_final": 21,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "wave": {
+   "dir": "wave",
+   "status": "current",
+   "object_exact_stored_now": 12,
+   "object_exact_final": 12,
+   "functions": 12,
+   "linked_exact_stored": 0,
+   "linked_exact_final": 0,
+   "data_exact_stored": null,
+   "data_exact_final": null,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "wblitmask": {
+   "dir": "wblitmask",
+   "status": "current",
+   "object_exact_stored_now": 6,
+   "object_exact_final": 6,
+   "functions": 6,
+   "linked_exact_stored": 0,
+   "linked_exact_final": 0,
+   "data_exact_stored": null,
+   "data_exact_final": null,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "wincd": {
+   "dir": "wincd",
+   "status": "current",
+   "object_exact_stored_now": 15,
+   "object_exact_final": 15,
+   "functions": 15,
+   "linked_exact_stored": 1,
+   "linked_exact_final": 1,
+   "data_exact_stored": 2,
+   "data_exact_final": 2,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "wmovie": {
+   "dir": "wmovie",
+   "status": "current",
+   "object_exact_stored_now": 16,
+   "object_exact_final": 16,
+   "functions": 16,
+   "linked_exact_stored": 1,
+   "linked_exact_final": 1,
+   "data_exact_stored": 1,
+   "data_exact_final": 1,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  },
+  "wsoundplayer": {
+   "dir": "wsoundplayer",
+   "status": "current",
+   "object_exact_stored_now": 20,
+   "object_exact_final": 20,
+   "functions": 20,
+   "linked_exact_stored": 7,
+   "linked_exact_final": 7,
+   "data_exact_stored": null,
+   "data_exact_final": null,
+   "member_diffs": {
+    "a": 0,
+    "b": 0
+   }
+  }
+ },
+ "classification": {
+  "a_false_exact_withdrawn": [],
+  "b_clipping_artifacts": [],
+  "c_window_restorations": [
+   {
+    "stem": "ucdl-a",
+    "member": "?CheckForOrderWarning@TProductionSliderCluster@@QAEDF@Z",
+    "size": 693,
+    "changed": {
+     "object": {
+      "compared_unmasked_bytes": [
+       516,
+       521
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "ucdl-a",
+    "member": "?SetCostIcons@TUnitBuildsCluster@@QAEXXZ",
+    "size": 1725,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       32,
+       199
+      ],
+      "equal_unmasked_bytes": [
+       21,
+       188
+      ],
+      "compared_unmasked_bytes": [
+       376,
+       1701
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "ucdl-a",
+    "member": "?TurnToPage@TCityProductionView@@QAEXW4eCityPage@1@@Z",
+    "size": 1093,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       171,
+       172
+      ],
+      "equal_unmasked_bytes": [
+       142,
+       143
+      ],
+      "compared_unmasked_bytes": [
+       888,
+       909
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "ucdl-a",
+    "member": "?SetNeedPlacards@TCityProductionView@@SAXPAVTView@@PAFD@Z",
+    "size": 1509,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       216,
+       223
+      ],
+      "equal_unmasked_bytes": [
+       182,
+       189
+      ],
+      "compared_unmasked_bytes": [
+       1212,
+       1265
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "ucdl-a",
+    "member": "?StuffValues@TCityProductionView@@UAEXPAVTCity@@PAVTWindow@@@Z",
+    "size": 6886,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       49,
+       613
+      ],
+      "equal_unmasked_bytes": [
+       31,
+       595
+      ],
+      "compared_unmasked_bytes": [
+       332,
+       6802
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "ucdl-b",
+    "member": "?CheckForOrderWarning@TProductionSliderCluster@@QAEDF@Z",
+    "size": 693,
+    "changed": {
+     "object": {
+      "compared_unmasked_bytes": [
+       516,
+       521
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "ucdl-b",
+    "member": "?SetCostIcons@TUnitBuildsCluster@@QAEXXZ",
+    "size": 1725,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       32,
+       199
+      ],
+      "equal_unmasked_bytes": [
+       21,
+       188
+      ],
+      "compared_unmasked_bytes": [
+       376,
+       1701
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "ucdl-b",
+    "member": "?TurnToPage@TCityProductionView@@QAEXW4eCityPage@1@@Z",
+    "size": 1093,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       171,
+       172
+      ],
+      "equal_unmasked_bytes": [
+       142,
+       143
+      ],
+      "compared_unmasked_bytes": [
+       888,
+       909
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "ucdl-b",
+    "member": "?SetNeedPlacards@TCityProductionView@@SAXPAVTView@@PAFD@Z",
+    "size": 1509,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       216,
+       223
+      ],
+      "equal_unmasked_bytes": [
+       182,
+       189
+      ],
+      "compared_unmasked_bytes": [
+       1212,
+       1265
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "ucdl-b",
+    "member": "?StuffValues@TCityProductionView@@UAEXPAVTCity@@PAVTWindow@@@Z",
+    "size": 6886,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       49,
+       613
+      ],
+      "equal_unmasked_bytes": [
+       31,
+       595
+      ],
+      "compared_unmasked_bytes": [
+       332,
+       6802
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "umin-a",
+    "member": "?ReadFrom@TForeignMinister@@UAEXPAVTStream@@@Z",
+    "size": 338,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       107,
+       108
+      ],
+      "equal_unmasked_bytes": [
+       106,
+       107
+      ],
+      "compared_unmasked_bytes": [
+       320,
+       322
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "umin-a",
+    "member": "?DoDevelopmentGrants@TForeignMinister@@UAEXXZ",
+    "size": 1302,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       161,
+       169
+      ],
+      "equal_unmasked_bytes": [
+       135,
+       143
+      ],
+      "compared_unmasked_bytes": [
+       1076,
+       1146
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "umin-a",
+    "member": "?DoProposeTreaties@TForeignMinister@@UAEXXZ",
+    "size": 1730,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       423,
+       428
+      ],
+      "equal_unmasked_bytes": [
+       380,
+       385
+      ],
+      "compared_unmasked_bytes": [
+       1400,
+       1450
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "umin-a",
+    "member": "?DeservesToBeEnemy@TForeignMinister@@UAEDJ@Z",
+    "size": 514,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       126,
+       127
+      ],
+      "equal_unmasked_bytes": [
+       124,
+       125
+      ],
+      "compared_unmasked_bytes": [
+       488,
+       490
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "umin-a",
+    "member": "?DoUsualSubsidyRule@TForeignMinister@@UAEXXZ",
+    "size": 3165,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       195,
+       210
+      ],
+      "equal_unmasked_bytes": [
+       153,
+       168
+      ],
+      "compared_unmasked_bytes": [
+       2608,
+       2845
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "umin-b",
+    "member": "?ReadFrom@TForeignMinister@@UAEXPAVTStream@@@Z",
+    "size": 338,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       107,
+       108
+      ],
+      "equal_unmasked_bytes": [
+       106,
+       107
+      ],
+      "compared_unmasked_bytes": [
+       320,
+       322
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "umin-b",
+    "member": "?DoDevelopmentGrants@TForeignMinister@@UAEXXZ",
+    "size": 1302,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       161,
+       169
+      ],
+      "equal_unmasked_bytes": [
+       135,
+       143
+      ],
+      "compared_unmasked_bytes": [
+       1076,
+       1146
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "umin-b",
+    "member": "?DoProposeTreaties@TForeignMinister@@UAEXXZ",
+    "size": 1730,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       423,
+       428
+      ],
+      "equal_unmasked_bytes": [
+       380,
+       385
+      ],
+      "compared_unmasked_bytes": [
+       1400,
+       1450
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "umin-b",
+    "member": "?DeservesToBeEnemy@TForeignMinister@@UAEDJ@Z",
+    "size": 514,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       126,
+       127
+      ],
+      "equal_unmasked_bytes": [
+       124,
+       125
+      ],
+      "compared_unmasked_bytes": [
+       488,
+       490
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "umin-b",
+    "member": "?DoUsualSubsidyRule@TForeignMinister@@UAEXXZ",
+    "size": 3165,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       195,
+       210
+      ],
+      "equal_unmasked_bytes": [
+       153,
+       168
+      ],
+      "compared_unmasked_bytes": [
+       2608,
+       2845
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-a",
+    "member": "??0TZone@@QAE@XZ",
+    "size": 225,
+    "changed": {
+     "object": {
+      "compared_unmasked_bytes": [
+       156,
+       157
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-a",
+    "member": "?ExposeNeighborsTo@TZone@@QAEXHVCStr255@@@Z",
+    "size": 466,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       27,
+       32
+      ],
+      "equal_unmasked_bytes": [
+       16,
+       21
+      ],
+      "compared_unmasked_bytes": [
+       364,
+       398
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-a",
+    "member": "?GetStrategicValue@TZone@@QAEJXZ",
+    "size": 325,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       6,
+       9
+      ],
+      "equal_unmasked_bytes": [
+       1,
+       4
+      ],
+      "compared_unmasked_bytes": [
+       152,
+       301
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-a",
+    "member": "?CalculateYourGeometry@TZone@@QAEXXZ",
+    "size": 217,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       4,
+       12
+      ],
+      "equal_unmasked_bytes": [
+       4,
+       12
+      ],
+      "compared_unmasked_bytes": [
+       144,
+       217
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-a",
+    "member": "?OccupyBy@TZone@@QAEXF@Z",
+    "size": 411,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       13,
+       15
+      ],
+      "equal_unmasked_bytes": [
+       11,
+       13
+      ],
+      "compared_unmasked_bytes": [
+       316,
+       359
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-a",
+    "member": "?PickIngotTileRadially@TZone@@UBEFXZ",
+    "size": 369,
+    "changed": {
+     "object": {
+      "compared_unmasked_bytes": [
+       296,
+       345
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-a",
+    "member": "?PickIngotTile@TZone@@UAEFXZ",
+    "size": 416,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       9,
+       38
+      ],
+      "equal_unmasked_bytes": [
+       5,
+       34
+      ],
+      "compared_unmasked_bytes": [
+       212,
+       388
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-a",
+    "member": "?PickPennantIngotTile@TZone@@UBEFXZ",
+    "size": 417,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       8,
+       17
+      ],
+      "equal_unmasked_bytes": [
+       6,
+       15
+      ],
+      "compared_unmasked_bytes": [
+       196,
+       389
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-a",
+    "member": "?PickAdjacentFreeTile@TZone@@UAEFF@Z",
+    "size": 382,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       4,
+       5
+      ],
+      "equal_unmasked_bytes": [
+       3,
+       4
+      ],
+      "compared_unmasked_bytes": [
+       264,
+       358
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-a",
+    "member": "?PickInvasionIngotTile@TZone@@UAEFPAUProvince@@@Z",
+    "size": 558,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       8,
+       9
+      ],
+      "equal_unmasked_bytes": [
+       8,
+       9
+      ],
+      "compared_unmasked_bytes": [
+       432,
+       510
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-a",
+    "member": "?GetNavalAuthority@TZone@@QAEXAAVCStr255@@F@Z",
+    "size": 502,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       27,
+       40
+      ],
+      "equal_unmasked_bytes": [
+       12,
+       25
+      ],
+      "compared_unmasked_bytes": [
+       240,
+       438
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-a",
+    "member": "?GetDistanceTo@TZone@@QAEFPAV1@@Z",
+    "size": 432,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       16,
+       17
+      ],
+      "equal_unmasked_bytes": [
+       9,
+       10
+      ],
+      "compared_unmasked_bytes": [
+       304,
+       352
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-a",
+    "member": "?NameThyself@TPortZone@@UAEXPADPBD@Z",
+    "size": 231,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       2,
+       11
+      ],
+      "equal_unmasked_bytes": [
+       1,
+       10
+      ],
+      "compared_unmasked_bytes": [
+       28,
+       227
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-a",
+    "member": "?CanBeTargetOf@TPortZone@@UBEDPAVTTaskForce@@@Z",
+    "size": 82,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       25,
+       26
+      ],
+      "equal_unmasked_bytes": [
+       24,
+       25
+      ],
+      "compared_unmasked_bytes": [
+       68,
+       70
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-a",
+    "member": "?PickIngotTile@TPortZone@@UAEFXZ",
+    "size": 525,
+    "changed": {
+     "object": {
+      "compared_unmasked_bytes": [
+       404,
+       481
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-a",
+    "member": "?ReadFrom@TOcean@@UAEXPAVTStream@@@Z",
+    "size": 798,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       38,
+       42
+      ],
+      "equal_unmasked_bytes": [
+       22,
+       26
+      ],
+      "compared_unmasked_bytes": [
+       640,
+       686
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-a",
+    "member": "?WriteTo@TOcean@@UAEXPAVTStream@@@Z",
+    "size": 432,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       20,
+       21
+      ],
+      "equal_unmasked_bytes": [
+       17,
+       18
+      ],
+      "compared_unmasked_bytes": [
+       372,
+       388
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-a",
+    "member": "?UpdateOccupants@TOcean@@QAEXXZ",
+    "size": 668,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       105,
+       108
+      ],
+      "equal_unmasked_bytes": [
+       88,
+       91
+      ],
+      "compared_unmasked_bytes": [
+       484,
+       560
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-a",
+    "member": "?GetZoneAt@TOcean@@QAEPAVTZone@@F_N@Z",
+    "size": 213,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       10,
+       11
+      ],
+      "equal_unmasked_bytes": [
+       6,
+       7
+      ],
+      "compared_unmasked_bytes": [
+       168,
+       189
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-a",
+    "member": "?GetRiverExit@TOcean@@QBEFFPAH@Z",
+    "size": 393,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       0,
+       21
+      ],
+      "equal_unmasked_bytes": [
+       0,
+       21
+      ],
+      "compared_unmasked_bytes": [
+       16,
+       393
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-a",
+    "member": "?RiverFlowsThroughForeigner@TOcean@@QBEDF@Z",
+    "size": 436,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       0,
+       17
+      ],
+      "equal_unmasked_bytes": [
+       0,
+       17
+      ],
+      "compared_unmasked_bytes": [
+       16,
+       436
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-a",
+    "member": "?EnumerateBeaches@TOcean@@QAEXXZ",
+    "size": 331,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       9,
+       10
+      ],
+      "equal_unmasked_bytes": [
+       9,
+       10
+      ],
+      "compared_unmasked_bytes": [
+       260,
+       319
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-a",
+    "member": "?EnumerateConnections@TOcean@@QAEXXZ",
+    "size": 580,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       15,
+       21
+      ],
+      "equal_unmasked_bytes": [
+       15,
+       21
+      ],
+      "compared_unmasked_bytes": [
+       308,
+       552
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-a",
+    "member": "?NukePort@TOcean@@QAEXF@Z",
+    "size": 114,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       76,
+       77
+      ],
+      "equal_unmasked_bytes": [
+       71,
+       72
+      ],
+      "compared_unmasked_bytes": [
+       92,
+       94
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-a",
+    "member": "?CommitForce@TOcean@@QAEXPAVTTaskForce@@@Z",
+    "size": 209,
+    "changed": {
+     "object": {
+      "compared_unmasked_bytes": [
+       172,
+       173
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-a",
+    "member": "?ForgetForce@TOcean@@QAEXPAVTTaskForce@@@Z",
+    "size": 187,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       28,
+       29
+      ],
+      "equal_unmasked_bytes": [
+       27,
+       28
+      ],
+      "compared_unmasked_bytes": [
+       144,
+       171
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-b",
+    "member": "??0TZone@@QAE@XZ",
+    "size": 225,
+    "changed": {
+     "object": {
+      "compared_unmasked_bytes": [
+       156,
+       157
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-b",
+    "member": "?ExposeNeighborsTo@TZone@@QAEXHVCStr255@@@Z",
+    "size": 466,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       27,
+       32
+      ],
+      "equal_unmasked_bytes": [
+       16,
+       21
+      ],
+      "compared_unmasked_bytes": [
+       364,
+       398
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-b",
+    "member": "?GetStrategicValue@TZone@@QAEJXZ",
+    "size": 325,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       6,
+       9
+      ],
+      "equal_unmasked_bytes": [
+       1,
+       4
+      ],
+      "compared_unmasked_bytes": [
+       152,
+       301
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-b",
+    "member": "?CalculateYourGeometry@TZone@@QAEXXZ",
+    "size": 217,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       4,
+       12
+      ],
+      "equal_unmasked_bytes": [
+       4,
+       12
+      ],
+      "compared_unmasked_bytes": [
+       144,
+       217
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-b",
+    "member": "?OccupyBy@TZone@@QAEXF@Z",
+    "size": 411,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       13,
+       15
+      ],
+      "equal_unmasked_bytes": [
+       11,
+       13
+      ],
+      "compared_unmasked_bytes": [
+       316,
+       359
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-b",
+    "member": "?PickIngotTileRadially@TZone@@UBEFXZ",
+    "size": 369,
+    "changed": {
+     "object": {
+      "compared_unmasked_bytes": [
+       296,
+       345
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-b",
+    "member": "?PickIngotTile@TZone@@UAEFXZ",
+    "size": 416,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       9,
+       38
+      ],
+      "equal_unmasked_bytes": [
+       5,
+       34
+      ],
+      "compared_unmasked_bytes": [
+       212,
+       388
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-b",
+    "member": "?PickPennantIngotTile@TZone@@UBEFXZ",
+    "size": 417,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       8,
+       17
+      ],
+      "equal_unmasked_bytes": [
+       6,
+       15
+      ],
+      "compared_unmasked_bytes": [
+       196,
+       389
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-b",
+    "member": "?PickAdjacentFreeTile@TZone@@UAEFF@Z",
+    "size": 382,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       4,
+       5
+      ],
+      "equal_unmasked_bytes": [
+       3,
+       4
+      ],
+      "compared_unmasked_bytes": [
+       264,
+       358
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-b",
+    "member": "?PickInvasionIngotTile@TZone@@UAEFPAUProvince@@@Z",
+    "size": 558,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       8,
+       9
+      ],
+      "equal_unmasked_bytes": [
+       8,
+       9
+      ],
+      "compared_unmasked_bytes": [
+       432,
+       510
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-b",
+    "member": "?GetNavalAuthority@TZone@@QAEXAAVCStr255@@F@Z",
+    "size": 502,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       27,
+       40
+      ],
+      "equal_unmasked_bytes": [
+       12,
+       25
+      ],
+      "compared_unmasked_bytes": [
+       240,
+       438
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-b",
+    "member": "?GetDistanceTo@TZone@@QAEFPAV1@@Z",
+    "size": 432,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       16,
+       17
+      ],
+      "equal_unmasked_bytes": [
+       9,
+       10
+      ],
+      "compared_unmasked_bytes": [
+       304,
+       352
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-b",
+    "member": "?NameThyself@TPortZone@@UAEXPADPBD@Z",
+    "size": 231,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       2,
+       11
+      ],
+      "equal_unmasked_bytes": [
+       1,
+       10
+      ],
+      "compared_unmasked_bytes": [
+       28,
+       227
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-b",
+    "member": "?CanBeTargetOf@TPortZone@@UBEDPAVTTaskForce@@@Z",
+    "size": 82,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       25,
+       26
+      ],
+      "equal_unmasked_bytes": [
+       24,
+       25
+      ],
+      "compared_unmasked_bytes": [
+       68,
+       70
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-b",
+    "member": "?PickIngotTile@TPortZone@@UAEFXZ",
+    "size": 525,
+    "changed": {
+     "object": {
+      "compared_unmasked_bytes": [
+       404,
+       481
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-b",
+    "member": "?ReadFrom@TOcean@@UAEXPAVTStream@@@Z",
+    "size": 798,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       38,
+       42
+      ],
+      "equal_unmasked_bytes": [
+       22,
+       26
+      ],
+      "compared_unmasked_bytes": [
+       640,
+       686
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-b",
+    "member": "?WriteTo@TOcean@@UAEXPAVTStream@@@Z",
+    "size": 432,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       20,
+       21
+      ],
+      "equal_unmasked_bytes": [
+       17,
+       18
+      ],
+      "compared_unmasked_bytes": [
+       372,
+       388
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-b",
+    "member": "?UpdateOccupants@TOcean@@QAEXXZ",
+    "size": 668,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       105,
+       108
+      ],
+      "equal_unmasked_bytes": [
+       88,
+       91
+      ],
+      "compared_unmasked_bytes": [
+       484,
+       560
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-b",
+    "member": "?GetZoneAt@TOcean@@QAEPAVTZone@@F_N@Z",
+    "size": 213,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       10,
+       11
+      ],
+      "equal_unmasked_bytes": [
+       6,
+       7
+      ],
+      "compared_unmasked_bytes": [
+       168,
+       189
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-b",
+    "member": "?GetRiverExit@TOcean@@QBEFFPAH@Z",
+    "size": 393,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       0,
+       21
+      ],
+      "equal_unmasked_bytes": [
+       0,
+       21
+      ],
+      "compared_unmasked_bytes": [
+       16,
+       393
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-b",
+    "member": "?RiverFlowsThroughForeigner@TOcean@@QBEDF@Z",
+    "size": 436,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       0,
+       17
+      ],
+      "equal_unmasked_bytes": [
+       0,
+       17
+      ],
+      "compared_unmasked_bytes": [
+       16,
+       436
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-b",
+    "member": "?EnumerateBeaches@TOcean@@QAEXXZ",
+    "size": 331,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       9,
+       10
+      ],
+      "equal_unmasked_bytes": [
+       9,
+       10
+      ],
+      "compared_unmasked_bytes": [
+       260,
+       319
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-b",
+    "member": "?EnumerateConnections@TOcean@@QAEXXZ",
+    "size": 580,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       15,
+       21
+      ],
+      "equal_unmasked_bytes": [
+       15,
+       21
+      ],
+      "compared_unmasked_bytes": [
+       308,
+       552
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-b",
+    "member": "?NukePort@TOcean@@QAEXF@Z",
+    "size": 114,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       76,
+       77
+      ],
+      "equal_unmasked_bytes": [
+       71,
+       72
+      ],
+      "compared_unmasked_bytes": [
+       92,
+       94
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-b",
+    "member": "?CommitForce@TOcean@@QAEXPAVTTaskForce@@@Z",
+    "size": 209,
+    "changed": {
+     "object": {
+      "compared_unmasked_bytes": [
+       172,
+       173
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "uocn-b",
+    "member": "?ForgetForce@TOcean@@QAEXPAVTTaskForce@@@Z",
+    "size": 187,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       28,
+       29
+      ],
+      "equal_unmasked_bytes": [
+       27,
+       28
+      ],
+      "compared_unmasked_bytes": [
+       144,
+       171
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "usim-a",
+    "member": "?ReadFrom@TSimMgr@@UAEXPAVTStream@@@Z",
+    "size": 758,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       154,
+       162
+      ],
+      "equal_unmasked_bytes": [
+       132,
+       140
+      ],
+      "compared_unmasked_bytes": [
+       616,
+       670
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "usim-a",
+    "member": "?WriteTo@TSimMgr@@UAEXPAVTStream@@@Z",
+    "size": 481,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       19,
+       29
+      ],
+      "equal_unmasked_bytes": [
+       16,
+       26
+      ],
+      "compared_unmasked_bytes": [
+       384,
+       465
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "usim-a",
+    "member": "?CreateSimObjects@TSimMgr@@QAEXD@Z",
+    "size": 809,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       66,
+       68
+      ],
+      "equal_unmasked_bytes": [
+       42,
+       44
+      ],
+      "compared_unmasked_bytes": [
+       568,
+       593
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "usim-a",
+    "member": "?CreatePlanet@TSimMgr@@QAEXDPBDD@Z",
+    "size": 551,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       43,
+       51
+      ],
+      "equal_unmasked_bytes": [
+       22,
+       30
+      ],
+      "compared_unmasked_bytes": [
+       340,
+       411
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "usim-a",
+    "member": "?CreateCountries@TSimMgr@@QAEXD@Z",
+    "size": 416,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       18,
+       20
+      ],
+      "equal_unmasked_bytes": [
+       8,
+       10
+      ],
+      "compared_unmasked_bytes": [
+       312,
+       328
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "usim-a",
+    "member": "?CreateMinor@TSimMgr@@UAEXF@Z",
+    "size": 376,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       155,
+       156
+      ],
+      "equal_unmasked_bytes": [
+       133,
+       134
+      ],
+      "compared_unmasked_bytes": [
+       264,
+       272
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "usim-a",
+    "member": "?StartNextPhase@TSimMgr@@UAEXXZ",
+    "size": 5283,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       115,
+       457
+      ],
+      "equal_unmasked_bytes": [
+       61,
+       403
+      ],
+      "compared_unmasked_bytes": [
+       1124,
+       4919
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "usim-a",
+    "member": "?DoMilitary@TSimMgr@@UAEXXZ",
+    "size": 359,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       18,
+       21
+      ],
+      "equal_unmasked_bytes": [
+       9,
+       12
+      ],
+      "compared_unmasked_bytes": [
+       232,
+       303
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "usim-a",
+    "member": "?NumToCurrency@TSimMgr@@UAEXJAAVCStr255@@@Z",
+    "size": 655,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       0,
+       33
+      ],
+      "equal_unmasked_bytes": [
+       0,
+       33
+      ],
+      "compared_unmasked_bytes": [
+       16,
+       655
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "usim-a",
+    "member": "?FormatString@TSimMgr@@QBAXAAVCStr255@@HHZZ",
+    "size": 425,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       0,
+       16
+      ],
+      "equal_unmasked_bytes": [
+       0,
+       16
+      ],
+      "compared_unmasked_bytes": [
+       16,
+       425
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "usim-a",
+    "member": "?QuitToStartupScreen@TSimMgr@@SAXH@Z",
+    "size": 533,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       82,
+       84
+      ],
+      "equal_unmasked_bytes": [
+       48,
+       50
+      ],
+      "compared_unmasked_bytes": [
+       392,
+       397
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "usim-a",
+    "member": "?NameCapitals@TSimMgr@@QAEXXZ",
+    "size": 454,
+    "changed": {
+     "object": {
+      "compared_unmasked_bytes": [
+       344,
+       350
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "usim-a",
+    "member": "?ScSetCountryName@TSimMgr@@QAEXAAPAD@Z",
+    "size": 259,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       25,
+       36
+      ],
+      "equal_unmasked_bytes": [
+       14,
+       25
+      ],
+      "compared_unmasked_bytes": [
+       108,
+       223
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "usim-b",
+    "member": "?ReadFrom@TSimMgr@@UAEXPAVTStream@@@Z",
+    "size": 758,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       154,
+       162
+      ],
+      "equal_unmasked_bytes": [
+       132,
+       140
+      ],
+      "compared_unmasked_bytes": [
+       616,
+       670
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "usim-b",
+    "member": "?WriteTo@TSimMgr@@UAEXPAVTStream@@@Z",
+    "size": 481,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       19,
+       29
+      ],
+      "equal_unmasked_bytes": [
+       16,
+       26
+      ],
+      "compared_unmasked_bytes": [
+       384,
+       465
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "usim-b",
+    "member": "?CreateSimObjects@TSimMgr@@QAEXD@Z",
+    "size": 809,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       66,
+       68
+      ],
+      "equal_unmasked_bytes": [
+       42,
+       44
+      ],
+      "compared_unmasked_bytes": [
+       568,
+       593
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "usim-b",
+    "member": "?CreatePlanet@TSimMgr@@QAEXDPBDD@Z",
+    "size": 551,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       43,
+       51
+      ],
+      "equal_unmasked_bytes": [
+       22,
+       30
+      ],
+      "compared_unmasked_bytes": [
+       340,
+       411
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "usim-b",
+    "member": "?CreateCountries@TSimMgr@@QAEXD@Z",
+    "size": 416,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       18,
+       20
+      ],
+      "equal_unmasked_bytes": [
+       8,
+       10
+      ],
+      "compared_unmasked_bytes": [
+       312,
+       328
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "usim-b",
+    "member": "?CreateMinor@TSimMgr@@UAEXF@Z",
+    "size": 376,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       155,
+       156
+      ],
+      "equal_unmasked_bytes": [
+       133,
+       134
+      ],
+      "compared_unmasked_bytes": [
+       264,
+       272
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "usim-b",
+    "member": "?StartNextPhase@TSimMgr@@UAEXXZ",
+    "size": 5283,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       115,
+       457
+      ],
+      "equal_unmasked_bytes": [
+       61,
+       403
+      ],
+      "compared_unmasked_bytes": [
+       1124,
+       4919
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "usim-b",
+    "member": "?DoMilitary@TSimMgr@@UAEXXZ",
+    "size": 359,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       18,
+       21
+      ],
+      "equal_unmasked_bytes": [
+       9,
+       12
+      ],
+      "compared_unmasked_bytes": [
+       232,
+       303
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "usim-b",
+    "member": "?NumToCurrency@TSimMgr@@UAEXJAAVCStr255@@@Z",
+    "size": 655,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       0,
+       33
+      ],
+      "equal_unmasked_bytes": [
+       0,
+       33
+      ],
+      "compared_unmasked_bytes": [
+       16,
+       655
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "usim-b",
+    "member": "?FormatString@TSimMgr@@QBAXAAVCStr255@@HHZZ",
+    "size": 425,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       0,
+       16
+      ],
+      "equal_unmasked_bytes": [
+       0,
+       16
+      ],
+      "compared_unmasked_bytes": [
+       16,
+       425
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "usim-b",
+    "member": "?QuitToStartupScreen@TSimMgr@@SAXH@Z",
+    "size": 533,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       82,
+       84
+      ],
+      "equal_unmasked_bytes": [
+       48,
+       50
+      ],
+      "compared_unmasked_bytes": [
+       392,
+       397
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "usim-b",
+    "member": "?NameCapitals@TSimMgr@@QAEXXZ",
+    "size": 454,
+    "changed": {
+     "object": {
+      "compared_unmasked_bytes": [
+       344,
+       350
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "usim-b",
+    "member": "?ScSetCountryName@TSimMgr@@QAEXAAPAD@Z",
+    "size": 259,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       25,
+       36
+      ],
+      "equal_unmasked_bytes": [
+       14,
+       25
+      ],
+      "compared_unmasked_bytes": [
+       108,
+       223
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "utrd-a",
+    "member": "?CalculateNewWorldPrices@TTradeMgr@@UAEXXZ",
+    "size": 842,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       119,
+       121
+      ],
+      "equal_unmasked_bytes": [
+       111,
+       113
+      ],
+      "compared_unmasked_bytes": [
+       608,
+       746
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "utrd-a",
+    "member": "?CalculateNewItemPrice@TTradeMgr@@UAEXF@Z",
+    "size": 443,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       12,
+       19
+      ],
+      "equal_unmasked_bytes": [
+       10,
+       17
+      ],
+      "compared_unmasked_bytes": [
+       344,
+       387
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "utrd-a",
+    "member": "?GetDealPrice@TTradeMgr@@UAEJFFFF@Z",
+    "size": 388,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       235,
+       236
+      ],
+      "equal_unmasked_bytes": [
+       227,
+       228
+      ],
+      "compared_unmasked_bytes": [
+       336,
+       340
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "utrd-a",
+    "member": "?SetDealResults@TTradeMgr@@UAEXFFFFFDD@Z",
+    "size": 505,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       119,
+       122
+      ],
+      "equal_unmasked_bytes": [
+       109,
+       112
+      ],
+      "compared_unmasked_bytes": [
+       372,
+       397
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "utrd-a",
+    "member": "?TallyTradeBids@TTradeMgr@@UAEXXZ",
+    "size": 631,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       24,
+       29
+      ],
+      "equal_unmasked_bytes": [
+       23,
+       28
+      ],
+      "compared_unmasked_bytes": [
+       500,
+       603
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "utrd-b",
+    "member": "?CalculateNewWorldPrices@TTradeMgr@@UAEXXZ",
+    "size": 842,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       119,
+       121
+      ],
+      "equal_unmasked_bytes": [
+       111,
+       113
+      ],
+      "compared_unmasked_bytes": [
+       608,
+       746
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "utrd-b",
+    "member": "?CalculateNewItemPrice@TTradeMgr@@UAEXF@Z",
+    "size": 443,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       12,
+       19
+      ],
+      "equal_unmasked_bytes": [
+       10,
+       17
+      ],
+      "compared_unmasked_bytes": [
+       344,
+       387
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "utrd-b",
+    "member": "?GetDealPrice@TTradeMgr@@UAEJFFFF@Z",
+    "size": 388,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       235,
+       236
+      ],
+      "equal_unmasked_bytes": [
+       227,
+       228
+      ],
+      "compared_unmasked_bytes": [
+       336,
+       340
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "utrd-b",
+    "member": "?SetDealResults@TTradeMgr@@UAEXFFFFFDD@Z",
+    "size": 505,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       119,
+       122
+      ],
+      "equal_unmasked_bytes": [
+       109,
+       112
+      ],
+      "compared_unmasked_bytes": [
+       372,
+       397
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   },
+   {
+    "stem": "utrd-b",
+    "member": "?TallyTradeBids@TTradeMgr@@UAEXXZ",
+    "size": 631,
+    "changed": {
+     "object": {
+      "equal_bytes": [
+       24,
+       29
+      ],
+      "equal_unmasked_bytes": [
+       23,
+       28
+      ],
+      "compared_unmasked_bytes": [
+       500,
+       603
+      ]
+     }
+    },
+    "built_stripped_new": null,
+    "target_stripped_new": null,
+    "verdict": "window restored (stored clipped-extent lineage vs final full window); member non-exact on both sides"
+   }
+  ],
+  "d_new_exact_vs_3019": [
+   {
+    "module": "udip",
+    "members": [
+     "?RemoveEmbassiesOf@TDiplomacyMgr (r13)",
+     "?IDiplomacyMgr (r15)",
+     "?GetAttackApproval@TDiplomacyMgr (r15)"
+    ]
+   },
+   {
+    "module": "utvw",
+    "members": [
+     "r3 closure (63/66 held through r4; UpdateSlot improved not closed in r4)"
+    ]
+   }
+  ],
+  "exact_members_with_built_extent_shorter_than_target": [
+   {
+    "stem": "disclaimer-a",
+    "member": "_$E128",
+    "size": 23,
+    "built_stripped": 22,
+    "target_stripped": 23
+   },
+   {
+    "stem": "incv-a",
+    "member": "_$E152",
+    "size": 23,
+    "built_stripped": 4,
+    "target_stripped": 23
+   },
+   {
+    "stem": "mapio-a",
+    "member": "_$E127",
+    "size": 23,
+    "built_stripped": 14,
+    "target_stripped": 23
+   },
+   {
+    "stem": "mcapp-a",
+    "member": "_$E132",
+    "size": 23,
+    "built_stripped": 21,
+    "target_stripped": 23
+   },
+   {
+    "stem": "mcapp-a",
+    "member": "_$E135",
+    "size": 23,
+    "built_stripped": 22,
+    "target_stripped": 23
+   },
+   {
+    "stem": "mcapp-a",
+    "member": "_$E147",
+    "size": 30,
+    "built_stripped": 13,
+    "target_stripped": 30
+   },
+   {
+    "stem": "mcappui-a",
+    "member": "_$E140",
+    "size": 26,
+    "built_stripped": 6,
+    "target_stripped": 26
+   },
+   {
+    "stem": "mcappui-a",
+    "member": "_$E147",
+    "size": 26,
+    "built_stripped": 25,
+    "target_stripped": 26
+   },
+   {
+    "stem": "mcappui-a",
+    "member": "_$E145",
+    "size": 10,
+    "built_stripped": 4,
+    "target_stripped": 10
+   },
+   {
+    "stem": "mcappui-a",
+    "member": "_$E153",
+    "size": 26,
+    "built_stripped": 25,
+    "target_stripped": 26
+   },
+   {
+    "stem": "mcappui-a",
+    "member": "_$E159",
+    "size": 13,
+    "built_stripped": 10,
+    "target_stripped": 13
+   },
+   {
+    "stem": "mcwindow-a",
+    "member": "_$E201",
+    "size": 23,
+    "built_stripped": 22,
+    "target_stripped": 23
+   },
+   {
+    "stem": "mcwindow-a",
+    "member": "_$E204",
+    "size": 23,
+    "built_stripped": 21,
+    "target_stripped": 23
+   },
+   {
+    "stem": "mcwindow-a",
+    "member": "_$E207",
+    "size": 30,
+    "built_stripped": 8,
+    "target_stripped": 30
+   },
+   {
+    "stem": "mcwindow-a",
+    "member": "_$E216",
+    "size": 30,
+    "built_stripped": 6,
+    "target_stripped": 30
+   },
+   {
+    "stem": "mcwindow-a",
+    "member": "_$E219",
+    "size": 10,
+    "built_stripped": 7,
+    "target_stripped": 10
+   },
+   {
+    "stem": "uamb-a",
+    "member": "_$E171",
+    "size": 13,
+    "built_stripped": 12,
+    "target_stripped": 13
+   },
+   {
+    "stem": "uamb-a",
+    "member": "_$E174",
+    "size": 13,
+    "built_stripped": 0,
+    "target_stripped": 13
+   },
+   {
+    "stem": "uamb-a",
+    "member": "_$E177",
+    "size": 23,
+    "built_stripped": 2,
+    "target_stripped": 23
+   },
+   {
+    "stem": "uavy-a",
+    "member": "_$E171",
+    "size": 23,
+    "built_stripped": 22,
+    "target_stripped": 23
+   },
+   {
+    "stem": "uavy-a",
+    "member": "_$E174",
+    "size": 30,
+    "built_stripped": 21,
+    "target_stripped": 30
+   },
+   {
+    "stem": "uavy-a",
+    "member": "_$E177",
+    "size": 21,
+    "built_stripped": 8,
+    "target_stripped": 21
+   },
+   {
+    "stem": "ucgr-a",
+    "member": "_$E180",
+    "size": 13,
+    "built_stripped": 0,
+    "target_stripped": 13
+   },
+   {
+    "stem": "ucgr-a",
+    "member": "_$E186",
+    "size": 23,
+    "built_stripped": 15,
+    "target_stripped": 23
+   },
+   {
+    "stem": "ucgr-a",
+    "member": "_$E189",
+    "size": 23,
+    "built_stripped": 22,
+    "target_stripped": 23
+   },
+   {
+    "stem": "ucgr-a",
+    "member": "_$E207",
+    "size": 21,
+    "built_stripped": 6,
+    "target_stripped": 21
+   },
+   {
+    "stem": "ucgr-a",
+    "member": "_$E210",
+    "size": 21,
+    "built_stripped": 0,
+    "target_stripped": 21
+   },
+   {
+    "stem": "udip-a",
+    "member": "_$E163",
+    "size": 30,
+    "built_stripped": 21,
+    "target_stripped": 30
+   },
+   {
+    "stem": "udip-a",
+    "member": "_$E169",
+    "size": 21,
+    "built_stripped": 8,
+    "target_stripped": 21
+   },
+   {
+    "stem": "uocn-a",
+    "member": "_$E168",
+    "size": 13,
+    "built_stripped": 2,
+    "target_stripped": 13
+   },
+   {
+    "stem": "uocn-a",
+    "member": "_$E171",
+    "size": 13,
+    "built_stripped": 2,
+    "target_stripped": 13
+   },
+   {
+    "stem": "uocn-a",
+    "member": "_$E174",
+    "size": 23,
+    "built_stripped": 2,
+    "target_stripped": 23
+   },
+   {
+    "stem": "uocn-a",
+    "member": "_$E177",
+    "size": 23,
+    "built_stripped": 19,
+    "target_stripped": 23
+   },
+   {
+    "stem": "uocn-a",
+    "member": "_$E180",
+    "size": 30,
+    "built_stripped": 3,
+    "target_stripped": 30
+   },
+   {
+    "stem": "uocn-a",
+    "member": "_$E183",
+    "size": 21,
+    "built_stripped": 17,
+    "target_stripped": 21
+   },
+   {
+    "stem": "uocn-a",
+    "member": "_$E186",
+    "size": 21,
+    "built_stripped": 1,
+    "target_stripped": 21
+   },
+   {
+    "stem": "uocn-a",
+    "member": "_$E189",
+    "size": 30,
+    "built_stripped": 17,
+    "target_stripped": 30
+   },
+   {
+    "stem": "uocn-a",
+    "member": "_$E192",
+    "size": 11,
+    "built_stripped": 1,
+    "target_stripped": 11
+   }
+  ]
+ },
+ "stored_current_modules": [
+  "cdplayer",
+  "chdl",
+  "dcdl",
+  "dibpalette",
+  "directplay",
+  "directshow",
+  "disclaimer",
+  "fkdl",
+  "incv",
+  "mapio",
+  "mcapp",
+  "mcappcommand",
+  "mcappui",
+  "mcos",
+  "mcresfile",
+  "mcwindow",
+  "memfile",
+  "resm",
+  "sioux",
+  "siouxdialog",
+  "soundplayer",
+  "splash",
+  "splitdialog",
+  "uamb",
+  "uavy",
+  "ubehaviorclasses",
+  "ubrv",
+  "ucb",
+  "ucgr",
+  "ucityviews",
+  "ucmn",
+  "ucty",
+  "udefenseminister",
+  "udevviews",
+  "udip",
+  "udm",
+  "ufuzzy",
+  "ugamewindow",
+  "uicon",
+  "ulanguagemgr",
+  "umct",
+  "umdl",
+  "umockbattle",
+  "umpv",
+  "umsn",
+  "unws",
+  "upageview",
+  "upcl",
+  "uscr",
+  "usoundplayer",
+  "ustatusviews",
+  "utask",
+  "utdl",
+  "ute",
+  "uturnsummary",
+  "utvw",
+  "utxc",
+  "uunit",
+  "uvmg",
+  "wam",
+  "wave",
+  "wblitmask",
+  "wincd",
+  "wmovie",
+  "wsoundplayer"
+ ],
+ "stored_clipped_lineage_modules": [
+  "ucdl",
+  "umin",
+  "uocn",
+  "usim",
+  "utrd"
+ ]
+}

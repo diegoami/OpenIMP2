@@ -1,0 +1,3578 @@
+{
+ "audit": "post-f8-global-reaudit",
+ "classification": {
+  "a_false_exact_withdrawn": "NONE - no member exact in stored evidence is non-exact under the current code with built extent < target length",
+  "b_clip_artifacts_under_current_code": "NONE between current code and the current-tool semantics; the ONLY residual fix-1 artifact is usimmgr's stored file itself (see modules_needing_regeneration)",
+  "c_window_only_vs_stored_now": [
+   {
+    "current_window": [
+     8,
+     120
+    ],
+    "honest_extent": 128,
+    "module": "mcappui",
+    "name": "?UpdateCoordinates@TView@@UAEXXZ",
+    "prefix": "mcappui",
+    "stored_window": [
+     11,
+     209
+    ],
+    "target_size": 217
+   },
+   {
+    "current_window": [
+     41,
+     276
+    ],
+    "honest_extent": 368,
+    "module": "mcappui",
+    "name": "?DoSetCursor@TView@@UAEXABVSimpleVPoint@@PAPAURegion@@@Z",
+    "prefix": "mcappui",
+    "stored_window": [
+     44,
+     294
+    ],
+    "target_size": 386
+   },
+   {
+    "current_window": [
+     16,
+     232
+    ],
+    "honest_extent": 272,
+    "module": "mcappui",
+    "name": "?Draw@TPicture@@UAEXABVVRect@@@Z",
+    "prefix": "mcappui",
+    "stored_window": [
+     21,
+     313
+    ],
+    "target_size": 353
+   },
+   {
+    "current_window": [
+     56,
+     96
+    ],
+    "honest_extent": 112,
+    "module": "mcappui",
+    "name": "?SetPictureRsrcID@TPicture@@UAEXFD@Z",
+    "prefix": "mcappui",
+    "stored_window": [
+     56,
+     102
+    ],
+    "target_size": 118
+   },
+   {
+    "current_window": [
+     181,
+     2048
+    ],
+    "honest_extent": 2304,
+    "module": "ubattlereportviews",
+    "name": "?DoPostCreate@TBattleReportView@@UAEXPAVTDocument@@@Z",
+    "prefix": "ubrv",
+    "stored_window": [
+     189,
+     2132
+    ],
+    "target_size": 2388
+   },
+   {
+    "current_window": [
+     505,
+     2268
+    ],
+    "honest_extent": 2688,
+    "module": "ubattlereportviews",
+    "name": "?DisplayBattle@TBattleReportView@@QAEXPAUBattleRecord@@@Z",
+    "prefix": "ubrv",
+    "stored_window": [
+     508,
+     2279
+    ],
+    "target_size": 2699
+   },
+   {
+    "current_window": [
+     245,
+     2284
+    ],
+    "honest_extent": 2560,
+    "module": "ubattlereportviews",
+    "name": "?InstallViews@TBatRepDetLine@@UAEXPAVTView@@AAVSimpleVPoint@@@Z",
+    "prefix": "ubrv",
+    "stored_window": [
+     259,
+     2349
+    ],
+    "target_size": 2625
+   },
+   {
+    "current_window": [
+     986,
+     1072
+    ],
+    "honest_extent": 1216,
+    "module": "ubattlereportviews",
+    "name": "?StuffValues@TBattleUnitsView@@QAEXAAUBattleRecord@@H@Z",
+    "prefix": "ubrv",
+    "stored_window": [
+     986,
+     1073
+    ],
+    "target_size": 1217
+   },
+   {
+    "current_window": [
+     282,
+     516
+    ],
+    "honest_extent": 688,
+    "module": "ucitydialogs",
+    "name": "?CheckForOrderWarning@TProductionSliderCluster@@QAEDF@Z",
+    "prefix": "ucdl",
+    "stored_window": [
+     282,
+     521
+    ],
+    "target_size": 693
+   },
+   {
+    "current_window": [
+     21,
+     376
+    ],
+    "honest_extent": 400,
+    "module": "ucitydialogs",
+    "name": "?SetCostIcons@TUnitBuildsCluster@@QAEXXZ",
+    "prefix": "ucdl",
+    "stored_window": [
+     188,
+     1701
+    ],
+    "target_size": 1725
+   },
+   {
+    "current_window": [
+     142,
+     888
+    ],
+    "honest_extent": 1072,
+    "module": "ucitydialogs",
+    "name": "?TurnToPage@TCityProductionView@@QAEXW4eCityPage@1@@Z",
+    "prefix": "ucdl",
+    "stored_window": [
+     143,
+     909
+    ],
+    "target_size": 1093
+   },
+   {
+    "current_window": [
+     182,
+     1212
+    ],
+    "honest_extent": 1456,
+    "module": "ucitydialogs",
+    "name": "?SetNeedPlacards@TCityProductionView@@SAXPAVTView@@PAFD@Z",
+    "prefix": "ucdl",
+    "stored_window": [
+     189,
+     1265
+    ],
+    "target_size": 1509
+   },
+   {
+    "current_window": [
+     31,
+     332
+    ],
+    "honest_extent": 416,
+    "module": "ucitydialogs",
+    "name": "?StuffValues@TCityProductionView@@UAEXPAVTCity@@PAVTWindow@@@Z",
+    "prefix": "ucdl",
+    "stored_window": [
+     595,
+     6802
+    ],
+    "target_size": 6886
+   },
+   {
+    "current_window": [
+     15,
+     148
+    ],
+    "honest_extent": 192,
+    "module": "ucontrolgroup",
+    "name": "?SetAutoButtonState@@YAXDPAVTView@@D@Z",
+    "prefix": "ucgr",
+    "stored_window": [
+     59,
+     579
+    ],
+    "target_size": 623
+   },
+   {
+    "current_window": [
+     14,
+     148
+    ],
+    "honest_extent": 192,
+    "module": "ucontrolgroup",
+    "name": "?SetAutoButtonDisabled@@YAXPAVTView@@D@Z",
+    "prefix": "ucgr",
+    "stored_window": [
+     43,
+     404
+    ],
+    "target_size": 448
+   },
+   {
+    "current_window": [
+     82,
+     440
+    ],
+    "honest_extent": 464,
+    "module": "ucontrolgroup",
+    "name": "?DoMouseCommand@TControlGroup@@UAEXAAVSimpleVPoint@@PAVTToolboxEvent@@VCPoint@@@Z",
+    "prefix": "ucgr",
+    "stored_window": [
+     83,
+     444
+    ],
+    "target_size": 468
+   },
+   {
+    "current_window": [
+     1,
+     20
+    ],
+    "honest_extent": 32,
+    "module": "ucontrolgroup",
+    "name": "?DoEvent@TTransportAutoButton@@UAEXJPAVTEventHandler@@PAVTEvent@@@Z",
+    "prefix": "ucgr",
+    "stored_window": [
+     53,
+     498
+    ],
+    "target_size": 510
+   },
+   {
+    "current_window": [
+     19,
+     136
+    ],
+    "honest_extent": 176,
+    "module": "ucontrolgroup",
+    "name": "?Initialize@TTransportControlGroup@@UAEXH@Z",
+    "prefix": "ucgr",
+    "stored_window": [
+     142,
+     1487
+    ],
+    "target_size": 1527
+   },
+   {
+    "current_window": [
+     116,
+     204
+    ],
+    "honest_extent": 272,
+    "module": "ucontrolgroup",
+    "name": "?SetOrder@TTransportControlGroup@@UAEXFD@Z",
+    "prefix": "ucgr",
+    "stored_window": [
+     117,
+     216
+    ],
+    "target_size": 284
+   },
+   {
+    "current_window": [
+     21,
+     160
+    ],
+    "honest_extent": 208,
+    "module": "ucontrolgroup",
+    "name": "?Initialize@TProductionControlGroup@@UAEXHPAVTCity@@@Z",
+    "prefix": "ucgr",
+    "stored_window": [
+     210,
+     1908
+    ],
+    "target_size": 1956
+   },
+   {
+    "current_window": [
+     9,
+     80
+    ],
+    "honest_extent": 112,
+    "module": "ucontrolgroup",
+    "name": "?CheckForOrderWarning@TProductionControlGroup@@IAEDFD@Z",
+    "prefix": "ucgr",
+    "stored_window": [
+     52,
+     500
+    ],
+    "target_size": 532
+   },
+   {
+    "current_window": [
+     1,
+     12
+    ],
+    "honest_extent": 16,
+    "module": "ucontrolgroup",
+    "name": "?Draw@TProductionControlGroup@@UAEXABVVRect@@@Z",
+    "prefix": "ucgr",
+    "stored_window": [
+     64,
+     570
+    ],
+    "target_size": 574
+   },
+   {
+    "current_window": [
+     16,
+     144
+    ],
+    "honest_extent": 192,
+    "module": "ucontrolgroup",
+    "name": "?Initialize@TTrainingControlGroup@@UAEXHPAVTCity@@@Z",
+    "prefix": "ucgr",
+    "stored_window": [
+     147,
+     1224
+    ],
+    "target_size": 1272
+   },
+   {
+    "current_window": [
+     22,
+     108
+    ],
+    "honest_extent": 112,
+    "module": "ucontrolgroup",
+    "name": "?ViewEnable@TControlGroupButton@@UAEXDD@Z",
+    "prefix": "ucgr",
+    "stored_window": [
+     23,
+     111
+    ],
+    "target_size": 115
+   },
+   {
+    "current_window": [
+     155,
+     332
+    ],
+    "honest_extent": 384,
+    "module": "ucontrolgroup",
+    "name": "?DoEvent@TTechControlGroup@@UAEXJPAVTEventHandler@@PAVTEvent@@@Z",
+    "prefix": "ucgr",
+    "stored_window": [
+     156,
+     358
+    ],
+    "target_size": 410
+   },
+   {
+    "current_window": [
+     4,
+     80
+    ],
+    "honest_extent": 80,
+    "module": "ucity",
+    "name": "?TransferWorst@TLaborPool@@QAEFPAV1@F@Z",
+    "prefix": "ucty",
+    "stored_window": [
+     5,
+     98
+    ],
+    "target_size": 98
+   },
+   {
+    "current_window": [
+     75,
+     616
+    ],
+    "honest_extent": 704,
+    "module": "ucity",
+    "name": "?ICity@TCity@@QAEXPAVTGreatPower@@@Z",
+    "prefix": "ucty",
+    "stored_window": [
+     79,
+     651
+    ],
+    "target_size": 739
+   },
+   {
+    "current_window": [
+     25,
+     168
+    ],
+    "honest_extent": 192,
+    "module": "ucity",
+    "name": "?CreateShips@TCity@@QAEXFF@Z",
+    "prefix": "ucty",
+    "stored_window": [
+     26,
+     175
+    ],
+    "target_size": 199
+   },
+   {
+    "current_window": [
+     18,
+     120
+    ],
+    "honest_extent": 128,
+    "module": "ucity",
+    "name": "?AddTransportedItems@TCity@@UAEXXZ",
+    "prefix": "ucty",
+    "stored_window": [
+     18,
+     122
+    ],
+    "target_size": 130
+   },
+   {
+    "current_window": [
+     16,
+     244
+    ],
+    "honest_extent": 288,
+    "module": "ucity",
+    "name": "?GetProductCost@TCity@@QAEFFFF@Z",
+    "prefix": "ucty",
+    "stored_window": [
+     16,
+     263
+    ],
+    "target_size": 307
+   },
+   {
+    "current_window": [
+     130,
+     236
+    ],
+    "honest_extent": 256,
+    "module": "ucity",
+    "name": "?GetAvailableCost@TCity@@QAEJF@Z",
+    "prefix": "ucty",
+    "stored_window": [
+     131,
+     239
+    ],
+    "target_size": 259
+   },
+   {
+    "current_window": [
+     39,
+     188
+    ],
+    "honest_extent": 192,
+    "module": "ucity",
+    "name": "?DeductCost@TCity@@QAEXFJ@Z",
+    "prefix": "ucty",
+    "stored_window": [
+     41,
+     210
+    ],
+    "target_size": 214
+   },
+   {
+    "current_window": [
+     24,
+     520
+    ],
+    "honest_extent": 560,
+    "module": "ucity",
+    "name": "?TryToUseFreeStuff@TCity@@QAEXXZ",
+    "prefix": "ucty",
+    "stored_window": [
+     25,
+     523
+    ],
+    "target_size": 563
+   },
+   {
+    "current_window": [
+     125,
+     1712
+    ],
+    "honest_extent": 1776,
+    "module": "ucity",
+    "name": "?CalculateEat@TCity@@QAEDQAF0000G@Z",
+    "prefix": "ucty",
+    "stored_window": [
+     126,
+     1715
+    ],
+    "target_size": 1779
+   },
+   {
+    "current_window": [
+     111,
+     848
+    ],
+    "honest_extent": 976,
+    "module": "ucity",
+    "name": "?Eat@TCity@@AAEXXZ",
+    "prefix": "ucty",
+    "stored_window": [
+     116,
+     866
+    ],
+    "target_size": 994
+   },
+   {
+    "current_window": [
+     3,
+     120
+    ],
+    "honest_extent": 128,
+    "module": "ucity",
+    "name": "?PredictedNeeds@TPopulationMgr@@QAEPAFXZ",
+    "prefix": "ucty",
+    "stored_window": [
+     3,
+     123
+    ],
+    "target_size": 131
+   },
+   {
+    "current_window": [
+     23,
+     140
+    ],
+    "honest_extent": 160,
+    "module": "ucity",
+    "name": "?SetQuantity@TProductionOrder@@QAEDF@Z",
+    "prefix": "ucty",
+    "stored_window": [
+     24,
+     147
+    ],
+    "target_size": 167
+   },
+   {
+    "current_window": [
+     23,
+     128
+    ],
+    "honest_extent": 144,
+    "module": "ucity",
+    "name": "?GetCost@TProductionOrder@@QAEJF@Z",
+    "prefix": "ucty",
+    "stored_window": [
+     24,
+     144
+    ],
+    "target_size": 160
+   },
+   {
+    "current_window": [
+     106,
+     320
+    ],
+    "honest_extent": 336,
+    "module": "uminister",
+    "name": "?ReadFrom@TForeignMinister@@UAEXPAVTStream@@@Z",
+    "prefix": "umin",
+    "stored_window": [
+     107,
+     322
+    ],
+    "target_size": 338
+   },
+   {
+    "current_window": [
+     103,
+     1012
+    ],
+    "honest_extent": 1168,
+    "module": "uminister",
+    "name": "?DoDevelopmentGrants@TForeignMinister@@UAEXXZ",
+    "prefix": "umin",
+    "stored_window": [
+     116,
+     1146
+    ],
+    "target_size": 1302
+   },
+   {
+    "current_window": [
+     297,
+     1380
+    ],
+    "honest_extent": 1664,
+    "module": "uminister",
+    "name": "?DoProposeTreaties@TForeignMinister@@UAEXXZ",
+    "prefix": "umin",
+    "stored_window": [
+     303,
+     1446
+    ],
+    "target_size": 1730
+   },
+   {
+    "current_window": [
+     124,
+     488
+    ],
+    "honest_extent": 512,
+    "module": "uminister",
+    "name": "?DeservesToBeEnemy@TForeignMinister@@UAEDJ@Z",
+    "prefix": "umin",
+    "stored_window": [
+     125,
+     490
+    ],
+    "target_size": 514
+   },
+   {
+    "current_window": [
+     153,
+     2608
+    ],
+    "honest_extent": 2928,
+    "module": "uminister",
+    "name": "?DoUsualSubsidyRule@TForeignMinister@@UAEXXZ",
+    "prefix": "umin",
+    "stored_window": [
+     168,
+     2845
+    ],
+    "target_size": 3165
+   },
+   {
+    "current_window": [
+     249,
+     636
+    ],
+    "honest_extent": 720,
+    "module": "unewspaper",
+    "name": "?ProcessWorldNews@TNewsMgr@@IAEDAAVCStr255@@0AAF@Z",
+    "prefix": "unws",
+    "stored_window": [
+     249,
+     643
+    ],
+    "target_size": 727
+   },
+   {
+    "current_window": [
+     471,
+     568
+    ],
+    "honest_extent": 608,
+    "module": "uscrollview",
+    "name": "?TrackMouse@TScrollBarView@@UAEXW4TrackPhase@@AAVSimpleVPoint@@11D@Z",
+    "prefix": "uscr",
+    "stored_window": [
+     471,
+     570
+    ],
+    "target_size": 610
+   },
+   {
+    "current_window": [
+     61,
+     1124
+    ],
+    "honest_extent": 1488,
+    "module": "usimmgr",
+    "name": "?StartNextPhase@TSimMgr@@UAEXXZ",
+    "prefix": "usim",
+    "stored_window": [
+     21,
+     85
+    ],
+    "target_size": 5283
+   },
+   {
+    "current_window": [
+     111,
+     608
+    ],
+    "honest_extent": 704,
+    "module": "utrademgr",
+    "name": "?CalculateNewWorldPrices@TTradeMgr@@UAEXXZ",
+    "prefix": "utrd",
+    "stored_window": [
+     113,
+     746
+    ],
+    "target_size": 842
+   },
+   {
+    "current_window": [
+     10,
+     344
+    ],
+    "honest_extent": 400,
+    "module": "utrademgr",
+    "name": "?CalculateNewItemPrice@TTradeMgr@@UAEXF@Z",
+    "prefix": "utrd",
+    "stored_window": [
+     17,
+     387
+    ],
+    "target_size": 443
+   },
+   {
+    "current_window": [
+     227,
+     336
+    ],
+    "honest_extent": 384,
+    "module": "utrademgr",
+    "name": "?GetDealPrice@TTradeMgr@@UAEJFFFF@Z",
+    "prefix": "utrd",
+    "stored_window": [
+     228,
+     340
+    ],
+    "target_size": 388
+   },
+   {
+    "current_window": [
+     109,
+     372
+    ],
+    "honest_extent": 480,
+    "module": "utrademgr",
+    "name": "?SetDealResults@TTradeMgr@@UAEXFFFFFDD@Z",
+    "prefix": "utrd",
+    "stored_window": [
+     112,
+     397
+    ],
+    "target_size": 505
+   },
+   {
+    "current_window": [
+     23,
+     500
+    ],
+    "honest_extent": 528,
+    "module": "utrademgr",
+    "name": "?TallyTradeBids@TTradeMgr@@UAEXXZ",
+    "prefix": "utrd",
+    "stored_window": [
+     28,
+     603
+    ],
+    "target_size": 631
+   }
+  ],
+  "d_new_exact_vs_stored_now": [
+   {
+    "current_window": [
+     123,
+     123
+    ],
+    "honest_extent": 176,
+    "module": "usimmgr",
+    "name": "?EnterOptionalPhase@TSimMgr@@UAEXW4eGamePhaseNewStyle@@@Z",
+    "prefix": "usim",
+    "stored_window": [
+     99,
+     99
+    ],
+    "target_size": 139
+   }
+  ],
+  "fix1_spurious_withdrawals_restored": [
+   {
+    "current_window": [
+     75,
+     75
+    ],
+    "fix1_window": [
+     46,
+     46
+    ],
+    "module": "deconsoledlg",
+    "name": "?OnCommand@CDeConsoleDlg@@MAEHIJ@Z",
+    "prefix": "dcdl",
+    "stored_inventory_window": null,
+    "target_size": 91
+   },
+   {
+    "current_window": [
+     1929,
+     1929
+    ],
+    "fix1_window": [
+     1408,
+     1408
+    ],
+    "module": "deconsoledlg",
+    "name": "?LoadSave@CDeConsoleDlg@@QAEX_N@Z",
+    "prefix": "dcdl",
+    "stored_inventory_window": null,
+    "target_size": 2653
+   },
+   {
+    "current_window": [
+     634,
+     634
+    ],
+    "fix1_window": [
+     393,
+     393
+    ],
+    "module": "deconsoledlg",
+    "name": "?OnChar@CLoudEdit@@IAEXIII@Z",
+    "prefix": "dcdl",
+    "stored_inventory_window": null,
+    "target_size": 810
+   },
+   {
+    "current_window": [
+     141,
+     141
+    ],
+    "fix1_window": [
+     22,
+     22
+    ],
+    "module": "includeview",
+    "name": "?OnKeyDown@CIncludeView@@IAEXIII@Z",
+    "prefix": "incv",
+    "stored_inventory_window": null,
+    "target_size": 181
+   },
+   {
+    "current_window": [
+     432,
+     432
+    ],
+    "fix1_window": [
+     83,
+     83
+    ],
+    "module": "mcwindow",
+    "name": "??0CMcWindow@@QAE@PAVTWindow@@@Z",
+    "prefix": "mcwindow",
+    "stored_inventory_window": null,
+    "target_size": 544
+   },
+   {
+    "current_window": [
+     116,
+     116
+    ],
+    "fix1_window": [
+     20,
+     20
+    ],
+    "module": "mcwindow",
+    "name": "?OnMac@CMcWindow@@IAEJIJ@Z",
+    "prefix": "mcwindow",
+    "stored_inventory_window": null,
+    "target_size": 164
+   },
+   {
+    "current_window": [
+     735,
+     735
+    ],
+    "fix1_window": [
+     602,
+     602
+    ],
+    "module": "uambit",
+    "name": "?DoRead@TAmbitFileBasedDocument@@UAEXPAVTFile@@D@Z",
+    "prefix": "uamb",
+    "stored_inventory_window": null,
+    "target_size": 1023
+   },
+   {
+    "current_window": [
+     706,
+     706
+    ],
+    "fix1_window": [
+     189,
+     189
+    ],
+    "module": "uarmyviews",
+    "name": "?IMiniCivView@TMiniCivView@@QAEXPAVTView@@ABVSimpleVPoint@@1PAVTCivUnit@@@Z",
+    "prefix": "uavy",
+    "stored_inventory_window": null,
+    "target_size": 894
+   },
+   {
+    "current_window": [
+     63,
+     63
+    ],
+    "fix1_window": [
+     39,
+     39
+    ],
+    "module": "uarmyviews",
+    "name": "?GetUnitTypeImageID@@YAFFD@Z",
+    "prefix": "uavy",
+    "stored_inventory_window": null,
+    "target_size": 71
+   },
+   {
+    "current_window": [
+     64,
+     64
+    ],
+    "fix1_window": [
+     38,
+     38
+    ],
+    "module": "udiplomacymgr",
+    "name": "?GetTreatyStatusText@TDiplomacyMgr@@QAEXFFAAVCStr255@@@Z",
+    "prefix": "udip",
+    "stored_inventory_window": null,
+    "target_size": 72
+   },
+   {
+    "current_window": [
+     63,
+     63
+    ],
+    "fix1_window": [
+     15,
+     15
+    ],
+    "module": "udiplomacymgr",
+    "name": "?GetNotchRange@TDiplomacyMgr@@QAEFF@Z",
+    "prefix": "udip",
+    "stored_inventory_window": null,
+    "target_size": 67
+   },
+   {
+    "current_window": [
+     113,
+     113
+    ],
+    "fix1_window": [
+     15,
+     15
+    ],
+    "module": "udiplomacymgr",
+    "name": "?GetRelationshipInNotch@TDiplomacyMgr@@QAEFFF@Z",
+    "prefix": "udip",
+    "stored_inventory_window": null,
+    "target_size": 117
+   },
+   {
+    "current_window": [
+     890,
+     890
+    ],
+    "fix1_window": [
+     362,
+     362
+    ],
+    "module": "ugamewindow",
+    "name": "?DoKeyEvent@TGameWindow@@UAEXPAVTToolboxEvent@@@Z",
+    "prefix": "ugamewindow",
+    "stored_inventory_window": null,
+    "target_size": 1018
+   },
+   {
+    "current_window": [
+     632,
+     632
+    ],
+    "fix1_window": [
+     342,
+     342
+    ],
+    "module": "ulanguagemgr",
+    "name": "?ReadPrepLUT@TLanguageMgr@@IAEDPBDK@Z",
+    "prefix": "ulanguagemgr",
+    "stored_inventory_window": null,
+    "target_size": 796
+   },
+   {
+    "current_window": [
+     360,
+     360
+    ],
+    "fix1_window": [
+     84,
+     84
+    ],
+    "module": "umapdlog",
+    "name": "?NormalClick@TMapEditView@@UAEXFF@Z",
+    "prefix": "umdl",
+    "stored_inventory_window": null,
+    "target_size": 412
+   },
+   {
+    "current_window": [
+     159,
+     159
+    ],
+    "fix1_window": [
+     31,
+     31
+    ],
+    "module": "umapdlog",
+    "name": "?DoKeyEvent@TMapEditView@@UAEXPAVTToolboxEvent@@@Z",
+    "prefix": "umdl",
+    "stored_inventory_window": null,
+    "target_size": 175
+   },
+   {
+    "current_window": [
+     238,
+     238
+    ],
+    "fix1_window": [
+     78,
+     78
+    ],
+    "module": "uminister",
+    "name": "?ReplyToDiplomacyOffers@TForeignMinister@@UAEXF@Z",
+    "prefix": "umin",
+    "stored_inventory_window": null,
+    "target_size": 266
+   },
+   {
+    "current_window": [
+     406,
+     406
+    ],
+    "fix1_window": [
+     81,
+     81
+    ],
+    "module": "unewspaper",
+    "name": "?PostRejectionEvent@TNewsMgr@@IAEXFFF@Z",
+    "prefix": "unws",
+    "stored_inventory_window": null,
+    "target_size": 538
+   },
+   {
+    "current_window": [
+     815,
+     815
+    ],
+    "fix1_window": [
+     135,
+     135
+    ],
+    "module": "unewspaper",
+    "name": "?PostROREvent@TNewsMgr@@IAEXFFJ@Z",
+    "prefix": "unws",
+    "stored_inventory_window": null,
+    "target_size": 1131
+   },
+   {
+    "current_window": [
+     500,
+     500
+    ],
+    "fix1_window": [
+     81,
+     81
+    ],
+    "module": "unewspaper",
+    "name": "?PostImportantEvent@TNewsMgr@@QAEXFFFJD@Z",
+    "prefix": "unws",
+    "stored_inventory_window": null,
+    "target_size": 612
+   },
+   {
+    "current_window": [
+     129,
+     129
+    ],
+    "fix1_window": [
+     14,
+     145
+    ],
+    "module": "uocean",
+    "name": "?NameSeasAtRandom@TOcean@@QAEXXZ",
+    "prefix": "uocn",
+    "stored_inventory_window": null,
+    "target_size": 169
+   },
+   {
+    "current_window": [
+     159,
+     159
+    ],
+    "fix1_window": [
+     14,
+     159
+    ],
+    "module": "uocean",
+    "name": "?Add@?$set@PAVTZone@@@@UAEABQAVTZone@@PAV2@@Z",
+    "prefix": "uocn",
+    "stored_inventory_window": null,
+    "target_size": 167
+   },
+   {
+    "current_window": [
+     159,
+     159
+    ],
+    "fix1_window": [
+     14,
+     159
+    ],
+    "module": "uocean",
+    "name": "?Add@?$set@PAUProvince@@@@UAEABQAUProvince@@PAU2@@Z",
+    "prefix": "uocn",
+    "stored_inventory_window": null,
+    "target_size": 167
+   },
+   {
+    "current_window": [
+     65,
+     65
+    ],
+    "fix1_window": [
+     17,
+     17
+    ],
+    "module": "uscrollview",
+    "name": "?ScrollOnce@TScrollView@@QAEXH@Z",
+    "prefix": "uscr",
+    "stored_inventory_window": null,
+    "target_size": 85
+   },
+   {
+    "current_window": [
+     66,
+     66
+    ],
+    "fix1_window": [
+     17,
+     17
+    ],
+    "module": "uscrollview",
+    "name": "?ScrollPage@TScrollView@@QAEXH@Z",
+    "prefix": "uscr",
+    "stored_inventory_window": null,
+    "target_size": 86
+   },
+   {
+    "current_window": [
+     123,
+     123
+    ],
+    "fix1_window": [
+     99,
+     99
+    ],
+    "module": "usimmgr",
+    "name": "?EnterOptionalPhase@TSimMgr@@UAEXW4eGamePhaseNewStyle@@@Z",
+    "prefix": "usim",
+    "stored_inventory_window": null,
+    "target_size": 139
+   },
+   {
+    "current_window": [
+     312,
+     312
+    ],
+    "fix1_window": [
+     23,
+     23
+    ],
+    "module": "usoundplayer",
+    "name": "?GetNextMusicTrack@TSoundPlayer@@IAEHXZ",
+    "prefix": "usoundplayer",
+    "stored_inventory_window": null,
+    "target_size": 332
+   },
+   {
+    "current_window": [
+     57,
+     57
+    ],
+    "fix1_window": [
+     21,
+     21
+    ],
+    "module": "uunit",
+    "name": "?ClearOrders@TCivUnit@@UAEXXZ",
+    "prefix": "uunit",
+    "stored_inventory_window": null,
+    "target_size": 73
+   },
+   {
+    "current_window": [
+     562,
+     562
+    ],
+    "fix1_window": [
+     38,
+     38
+    ],
+    "module": "uviewmgr",
+    "name": "?GetColor@TViewMgr@@QAEFF@Z",
+    "prefix": "uvmg",
+    "stored_inventory_window": null,
+    "target_size": 578
+   },
+   {
+    "current_window": [
+     35,
+     35
+    ],
+    "fix1_window": [
+     20,
+     20
+    ],
+    "module": "uviewmgr",
+    "name": "?SelectMinister@TViewMgr@@UAEFXZ",
+    "prefix": "uvmg",
+    "stored_inventory_window": null,
+    "target_size": 47
+   }
+  ]
+ },
+ "concurrency_note": "The main session regenerated evidence for uocean (11:03) and udiplomacymgr (11:10) with the current tool while the audit ran; both were re-read and are folded as externally corrected. usimmgr's stored file (10:46) still carries post-fix-1-only numbers. Note: uocean's file mtime (11:03) precedes the tools/coff.py save time (11:05), but its content was verified per-member equivalent to the current tool (and to the independent rule); the per-module stored_now_lineage field is mtime-derived and labels uocean 'post-fix-1-only' for that reason.",
+ "externally_corrected_during_audit": [
+  {
+   "members": [
+    "?NameSeasAtRandom@TOcean@@QAEXXZ",
+    "?Add@?$set@PAVTZone@@@@UAEABQAVTZone@@PAV2@@Z",
+    "?Add@?$set@PAUProvince@@@@UAEABQAUProvince@@PAU2@@Z"
+   ],
+   "module": "uocean",
+   "net_vs_pre_f8_headline": "+3 (first-time exact; their windows were clipped in all earlier tool lineages)",
+   "prefix": "uocn",
+   "stored_now": 101
+  },
+  {
+   "members_restored": [
+    "?GetTreatyStatusText@TDiplomacyMgr@@QAEXFFAAVCStr255@@@Z",
+    "?GetNotchRange@TDiplomacyMgr@@QAEFF@Z",
+    "?GetRelationshipInNotch@TDiplomacyMgr@@QAEFFF@Z"
+   ],
+   "module": "udiplomacymgr",
+   "net_vs_pre_f8_headline": "0 (the stored file already held 70 before the audit; a transient fix-1-only regeneration during the audit measured 67 and the 11:10 regeneration with the current tool restored 70)",
+   "prefix": "udip",
+   "stored_now": 70
+  }
+ ],
+ "generated_utc": "2027-01-01 10:19:33",
+ "global": {
+  "corrected_headline": "3019 / 3282 code members exact outside relocations (70 modules, build-a; build-b agrees)",
+  "current_measure_a": 3019,
+  "fix1_only_measure_a": 2989,
+  "functions": 3282,
+  "honest_rule_a": 3019,
+  "stored_inventory_snapshot_a": 3015,
+  "stored_now_a": 3018,
+  "stored_pre_f8_headline_a": 3016
+ },
+ "method": "Re-ran tools/module_evidence.py (measurement step only, no rebuilds) against each module's existing canonical build-a/build-b artifacts with the stored evidence's pad, writing to scratch only; independently recomputed every object-side row with a scratch function-symbol-extent rule (next COFF type-0x20 symbol or section end); diffed stored vs fix-1-only vs current per member; classified per the main session's guide.",
+ "modules": {
+  "cdplayer": {
+   "b_view_current_measure": 12,
+   "current_measure": 12,
+   "diffs_vs_stored_now": [],
+   "dir": "cdplayer",
+   "fix1_only_measure": 12,
+   "functions": 12,
+   "honest_rule": 12,
+   "linked_exact_current": 0,
+   "linked_exact_stored_now": 0,
+   "pad": 16,
+   "stored_inventory_snapshot": 12,
+   "stored_now": 12,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-28 13:36:40"
+  },
+  "chdl": {
+   "b_view_current_measure": 62,
+   "current_measure": 62,
+   "diffs_vs_stored_now": [],
+   "dir": "cheatdialogs",
+   "fix1_only_measure": 62,
+   "functions": 62,
+   "honest_rule": 62,
+   "linked_exact_current": 3,
+   "linked_exact_stored_now": 3,
+   "pad": 16,
+   "stored_inventory_snapshot": 62,
+   "stored_now": 62,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-29 10:07:55"
+  },
+  "dcdl": {
+   "b_view_current_measure": 53,
+   "current_measure": 53,
+   "diffs_vs_stored_now": [],
+   "dir": "deconsoledlg",
+   "fix1_only_measure": 50,
+   "functions": 55,
+   "honest_rule": 53,
+   "linked_exact_current": 5,
+   "linked_exact_stored_now": 5,
+   "pad": 16,
+   "stored_inventory_snapshot": 53,
+   "stored_now": 53,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-31 11:39:07"
+  },
+  "dibpalette": {
+   "b_view_current_measure": 16,
+   "current_measure": 16,
+   "diffs_vs_stored_now": [],
+   "dir": "dibpalette",
+   "fix1_only_measure": 16,
+   "functions": 16,
+   "honest_rule": 16,
+   "linked_exact_current": 0,
+   "linked_exact_stored_now": 0,
+   "pad": 16,
+   "stored_inventory_snapshot": 16,
+   "stored_now": 16,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-28 19:33:36"
+  },
+  "directplay": {
+   "b_view_current_measure": 32,
+   "current_measure": 32,
+   "diffs_vs_stored_now": [],
+   "dir": "directplay",
+   "fix1_only_measure": 32,
+   "functions": 32,
+   "honest_rule": 32,
+   "linked_exact_current": 6,
+   "linked_exact_stored_now": 6,
+   "pad": 16,
+   "stored_inventory_snapshot": 32,
+   "stored_now": 32,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-28 21:54:59"
+  },
+  "directshow": {
+   "b_view_current_measure": 7,
+   "current_measure": 7,
+   "diffs_vs_stored_now": [],
+   "dir": "directshow",
+   "fix1_only_measure": 7,
+   "functions": 7,
+   "honest_rule": 7,
+   "linked_exact_current": 0,
+   "linked_exact_stored_now": 0,
+   "pad": 16,
+   "stored_inventory_snapshot": 7,
+   "stored_now": 7,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-28 18:25:21"
+  },
+  "disclaimer": {
+   "b_view_current_measure": 14,
+   "current_measure": 14,
+   "diffs_vs_stored_now": [],
+   "dir": "disclaimer",
+   "fix1_only_measure": 14,
+   "functions": 14,
+   "honest_rule": 14,
+   "linked_exact_current": 1,
+   "linked_exact_stored_now": 1,
+   "pad": 16,
+   "stored_inventory_snapshot": 14,
+   "stored_now": 14,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-28 14:03:37"
+  },
+  "fkdl": {
+   "b_view_current_measure": 67,
+   "current_measure": 67,
+   "diffs_vs_stored_now": [],
+   "dir": "fakedialogs",
+   "fix1_only_measure": 67,
+   "functions": 67,
+   "honest_rule": 67,
+   "linked_exact_current": 10,
+   "linked_exact_stored_now": 10,
+   "pad": 16,
+   "stored_inventory_snapshot": 67,
+   "stored_now": 67,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-29 09:36:34"
+  },
+  "incv": {
+   "b_view_current_measure": 67,
+   "current_measure": 67,
+   "diffs_vs_stored_now": [],
+   "dir": "includeview",
+   "fix1_only_measure": 66,
+   "functions": 69,
+   "honest_rule": 67,
+   "linked_exact_current": 6,
+   "linked_exact_stored_now": 6,
+   "pad": 16,
+   "stored_inventory_snapshot": 67,
+   "stored_now": 67,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-31 10:19:04"
+  },
+  "mapio": {
+   "b_view_current_measure": 10,
+   "current_measure": 10,
+   "diffs_vs_stored_now": [],
+   "dir": "mapio",
+   "fix1_only_measure": 10,
+   "functions": 11,
+   "honest_rule": 10,
+   "linked_exact_current": 0,
+   "linked_exact_stored_now": 0,
+   "pad": 16,
+   "stored_inventory_snapshot": 10,
+   "stored_now": 10,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-30 11:46:53"
+  },
+  "mcapp": {
+   "b_view_current_measure": 55,
+   "current_measure": 55,
+   "diffs_vs_stored_now": [],
+   "dir": "mcapp",
+   "fix1_only_measure": 55,
+   "functions": 55,
+   "honest_rule": 55,
+   "linked_exact_current": 7,
+   "linked_exact_stored_now": 7,
+   "pad": 16,
+   "stored_inventory_snapshot": 55,
+   "stored_now": 55,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-27 12:42:45"
+  },
+  "mcappcommand": {
+   "b_view_current_measure": 13,
+   "current_measure": 13,
+   "diffs_vs_stored_now": [],
+   "dir": "mcappcommand",
+   "fix1_only_measure": 13,
+   "functions": 13,
+   "honest_rule": 13,
+   "linked_exact_current": 2,
+   "linked_exact_stored_now": 2,
+   "pad": 16,
+   "stored_inventory_snapshot": 13,
+   "stored_now": 13,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-27 12:42:45"
+  },
+  "mcappui": {
+   "b_view_current_measure": 309,
+   "current_measure": 309,
+   "diffs_vs_stored_now": [
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 120,
+      "equal_bytes": 9,
+      "equal_unmasked_bytes": 8,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 8
+     },
+     "honest_extent": 128,
+     "name": "?UpdateCoordinates@TView@@UAEXXZ",
+     "stored": {
+      "compared_unmasked_bytes": 209,
+      "equal_bytes": 12,
+      "equal_unmasked_bytes": 11,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 8
+     },
+     "target_size": 217
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 276,
+      "equal_bytes": 57,
+      "equal_unmasked_bytes": 41,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 92
+     },
+     "honest_extent": 368,
+     "name": "?DoSetCursor@TView@@UAEXABVSimpleVPoint@@PAPAURegion@@@Z",
+     "stored": {
+      "compared_unmasked_bytes": 294,
+      "equal_bytes": 60,
+      "equal_unmasked_bytes": 44,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 92
+     },
+     "target_size": 386
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 232,
+      "equal_bytes": 19,
+      "equal_unmasked_bytes": 16,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 40
+     },
+     "honest_extent": 272,
+     "name": "?Draw@TPicture@@UAEXABVVRect@@@Z",
+     "stored": {
+      "compared_unmasked_bytes": 313,
+      "equal_bytes": 24,
+      "equal_unmasked_bytes": 21,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 40
+     },
+     "target_size": 353
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 96,
+      "equal_bytes": 57,
+      "equal_unmasked_bytes": 56,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 16
+     },
+     "honest_extent": 112,
+     "name": "?SetPictureRsrcID@TPicture@@UAEXFD@Z",
+     "stored": {
+      "compared_unmasked_bytes": 102,
+      "equal_bytes": 57,
+      "equal_unmasked_bytes": 56,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 16
+     },
+     "target_size": 118
+    }
+   ],
+   "dir": "mcappui",
+   "fix1_only_measure": 309,
+   "functions": 333,
+   "honest_rule": 309,
+   "linked_exact_current": 97,
+   "linked_exact_stored_now": 97,
+   "pad": 16,
+   "stored_inventory_snapshot": 309,
+   "stored_now": 309,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-31 15:36:42"
+  },
+  "mcos": {
+   "b_view_current_measure": 3,
+   "current_measure": 3,
+   "diffs_vs_stored_now": [],
+   "dir": "mcos",
+   "fix1_only_measure": 3,
+   "functions": 3,
+   "honest_rule": 3,
+   "linked_exact_current": 0,
+   "linked_exact_stored_now": 0,
+   "pad": 16,
+   "stored_inventory_snapshot": 3,
+   "stored_now": 3,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-28 10:43:00"
+  },
+  "mcresfile": {
+   "b_view_current_measure": 14,
+   "current_measure": 14,
+   "diffs_vs_stored_now": [],
+   "dir": "mcresfile",
+   "fix1_only_measure": 14,
+   "functions": 14,
+   "honest_rule": 14,
+   "linked_exact_current": 1,
+   "linked_exact_stored_now": 1,
+   "pad": 16,
+   "stored_inventory_snapshot": 14,
+   "stored_now": 14,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-28 17:24:18"
+  },
+  "mcwindow": {
+   "b_view_current_measure": 32,
+   "current_measure": 32,
+   "diffs_vs_stored_now": [],
+   "dir": "mcwindow",
+   "fix1_only_measure": 30,
+   "functions": 32,
+   "honest_rule": 32,
+   "linked_exact_current": 1,
+   "linked_exact_stored_now": 1,
+   "pad": 16,
+   "stored_inventory_snapshot": 32,
+   "stored_now": 32,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-28 10:52:11"
+  },
+  "memfile": {
+   "b_view_current_measure": 7,
+   "current_measure": 7,
+   "diffs_vs_stored_now": [],
+   "dir": "memfile",
+   "fix1_only_measure": 7,
+   "functions": 7,
+   "honest_rule": 7,
+   "linked_exact_current": 0,
+   "linked_exact_stored_now": 0,
+   "pad": 16,
+   "stored_inventory_snapshot": 7,
+   "stored_now": 7,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-28 10:55:45"
+  },
+  "resm": {
+   "b_view_current_measure": 41,
+   "current_measure": 41,
+   "diffs_vs_stored_now": [],
+   "dir": "resourcemgr",
+   "fix1_only_measure": 41,
+   "functions": 41,
+   "honest_rule": 41,
+   "linked_exact_current": 8,
+   "linked_exact_stored_now": 8,
+   "pad": 16,
+   "stored_inventory_snapshot": 41,
+   "stored_now": 41,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-29 12:26:37"
+  },
+  "sioux": {
+   "b_view_current_measure": 5,
+   "current_measure": 5,
+   "diffs_vs_stored_now": [],
+   "dir": "sioux",
+   "fix1_only_measure": 5,
+   "functions": 5,
+   "honest_rule": 5,
+   "linked_exact_current": 0,
+   "linked_exact_stored_now": 0,
+   "pad": 16,
+   "stored_inventory_snapshot": 5,
+   "stored_now": 5,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-28 14:51:59"
+  },
+  "siouxdialog": {
+   "b_view_current_measure": 8,
+   "current_measure": 8,
+   "diffs_vs_stored_now": [],
+   "dir": "siouxdialog",
+   "fix1_only_measure": 8,
+   "functions": 8,
+   "honest_rule": 8,
+   "linked_exact_current": 1,
+   "linked_exact_stored_now": 1,
+   "pad": 16,
+   "stored_inventory_snapshot": 8,
+   "stored_now": 8,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-28 17:23:19"
+  },
+  "soundplayer": {
+   "b_view_current_measure": 18,
+   "current_measure": 18,
+   "diffs_vs_stored_now": [],
+   "dir": "soundplayer",
+   "fix1_only_measure": 18,
+   "functions": 18,
+   "honest_rule": 18,
+   "linked_exact_current": 4,
+   "linked_exact_stored_now": 4,
+   "pad": 16,
+   "stored_inventory_snapshot": 18,
+   "stored_now": 18,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-28 20:35:58"
+  },
+  "splash": {
+   "b_view_current_measure": 21,
+   "current_measure": 21,
+   "diffs_vs_stored_now": [],
+   "dir": "splash",
+   "fix1_only_measure": 21,
+   "functions": 21,
+   "honest_rule": 21,
+   "linked_exact_current": 0,
+   "linked_exact_stored_now": 0,
+   "pad": 16,
+   "stored_inventory_snapshot": 21,
+   "stored_now": 21,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-28 22:36:40"
+  },
+  "splitdialog": {
+   "b_view_current_measure": 8,
+   "current_measure": 8,
+   "diffs_vs_stored_now": [],
+   "dir": "splitdialog",
+   "fix1_only_measure": 8,
+   "functions": 8,
+   "honest_rule": 8,
+   "linked_exact_current": 0,
+   "linked_exact_stored_now": 0,
+   "pad": 16,
+   "stored_inventory_snapshot": 8,
+   "stored_now": 8,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-28 14:11:07"
+  },
+  "uamb": {
+   "b_view_current_measure": 52,
+   "current_measure": 52,
+   "diffs_vs_stored_now": [],
+   "dir": "uambit",
+   "fix1_only_measure": 51,
+   "functions": 52,
+   "honest_rule": 52,
+   "linked_exact_current": 7,
+   "linked_exact_stored_now": 7,
+   "pad": 16,
+   "stored_inventory_snapshot": 52,
+   "stored_now": 52,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-29 14:47:36"
+  },
+  "uavy": {
+   "b_view_current_measure": 82,
+   "current_measure": 82,
+   "diffs_vs_stored_now": [],
+   "dir": "uarmyviews",
+   "fix1_only_measure": 80,
+   "functions": 82,
+   "honest_rule": 82,
+   "linked_exact_current": 10,
+   "linked_exact_stored_now": 10,
+   "pad": 0,
+   "stored_inventory_snapshot": 82,
+   "stored_now": 82,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-29 19:09:39"
+  },
+  "ubehaviorclasses": {
+   "b_view_current_measure": 20,
+   "current_measure": 20,
+   "diffs_vs_stored_now": [],
+   "dir": "ubehaviorclasses",
+   "fix1_only_measure": 20,
+   "functions": 20,
+   "honest_rule": 20,
+   "linked_exact_current": 0,
+   "linked_exact_stored_now": 0,
+   "pad": 16,
+   "stored_inventory_snapshot": 20,
+   "stored_now": 20,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-28 18:58:58"
+  },
+  "ubrv": {
+   "b_view_current_measure": 77,
+   "current_measure": 77,
+   "diffs_vs_stored_now": [
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 2048,
+      "equal_bytes": 211,
+      "equal_unmasked_bytes": 181,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 256
+     },
+     "honest_extent": 2304,
+     "name": "?DoPostCreate@TBattleReportView@@UAEXPAVTDocument@@@Z",
+     "stored": {
+      "compared_unmasked_bytes": 2132,
+      "equal_bytes": 219,
+      "equal_unmasked_bytes": 189,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 256
+     },
+     "target_size": 2388
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 2268,
+      "equal_bytes": 558,
+      "equal_unmasked_bytes": 505,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 420
+     },
+     "honest_extent": 2688,
+     "name": "?DisplayBattle@TBattleReportView@@QAEXPAUBattleRecord@@@Z",
+     "stored": {
+      "compared_unmasked_bytes": 2279,
+      "equal_bytes": 561,
+      "equal_unmasked_bytes": 508,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 420
+     },
+     "target_size": 2699
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 2284,
+      "equal_bytes": 320,
+      "equal_unmasked_bytes": 245,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 276
+     },
+     "honest_extent": 2560,
+     "name": "?InstallViews@TBatRepDetLine@@UAEXPAVTView@@AAVSimpleVPoint@@@Z",
+     "stored": {
+      "compared_unmasked_bytes": 2349,
+      "equal_bytes": 334,
+      "equal_unmasked_bytes": 259,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 276
+     },
+     "target_size": 2625
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 1072,
+      "equal_bytes": 1022,
+      "equal_unmasked_bytes": 986,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 144
+     },
+     "honest_extent": 1216,
+     "name": "?StuffValues@TBattleUnitsView@@QAEXAAUBattleRecord@@H@Z",
+     "stored": {
+      "compared_unmasked_bytes": 1073,
+      "equal_bytes": 1022,
+      "equal_unmasked_bytes": 986,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 144
+     },
+     "target_size": 1217
+    }
+   ],
+   "dir": "ubattlereportviews",
+   "fix1_only_measure": 77,
+   "functions": 85,
+   "honest_rule": 77,
+   "linked_exact_current": 0,
+   "linked_exact_stored_now": 0,
+   "pad": 0,
+   "stored_inventory_snapshot": 77,
+   "stored_now": 77,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-31 20:34:57"
+  },
+  "ucb": {
+   "b_view_current_measure": 20,
+   "current_measure": 20,
+   "diffs_vs_stored_now": [],
+   "dir": "ucompiledbitmap",
+   "fix1_only_measure": 20,
+   "functions": 24,
+   "honest_rule": 20,
+   "linked_exact_current": 0,
+   "linked_exact_stored_now": 0,
+   "pad": 16,
+   "stored_inventory_snapshot": 20,
+   "stored_now": 20,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-31 12:40:30"
+  },
+  "ucdl": {
+   "b_view_current_measure": 45,
+   "current_measure": 45,
+   "diffs_vs_stored_now": [
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 516,
+      "equal_bytes": 317,
+      "equal_unmasked_bytes": 282,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 172
+     },
+     "honest_extent": 688,
+     "name": "?CheckForOrderWarning@TProductionSliderCluster@@QAEDF@Z",
+     "stored": {
+      "compared_unmasked_bytes": 521,
+      "equal_bytes": 317,
+      "equal_unmasked_bytes": 282,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 172
+     },
+     "target_size": 693
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 376,
+      "equal_bytes": 32,
+      "equal_unmasked_bytes": 21,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 24
+     },
+     "honest_extent": 400,
+     "name": "?SetCostIcons@TUnitBuildsCluster@@QAEXXZ",
+     "stored": {
+      "compared_unmasked_bytes": 1701,
+      "equal_bytes": 199,
+      "equal_unmasked_bytes": 188,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 24
+     },
+     "target_size": 1725
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 888,
+      "equal_bytes": 171,
+      "equal_unmasked_bytes": 142,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 184
+     },
+     "honest_extent": 1072,
+     "name": "?TurnToPage@TCityProductionView@@QAEXW4eCityPage@1@@Z",
+     "stored": {
+      "compared_unmasked_bytes": 909,
+      "equal_bytes": 172,
+      "equal_unmasked_bytes": 143,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 184
+     },
+     "target_size": 1093
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 1212,
+      "equal_bytes": 216,
+      "equal_unmasked_bytes": 182,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 244
+     },
+     "honest_extent": 1456,
+     "name": "?SetNeedPlacards@TCityProductionView@@SAXPAVTView@@PAFD@Z",
+     "stored": {
+      "compared_unmasked_bytes": 1265,
+      "equal_bytes": 223,
+      "equal_unmasked_bytes": 189,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 244
+     },
+     "target_size": 1509
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 332,
+      "equal_bytes": 49,
+      "equal_unmasked_bytes": 31,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 84
+     },
+     "honest_extent": 416,
+     "name": "?StuffValues@TCityProductionView@@UAEXPAVTCity@@PAVTWindow@@@Z",
+     "stored": {
+      "compared_unmasked_bytes": 6802,
+      "equal_bytes": 613,
+      "equal_unmasked_bytes": 595,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 84
+     },
+     "target_size": 6886
+    }
+   ],
+   "dir": "ucitydialogs",
+   "fix1_only_measure": 45,
+   "functions": 53,
+   "honest_rule": 45,
+   "linked_exact_current": 3,
+   "linked_exact_stored_now": 3,
+   "pad": 16,
+   "stored_inventory_snapshot": 45,
+   "stored_now": 45,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-31 15:46:53"
+  },
+  "ucgr": {
+   "b_view_current_measure": 98,
+   "current_measure": 98,
+   "diffs_vs_stored_now": [
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 148,
+      "equal_bytes": 29,
+      "equal_unmasked_bytes": 15,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 44
+     },
+     "honest_extent": 192,
+     "name": "?SetAutoButtonState@@YAXDPAVTView@@D@Z",
+     "stored": {
+      "compared_unmasked_bytes": 579,
+      "equal_bytes": 73,
+      "equal_unmasked_bytes": 59,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 44
+     },
+     "target_size": 623
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 148,
+      "equal_bytes": 31,
+      "equal_unmasked_bytes": 14,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 44
+     },
+     "honest_extent": 192,
+     "name": "?SetAutoButtonDisabled@@YAXPAVTView@@D@Z",
+     "stored": {
+      "compared_unmasked_bytes": 404,
+      "equal_bytes": 60,
+      "equal_unmasked_bytes": 43,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 44
+     },
+     "target_size": 448
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 440,
+      "equal_bytes": 82,
+      "equal_unmasked_bytes": 82,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 24
+     },
+     "honest_extent": 464,
+     "name": "?DoMouseCommand@TControlGroup@@UAEXAAVSimpleVPoint@@PAVTToolboxEvent@@VCPoint@@@Z",
+     "stored": {
+      "compared_unmasked_bytes": 444,
+      "equal_bytes": 83,
+      "equal_unmasked_bytes": 83,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 24
+     },
+     "target_size": 468
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 20,
+      "equal_bytes": 4,
+      "equal_unmasked_bytes": 1,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 12
+     },
+     "honest_extent": 32,
+     "name": "?DoEvent@TTransportAutoButton@@UAEXJPAVTEventHandler@@PAVTEvent@@@Z",
+     "stored": {
+      "compared_unmasked_bytes": 498,
+      "equal_bytes": 56,
+      "equal_unmasked_bytes": 53,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 12
+     },
+     "target_size": 510
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 136,
+      "equal_bytes": 31,
+      "equal_unmasked_bytes": 19,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 40
+     },
+     "honest_extent": 176,
+     "name": "?Initialize@TTransportControlGroup@@UAEXH@Z",
+     "stored": {
+      "compared_unmasked_bytes": 1487,
+      "equal_bytes": 154,
+      "equal_unmasked_bytes": 142,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 40
+     },
+     "target_size": 1527
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 204,
+      "equal_bytes": 127,
+      "equal_unmasked_bytes": 116,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 68
+     },
+     "honest_extent": 272,
+     "name": "?SetOrder@TTransportControlGroup@@UAEXFD@Z",
+     "stored": {
+      "compared_unmasked_bytes": 216,
+      "equal_bytes": 128,
+      "equal_unmasked_bytes": 117,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 68
+     },
+     "target_size": 284
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 160,
+      "equal_bytes": 35,
+      "equal_unmasked_bytes": 21,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 48
+     },
+     "honest_extent": 208,
+     "name": "?Initialize@TProductionControlGroup@@UAEXHPAVTCity@@@Z",
+     "stored": {
+      "compared_unmasked_bytes": 1908,
+      "equal_bytes": 224,
+      "equal_unmasked_bytes": 210,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 48
+     },
+     "target_size": 1956
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 80,
+      "equal_bytes": 21,
+      "equal_unmasked_bytes": 9,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 32
+     },
+     "honest_extent": 112,
+     "name": "?CheckForOrderWarning@TProductionControlGroup@@IAEDFD@Z",
+     "stored": {
+      "compared_unmasked_bytes": 500,
+      "equal_bytes": 64,
+      "equal_unmasked_bytes": 52,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 32
+     },
+     "target_size": 532
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 12,
+      "equal_bytes": 1,
+      "equal_unmasked_bytes": 1,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 4
+     },
+     "honest_extent": 16,
+     "name": "?Draw@TProductionControlGroup@@UAEXABVVRect@@@Z",
+     "stored": {
+      "compared_unmasked_bytes": 570,
+      "equal_bytes": 64,
+      "equal_unmasked_bytes": 64,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 4
+     },
+     "target_size": 574
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 144,
+      "equal_bytes": 31,
+      "equal_unmasked_bytes": 16,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 48
+     },
+     "honest_extent": 192,
+     "name": "?Initialize@TTrainingControlGroup@@UAEXHPAVTCity@@@Z",
+     "stored": {
+      "compared_unmasked_bytes": 1224,
+      "equal_bytes": 162,
+      "equal_unmasked_bytes": 147,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 48
+     },
+     "target_size": 1272
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 108,
+      "equal_bytes": 23,
+      "equal_unmasked_bytes": 22,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 4
+     },
+     "honest_extent": 112,
+     "name": "?ViewEnable@TControlGroupButton@@UAEXDD@Z",
+     "stored": {
+      "compared_unmasked_bytes": 111,
+      "equal_bytes": 24,
+      "equal_unmasked_bytes": 23,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 4
+     },
+     "target_size": 115
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 332,
+      "equal_bytes": 158,
+      "equal_unmasked_bytes": 155,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 52
+     },
+     "honest_extent": 384,
+     "name": "?DoEvent@TTechControlGroup@@UAEXJPAVTEventHandler@@PAVTEvent@@@Z",
+     "stored": {
+      "compared_unmasked_bytes": 358,
+      "equal_bytes": 159,
+      "equal_unmasked_bytes": 156,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 52
+     },
+     "target_size": 410
+    }
+   ],
+   "dir": "ucontrolgroup",
+   "fix1_only_measure": 98,
+   "functions": 123,
+   "honest_rule": 98,
+   "linked_exact_current": 13,
+   "linked_exact_stored_now": 13,
+   "pad": 16,
+   "stored_inventory_snapshot": 98,
+   "stored_now": 98,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-31 20:11:43"
+  },
+  "ucityviews": {
+   "b_view_current_measure": 13,
+   "current_measure": 13,
+   "diffs_vs_stored_now": [],
+   "dir": "ucityviews",
+   "fix1_only_measure": 13,
+   "functions": 14,
+   "honest_rule": 13,
+   "linked_exact_current": 0,
+   "linked_exact_stored_now": 0,
+   "pad": 16,
+   "stored_inventory_snapshot": 13,
+   "stored_now": 13,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-31 11:26:46"
+  },
+  "ucmn": {
+   "b_view_current_measure": 28,
+   "current_measure": 28,
+   "diffs_vs_stored_now": [],
+   "dir": "ucountrymission",
+   "fix1_only_measure": 28,
+   "functions": 31,
+   "honest_rule": 28,
+   "linked_exact_current": 2,
+   "linked_exact_stored_now": 2,
+   "pad": 16,
+   "stored_inventory_snapshot": 28,
+   "stored_now": 28,
+   "stored_now_lineage": "post-fix-1-only",
+   "stored_now_mtime": "2027-01-01 10:43:50"
+  },
+  "ucty": {
+   "b_view_current_measure": 81,
+   "current_measure": 81,
+   "diffs_vs_stored_now": [
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 80,
+      "equal_bytes": 4,
+      "equal_unmasked_bytes": 4,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 0
+     },
+     "honest_extent": 80,
+     "name": "?TransferWorst@TLaborPool@@QAEFPAV1@F@Z",
+     "stored": {
+      "compared_unmasked_bytes": 98,
+      "equal_bytes": 5,
+      "equal_unmasked_bytes": 5,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 0
+     },
+     "target_size": 98
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 616,
+      "equal_bytes": 97,
+      "equal_unmasked_bytes": 75,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 88
+     },
+     "honest_extent": 704,
+     "name": "?ICity@TCity@@QAEXPAVTGreatPower@@@Z",
+     "stored": {
+      "compared_unmasked_bytes": 651,
+      "equal_bytes": 101,
+      "equal_unmasked_bytes": 79,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 88
+     },
+     "target_size": 739
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 168,
+      "equal_bytes": 27,
+      "equal_unmasked_bytes": 25,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 24
+     },
+     "honest_extent": 192,
+     "name": "?CreateShips@TCity@@QAEXFF@Z",
+     "stored": {
+      "compared_unmasked_bytes": 175,
+      "equal_bytes": 28,
+      "equal_unmasked_bytes": 26,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 24
+     },
+     "target_size": 199
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 120,
+      "equal_bytes": 21,
+      "equal_unmasked_bytes": 18,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 8
+     },
+     "honest_extent": 128,
+     "name": "?AddTransportedItems@TCity@@UAEXXZ",
+     "stored": {
+      "compared_unmasked_bytes": 122,
+      "equal_bytes": 21,
+      "equal_unmasked_bytes": 18,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 8
+     },
+     "target_size": 130
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 244,
+      "equal_bytes": 21,
+      "equal_unmasked_bytes": 16,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 44
+     },
+     "honest_extent": 288,
+     "name": "?GetProductCost@TCity@@QAEFFFF@Z",
+     "stored": {
+      "compared_unmasked_bytes": 263,
+      "equal_bytes": 21,
+      "equal_unmasked_bytes": 16,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 44
+     },
+     "target_size": 307
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 236,
+      "equal_bytes": 132,
+      "equal_unmasked_bytes": 130,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 20
+     },
+     "honest_extent": 256,
+     "name": "?GetAvailableCost@TCity@@QAEJF@Z",
+     "stored": {
+      "compared_unmasked_bytes": 239,
+      "equal_bytes": 133,
+      "equal_unmasked_bytes": 131,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 20
+     },
+     "target_size": 259
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 188,
+      "equal_bytes": 40,
+      "equal_unmasked_bytes": 39,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 4
+     },
+     "honest_extent": 192,
+     "name": "?DeductCost@TCity@@QAEXFJ@Z",
+     "stored": {
+      "compared_unmasked_bytes": 210,
+      "equal_bytes": 42,
+      "equal_unmasked_bytes": 41,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 4
+     },
+     "target_size": 214
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 520,
+      "equal_bytes": 27,
+      "equal_unmasked_bytes": 24,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 40
+     },
+     "honest_extent": 560,
+     "name": "?TryToUseFreeStuff@TCity@@QAEXXZ",
+     "stored": {
+      "compared_unmasked_bytes": 523,
+      "equal_bytes": 28,
+      "equal_unmasked_bytes": 25,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 40
+     },
+     "target_size": 563
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 1712,
+      "equal_bytes": 137,
+      "equal_unmasked_bytes": 125,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 64
+     },
+     "honest_extent": 1776,
+     "name": "?CalculateEat@TCity@@QAEDQAF0000G@Z",
+     "stored": {
+      "compared_unmasked_bytes": 1715,
+      "equal_bytes": 138,
+      "equal_unmasked_bytes": 126,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 64
+     },
+     "target_size": 1779
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 848,
+      "equal_bytes": 138,
+      "equal_unmasked_bytes": 111,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 128
+     },
+     "honest_extent": 976,
+     "name": "?Eat@TCity@@AAEXXZ",
+     "stored": {
+      "compared_unmasked_bytes": 866,
+      "equal_bytes": 143,
+      "equal_unmasked_bytes": 116,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 128
+     },
+     "target_size": 994
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 120,
+      "equal_bytes": 3,
+      "equal_unmasked_bytes": 3,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 8
+     },
+     "honest_extent": 128,
+     "name": "?PredictedNeeds@TPopulationMgr@@QAEPAFXZ",
+     "stored": {
+      "compared_unmasked_bytes": 123,
+      "equal_bytes": 3,
+      "equal_unmasked_bytes": 3,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 8
+     },
+     "target_size": 131
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 140,
+      "equal_bytes": 25,
+      "equal_unmasked_bytes": 23,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 20
+     },
+     "honest_extent": 160,
+     "name": "?SetQuantity@TProductionOrder@@QAEDF@Z",
+     "stored": {
+      "compared_unmasked_bytes": 147,
+      "equal_bytes": 26,
+      "equal_unmasked_bytes": 24,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 20
+     },
+     "target_size": 167
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 128,
+      "equal_bytes": 24,
+      "equal_unmasked_bytes": 23,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 16
+     },
+     "honest_extent": 144,
+     "name": "?GetCost@TProductionOrder@@QAEJF@Z",
+     "stored": {
+      "compared_unmasked_bytes": 144,
+      "equal_bytes": 25,
+      "equal_unmasked_bytes": 24,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 16
+     },
+     "target_size": 160
+    }
+   ],
+   "dir": "ucity",
+   "fix1_only_measure": 81,
+   "functions": 108,
+   "honest_rule": 81,
+   "linked_exact_current": 24,
+   "linked_exact_stored_now": 24,
+   "pad": 16,
+   "stored_inventory_snapshot": 81,
+   "stored_now": 81,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-31 22:40:16"
+  },
+  "udefenseminister": {
+   "b_view_current_measure": 50,
+   "current_measure": 50,
+   "diffs_vs_stored_now": [],
+   "dir": "udefenseminister",
+   "fix1_only_measure": 50,
+   "functions": 50,
+   "honest_rule": 50,
+   "linked_exact_current": 0,
+   "linked_exact_stored_now": 0,
+   "pad": 16,
+   "stored_inventory_snapshot": 50,
+   "stored_now": 50,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-28 19:35:55"
+  },
+  "udevviews": {
+   "b_view_current_measure": 19,
+   "current_measure": 19,
+   "diffs_vs_stored_now": [],
+   "dir": "udevviews",
+   "fix1_only_measure": 19,
+   "functions": 19,
+   "honest_rule": 19,
+   "linked_exact_current": 1,
+   "linked_exact_stored_now": 1,
+   "pad": 16,
+   "stored_inventory_snapshot": 19,
+   "stored_now": 19,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-28 21:39:12"
+  },
+  "udip": {
+   "b_view_current_measure": 70,
+   "current_measure": 70,
+   "diffs_vs_stored_now": [],
+   "dir": "udiplomacymgr",
+   "fix1_only_measure": 67,
+   "functions": 102,
+   "honest_rule": 70,
+   "linked_exact_current": 13,
+   "linked_exact_stored_now": 13,
+   "pad": 16,
+   "stored_inventory_snapshot": 70,
+   "stored_now": 70,
+   "stored_now_lineage": "current",
+   "stored_now_mtime": "2027-01-01 11:10:01"
+  },
+  "udm": {
+   "b_view_current_measure": 38,
+   "current_measure": 38,
+   "diffs_vs_stored_now": [],
+   "dir": "udisplaymgr",
+   "fix1_only_measure": 38,
+   "functions": 38,
+   "honest_rule": 38,
+   "linked_exact_current": 2,
+   "linked_exact_stored_now": 2,
+   "pad": 16,
+   "stored_inventory_snapshot": 38,
+   "stored_now": 38,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-28 23:25:23"
+  },
+  "ufuzzy": {
+   "b_view_current_measure": 17,
+   "current_measure": 17,
+   "diffs_vs_stored_now": [],
+   "dir": "ufuzzy",
+   "fix1_only_measure": 17,
+   "functions": 17,
+   "honest_rule": 17,
+   "linked_exact_current": 3,
+   "linked_exact_stored_now": 3,
+   "pad": 16,
+   "stored_inventory_snapshot": 17,
+   "stored_now": 17,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-28 17:48:47"
+  },
+  "ugamewindow": {
+   "b_view_current_measure": 37,
+   "current_measure": 37,
+   "diffs_vs_stored_now": [],
+   "dir": "ugamewindow",
+   "fix1_only_measure": 36,
+   "functions": 37,
+   "honest_rule": 37,
+   "linked_exact_current": 4,
+   "linked_exact_stored_now": 4,
+   "pad": 16,
+   "stored_inventory_snapshot": 37,
+   "stored_now": 37,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-28 19:19:50"
+  },
+  "uicon": {
+   "b_view_current_measure": 18,
+   "current_measure": 18,
+   "diffs_vs_stored_now": [],
+   "dir": "uicon",
+   "fix1_only_measure": 18,
+   "functions": 18,
+   "honest_rule": 18,
+   "linked_exact_current": 2,
+   "linked_exact_stored_now": 2,
+   "pad": 16,
+   "stored_inventory_snapshot": 18,
+   "stored_now": 18,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-28 18:35:00"
+  },
+  "ulanguagemgr": {
+   "b_view_current_measure": 15,
+   "current_measure": 15,
+   "diffs_vs_stored_now": [],
+   "dir": "ulanguagemgr",
+   "fix1_only_measure": 14,
+   "functions": 15,
+   "honest_rule": 15,
+   "linked_exact_current": 1,
+   "linked_exact_stored_now": 1,
+   "pad": 16,
+   "stored_inventory_snapshot": 15,
+   "stored_now": 15,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-28 21:54:34"
+  },
+  "umct": {
+   "b_view_current_measure": 80,
+   "current_measure": 80,
+   "diffs_vs_stored_now": [],
+   "dir": "umulticountry",
+   "fix1_only_measure": 80,
+   "functions": 80,
+   "honest_rule": 80,
+   "linked_exact_current": 28,
+   "linked_exact_stored_now": 28,
+   "pad": 16,
+   "stored_inventory_snapshot": 80,
+   "stored_now": 80,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-29 11:53:39"
+  },
+  "umdl": {
+   "b_view_current_measure": 47,
+   "current_measure": 47,
+   "diffs_vs_stored_now": [],
+   "dir": "umapdlog",
+   "fix1_only_measure": 45,
+   "functions": 51,
+   "honest_rule": 47,
+   "linked_exact_current": 3,
+   "linked_exact_stored_now": 3,
+   "pad": 16,
+   "stored_inventory_snapshot": 47,
+   "stored_now": 47,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-31 10:37:28"
+  },
+  "umin": {
+   "b_view_current_measure": 49,
+   "current_measure": 49,
+   "diffs_vs_stored_now": [
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 320,
+      "equal_bytes": 107,
+      "equal_unmasked_bytes": 106,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 16
+     },
+     "honest_extent": 336,
+     "name": "?ReadFrom@TForeignMinister@@UAEXPAVTStream@@@Z",
+     "stored": {
+      "compared_unmasked_bytes": 322,
+      "equal_bytes": 108,
+      "equal_unmasked_bytes": 107,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 16
+     },
+     "target_size": 338
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 1012,
+      "equal_bytes": 129,
+      "equal_unmasked_bytes": 103,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 156
+     },
+     "honest_extent": 1168,
+     "name": "?DoDevelopmentGrants@TForeignMinister@@UAEXXZ",
+     "stored": {
+      "compared_unmasked_bytes": 1146,
+      "equal_bytes": 142,
+      "equal_unmasked_bytes": 116,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 156
+     },
+     "target_size": 1302
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 1380,
+      "equal_bytes": 333,
+      "equal_unmasked_bytes": 297,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 284
+     },
+     "honest_extent": 1664,
+     "name": "?DoProposeTreaties@TForeignMinister@@UAEXXZ",
+     "stored": {
+      "compared_unmasked_bytes": 1446,
+      "equal_bytes": 339,
+      "equal_unmasked_bytes": 303,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 284
+     },
+     "target_size": 1730
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 488,
+      "equal_bytes": 126,
+      "equal_unmasked_bytes": 124,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 24
+     },
+     "honest_extent": 512,
+     "name": "?DeservesToBeEnemy@TForeignMinister@@UAEDJ@Z",
+     "stored": {
+      "compared_unmasked_bytes": 490,
+      "equal_bytes": 127,
+      "equal_unmasked_bytes": 125,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 24
+     },
+     "target_size": 514
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 2608,
+      "equal_bytes": 195,
+      "equal_unmasked_bytes": 153,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 320
+     },
+     "honest_extent": 2928,
+     "name": "?DoUsualSubsidyRule@TForeignMinister@@UAEXXZ",
+     "stored": {
+      "compared_unmasked_bytes": 2845,
+      "equal_bytes": 210,
+      "equal_unmasked_bytes": 168,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 320
+     },
+     "target_size": 3165
+    }
+   ],
+   "dir": "uminister",
+   "fix1_only_measure": 48,
+   "functions": 59,
+   "honest_rule": 49,
+   "linked_exact_current": 18,
+   "linked_exact_stored_now": 18,
+   "pad": 16,
+   "stored_inventory_snapshot": 49,
+   "stored_now": 49,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-31 11:17:10"
+  },
+  "umockbattle": {
+   "b_view_current_measure": 2,
+   "current_measure": 2,
+   "diffs_vs_stored_now": [],
+   "dir": "umockbattle",
+   "fix1_only_measure": 2,
+   "functions": 2,
+   "honest_rule": 2,
+   "linked_exact_current": 2,
+   "linked_exact_stored_now": 2,
+   "pad": 16,
+   "stored_inventory_snapshot": 2,
+   "stored_now": 2,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-28 17:34:48"
+  },
+  "umpv": {
+   "b_view_current_measure": 31,
+   "current_measure": 31,
+   "diffs_vs_stored_now": [],
+   "dir": "umultiplayerviews",
+   "fix1_only_measure": 31,
+   "functions": 32,
+   "honest_rule": 31,
+   "linked_exact_current": 1,
+   "linked_exact_stored_now": 1,
+   "pad": 16,
+   "stored_inventory_snapshot": 31,
+   "stored_now": 31,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-31 11:23:23"
+  },
+  "umsn": {
+   "b_view_current_measure": 106,
+   "current_measure": 106,
+   "diffs_vs_stored_now": [],
+   "dir": "umission",
+   "fix1_only_measure": 106,
+   "functions": 108,
+   "honest_rule": 106,
+   "linked_exact_current": 74,
+   "linked_exact_stored_now": 74,
+   "pad": 16,
+   "stored_inventory_snapshot": 106,
+   "stored_now": 106,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-31 15:28:04"
+  },
+  "unws": {
+   "b_view_current_measure": 73,
+   "current_measure": 73,
+   "diffs_vs_stored_now": [
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 636,
+      "equal_bytes": 269,
+      "equal_unmasked_bytes": 249,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 84
+     },
+     "honest_extent": 720,
+     "name": "?ProcessWorldNews@TNewsMgr@@IAEDAAVCStr255@@0AAF@Z",
+     "stored": {
+      "compared_unmasked_bytes": 643,
+      "equal_bytes": 269,
+      "equal_unmasked_bytes": 249,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 84
+     },
+     "target_size": 727
+    }
+   ],
+   "dir": "unewspaper",
+   "fix1_only_measure": 70,
+   "functions": 75,
+   "honest_rule": 73,
+   "linked_exact_current": 9,
+   "linked_exact_stored_now": 9,
+   "pad": 16,
+   "stored_inventory_snapshot": 73,
+   "stored_now": 73,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-30 20:57:44"
+  },
+  "uocn": {
+   "b_view_current_measure": 101,
+   "current_measure": 101,
+   "diffs_vs_stored_now": [],
+   "dir": "uocean",
+   "fix1_only_measure": 98,
+   "functions": 139,
+   "honest_rule": 101,
+   "linked_exact_current": 21,
+   "linked_exact_stored_now": 21,
+   "pad": 16,
+   "stored_inventory_snapshot": 98,
+   "stored_now": 101,
+   "stored_now_lineage": "post-fix-1-only",
+   "stored_now_mtime": "2027-01-01 11:03:17"
+  },
+  "upageview": {
+   "b_view_current_measure": 47,
+   "current_measure": 47,
+   "diffs_vs_stored_now": [],
+   "dir": "upageview",
+   "fix1_only_measure": 47,
+   "functions": 47,
+   "honest_rule": 47,
+   "linked_exact_current": 13,
+   "linked_exact_stored_now": 13,
+   "pad": 16,
+   "stored_inventory_snapshot": 47,
+   "stored_now": 47,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-30 11:29:32"
+  },
+  "upcl": {
+   "b_view_current_measure": 49,
+   "current_measure": 49,
+   "diffs_vs_stored_now": [],
+   "dir": "upictureclasses",
+   "fix1_only_measure": 49,
+   "functions": 49,
+   "honest_rule": 49,
+   "linked_exact_current": 3,
+   "linked_exact_stored_now": 3,
+   "pad": 16,
+   "stored_inventory_snapshot": 49,
+   "stored_now": 49,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-29 10:06:00"
+  },
+  "uscr": {
+   "b_view_current_measure": 31,
+   "current_measure": 31,
+   "diffs_vs_stored_now": [
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 568,
+      "equal_bytes": 477,
+      "equal_unmasked_bytes": 471,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 40
+     },
+     "honest_extent": 608,
+     "name": "?TrackMouse@TScrollBarView@@UAEXW4TrackPhase@@AAVSimpleVPoint@@11D@Z",
+     "stored": {
+      "compared_unmasked_bytes": 570,
+      "equal_bytes": 477,
+      "equal_unmasked_bytes": 471,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 40
+     },
+     "target_size": 610
+    }
+   ],
+   "dir": "uscrollview",
+   "fix1_only_measure": 29,
+   "functions": 34,
+   "honest_rule": 31,
+   "linked_exact_current": 1,
+   "linked_exact_stored_now": 1,
+   "pad": 16,
+   "stored_inventory_snapshot": 31,
+   "stored_now": 31,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-31 10:31:47"
+  },
+  "usim": {
+   "b_view_current_measure": 76,
+   "current_measure": 76,
+   "diffs_vs_stored_now": [
+    {
+     "class": "d_new_exact",
+     "current": {
+      "compared_unmasked_bytes": 123,
+      "equal_bytes": 127,
+      "equal_unmasked_bytes": 123,
+      "exact": false,
+      "exact_outside_masks": true,
+      "masked_bytes": 16
+     },
+     "honest_extent": 176,
+     "name": "?EnterOptionalPhase@TSimMgr@@UAEXW4eGamePhaseNewStyle@@@Z",
+     "stored": {
+      "compared_unmasked_bytes": 99,
+      "equal_bytes": 103,
+      "equal_unmasked_bytes": 99,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 16
+     },
+     "target_size": 139
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 1124,
+      "equal_bytes": 115,
+      "equal_unmasked_bytes": 61,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 364
+     },
+     "honest_extent": 1488,
+     "name": "?StartNextPhase@TSimMgr@@UAEXXZ",
+     "stored": {
+      "compared_unmasked_bytes": 85,
+      "equal_bytes": 34,
+      "equal_unmasked_bytes": 21,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 32
+     },
+     "target_size": 5283
+    }
+   ],
+   "dir": "usimmgr",
+   "fix1_only_measure": 75,
+   "functions": 111,
+   "honest_rule": 76,
+   "linked_exact_current": 22,
+   "linked_exact_stored_now": 22,
+   "pad": 16,
+   "stored_inventory_snapshot": 75,
+   "stored_now": 75,
+   "stored_now_lineage": "post-fix-1-only",
+   "stored_now_mtime": "2027-01-01 10:46:13"
+  },
+  "usoundplayer": {
+   "b_view_current_measure": 16,
+   "current_measure": 16,
+   "diffs_vs_stored_now": [],
+   "dir": "usoundplayer",
+   "fix1_only_measure": 15,
+   "functions": 16,
+   "honest_rule": 16,
+   "linked_exact_current": 0,
+   "linked_exact_stored_now": 0,
+   "pad": 16,
+   "stored_inventory_snapshot": 16,
+   "stored_now": 16,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-28 20:06:35"
+  },
+  "ustatusviews": {
+   "b_view_current_measure": 12,
+   "current_measure": 12,
+   "diffs_vs_stored_now": [],
+   "dir": "ustatusviews",
+   "fix1_only_measure": 12,
+   "functions": 15,
+   "honest_rule": 12,
+   "linked_exact_current": 1,
+   "linked_exact_stored_now": 1,
+   "pad": 16,
+   "stored_inventory_snapshot": 12,
+   "stored_now": 12,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-30 15:02:22"
+  },
+  "utask": {
+   "b_view_current_measure": 41,
+   "current_measure": 41,
+   "diffs_vs_stored_now": [],
+   "dir": "utask",
+   "fix1_only_measure": 41,
+   "functions": 41,
+   "honest_rule": 41,
+   "linked_exact_current": 8,
+   "linked_exact_stored_now": 8,
+   "pad": 16,
+   "stored_inventory_snapshot": 41,
+   "stored_now": 41,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-28 20:47:02"
+  },
+  "utdl": {
+   "b_view_current_measure": 43,
+   "current_measure": 43,
+   "diffs_vs_stored_now": [],
+   "dir": "utestdialogs",
+   "fix1_only_measure": 43,
+   "functions": 43,
+   "honest_rule": 43,
+   "linked_exact_current": 1,
+   "linked_exact_stored_now": 1,
+   "pad": 16,
+   "stored_inventory_snapshot": 43,
+   "stored_now": 43,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-29 10:54:34"
+  },
+  "ute": {
+   "b_view_current_measure": 123,
+   "current_measure": 123,
+   "diffs_vs_stored_now": [],
+   "dir": "utecheffects",
+   "fix1_only_measure": 123,
+   "functions": 123,
+   "honest_rule": 123,
+   "linked_exact_current": 1,
+   "linked_exact_stored_now": 1,
+   "pad": 16,
+   "stored_inventory_snapshot": 123,
+   "stored_now": 123,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-28 22:58:53"
+  },
+  "utrd": {
+   "b_view_current_measure": 47,
+   "current_measure": 47,
+   "diffs_vs_stored_now": [
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 608,
+      "equal_bytes": 119,
+      "equal_unmasked_bytes": 111,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 96
+     },
+     "honest_extent": 704,
+     "name": "?CalculateNewWorldPrices@TTradeMgr@@UAEXXZ",
+     "stored": {
+      "compared_unmasked_bytes": 746,
+      "equal_bytes": 121,
+      "equal_unmasked_bytes": 113,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 96
+     },
+     "target_size": 842
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 344,
+      "equal_bytes": 12,
+      "equal_unmasked_bytes": 10,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 56
+     },
+     "honest_extent": 400,
+     "name": "?CalculateNewItemPrice@TTradeMgr@@UAEXF@Z",
+     "stored": {
+      "compared_unmasked_bytes": 387,
+      "equal_bytes": 19,
+      "equal_unmasked_bytes": 17,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 56
+     },
+     "target_size": 443
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 336,
+      "equal_bytes": 235,
+      "equal_unmasked_bytes": 227,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 48
+     },
+     "honest_extent": 384,
+     "name": "?GetDealPrice@TTradeMgr@@UAEJFFFF@Z",
+     "stored": {
+      "compared_unmasked_bytes": 340,
+      "equal_bytes": 236,
+      "equal_unmasked_bytes": 228,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 48
+     },
+     "target_size": 388
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 372,
+      "equal_bytes": 119,
+      "equal_unmasked_bytes": 109,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 108
+     },
+     "honest_extent": 480,
+     "name": "?SetDealResults@TTradeMgr@@UAEXFFFFFDD@Z",
+     "stored": {
+      "compared_unmasked_bytes": 397,
+      "equal_bytes": 122,
+      "equal_unmasked_bytes": 112,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 108
+     },
+     "target_size": 505
+    },
+    {
+     "class": "c_window_only",
+     "current": {
+      "compared_unmasked_bytes": 500,
+      "equal_bytes": 24,
+      "equal_unmasked_bytes": 23,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 28
+     },
+     "honest_extent": 528,
+     "name": "?TallyTradeBids@TTradeMgr@@UAEXXZ",
+     "stored": {
+      "compared_unmasked_bytes": 603,
+      "equal_bytes": 29,
+      "equal_unmasked_bytes": 28,
+      "exact": false,
+      "exact_outside_masks": false,
+      "masked_bytes": 28
+     },
+     "target_size": 631
+    }
+   ],
+   "dir": "utrademgr",
+   "fix1_only_measure": 47,
+   "functions": 63,
+   "honest_rule": 47,
+   "linked_exact_current": 22,
+   "linked_exact_stored_now": 22,
+   "pad": 16,
+   "stored_inventory_snapshot": 47,
+   "stored_now": 47,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-31 12:22:27"
+  },
+  "uturnsummary": {
+   "b_view_current_measure": 16,
+   "current_measure": 16,
+   "diffs_vs_stored_now": [],
+   "dir": "uturnsummary",
+   "fix1_only_measure": 16,
+   "functions": 16,
+   "honest_rule": 16,
+   "linked_exact_current": 1,
+   "linked_exact_stored_now": 1,
+   "pad": 16,
+   "stored_inventory_snapshot": 16,
+   "stored_now": 16,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-28 21:15:41"
+  },
+  "utvw": {
+   "b_view_current_measure": 62,
+   "current_measure": 62,
+   "diffs_vs_stored_now": [],
+   "dir": "utechviews",
+   "fix1_only_measure": 62,
+   "functions": 66,
+   "honest_rule": 62,
+   "linked_exact_current": 13,
+   "linked_exact_stored_now": 13,
+   "pad": 16,
+   "stored_inventory_snapshot": 62,
+   "stored_now": 62,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-31 10:47:59"
+  },
+  "utxc": {
+   "b_view_current_measure": 78,
+   "current_measure": 78,
+   "diffs_vs_stored_now": [],
+   "dir": "utextclasses",
+   "fix1_only_measure": 78,
+   "functions": 80,
+   "honest_rule": 78,
+   "linked_exact_current": 3,
+   "linked_exact_stored_now": 3,
+   "pad": 16,
+   "stored_inventory_snapshot": 78,
+   "stored_now": 78,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-31 11:11:05"
+  },
+  "uunit": {
+   "b_view_current_measure": 66,
+   "current_measure": 66,
+   "diffs_vs_stored_now": [],
+   "dir": "uunit",
+   "fix1_only_measure": 65,
+   "functions": 68,
+   "honest_rule": 66,
+   "linked_exact_current": 15,
+   "linked_exact_stored_now": 15,
+   "pad": 16,
+   "stored_inventory_snapshot": 66,
+   "stored_now": 66,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-31 10:48:08"
+  },
+  "uvmg": {
+   "b_view_current_measure": 74,
+   "current_measure": 74,
+   "diffs_vs_stored_now": [],
+   "dir": "uviewmgr",
+   "fix1_only_measure": 72,
+   "functions": 77,
+   "honest_rule": 74,
+   "linked_exact_current": 8,
+   "linked_exact_stored_now": 8,
+   "pad": 16,
+   "stored_inventory_snapshot": 74,
+   "stored_now": 74,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-31 12:22:29"
+  },
+  "wam": {
+   "b_view_current_measure": 26,
+   "current_measure": 26,
+   "diffs_vs_stored_now": [],
+   "dir": "wassetmgr",
+   "fix1_only_measure": 26,
+   "functions": 27,
+   "honest_rule": 26,
+   "linked_exact_current": 4,
+   "linked_exact_stored_now": 4,
+   "pad": 16,
+   "stored_inventory_snapshot": 26,
+   "stored_now": 26,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-29 00:19:36"
+  },
+  "wave": {
+   "b_view_current_measure": 12,
+   "current_measure": 12,
+   "diffs_vs_stored_now": [],
+   "dir": "wave",
+   "fix1_only_measure": 12,
+   "functions": 12,
+   "honest_rule": 12,
+   "linked_exact_current": 0,
+   "linked_exact_stored_now": 0,
+   "pad": 16,
+   "stored_inventory_snapshot": 12,
+   "stored_now": 12,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-28 18:24:26"
+  },
+  "wblitmask": {
+   "b_view_current_measure": 6,
+   "current_measure": 6,
+   "diffs_vs_stored_now": [],
+   "dir": "wblitmask",
+   "fix1_only_measure": 6,
+   "functions": 6,
+   "honest_rule": 6,
+   "linked_exact_current": 0,
+   "linked_exact_stored_now": 0,
+   "pad": 16,
+   "stored_inventory_snapshot": 6,
+   "stored_now": 6,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-28 19:33:37"
+  },
+  "wincd": {
+   "b_view_current_measure": 15,
+   "current_measure": 15,
+   "diffs_vs_stored_now": [],
+   "dir": "wincd",
+   "fix1_only_measure": 15,
+   "functions": 15,
+   "honest_rule": 15,
+   "linked_exact_current": 1,
+   "linked_exact_stored_now": 1,
+   "pad": 16,
+   "stored_inventory_snapshot": 15,
+   "stored_now": 15,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-28 22:14:21"
+  },
+  "wmovie": {
+   "b_view_current_measure": 16,
+   "current_measure": 16,
+   "diffs_vs_stored_now": [],
+   "dir": "wmovie",
+   "fix1_only_measure": 16,
+   "functions": 16,
+   "honest_rule": 16,
+   "linked_exact_current": 1,
+   "linked_exact_stored_now": 1,
+   "pad": 16,
+   "stored_inventory_snapshot": 16,
+   "stored_now": 16,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-28 21:58:29"
+  },
+  "wsoundplayer": {
+   "b_view_current_measure": 20,
+   "current_measure": 20,
+   "diffs_vs_stored_now": [],
+   "dir": "wsoundplayer",
+   "fix1_only_measure": 20,
+   "functions": 20,
+   "honest_rule": 20,
+   "linked_exact_current": 7,
+   "linked_exact_stored_now": 7,
+   "pad": 16,
+   "stored_inventory_snapshot": 20,
+   "stored_now": 20,
+   "stored_now_lineage": "pre-fix-1",
+   "stored_now_mtime": "2026-12-28 18:10:02"
+  }
+ },
+ "modules_needing_regeneration": [
+  {
+   "current_measure": 76,
+   "evidence": "current code measures the member exact_outside_masks=true with window 123/123 (target 139 bytes, 16 masked); the fix-1-only file clipped the extent at label $L30440 (offset 0x73=115), giving the 99/123 figure",
+   "member": "?EnterOptionalPhase@TSimMgr@@UAEXW4eGamePhaseNewStyle@@@Z",
+   "module": "usimmgr",
+   "prefix": "usim",
+   "stored_lineage": "post-fix-1-only (2027-01-01 10:46)",
+   "stored_now": 75
+  }
+ ],
+ "target": {
+  "path": "/mnt/c/Program Files (x86)/GOG Galaxy/Games/Imperialism II/Imperialism II.exe",
+  "sha256": "63346490c488d2a4ef528e3c0884d823e60ac59f602fa82657b39aa040253279",
+  "sha256_verified_at_audit_start": true
+ },
+ "tool_state_measured": "tools/check_function.py F8 fix (2027-01-01 00:19 local) + tools/coff.py function-symbol extent fix (2027-01-01 11:05 local); all 140 evidence pairs re-measured with the current code",
+ "validation": {
+  "a_vs_b": "exact counts and linked exact agree for all 70 prefixes under the current tool",
+  "current_tool_vs_independent_rule": "0 mismatches over 6564 code-member rows (140 stems)",
+  "digests": "all 140 stored evidence object/build digests matched the on-disk canonical artifacts at inventory time (no source drift)"
+ }
+}

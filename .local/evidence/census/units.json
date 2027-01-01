@@ -1,0 +1,7549 @@
+{
+ "meta": {
+  "date": "2027-01-01",
+  "target": "/mnt/c/Program Files (x86)/GOG Galaxy/Games/Imperialism II/Imperialism II.exe",
+  "sha256": "63346490c488d2a4ef528e3c0884d823e60ac59f602fa82657b39aa040253279",
+  "question": "how many translation units did the original compilation have",
+  "method": "1) byte-level scan of the whole image for .cpp/.cxx source-path literals; 2) literal->module ownership via each module's own built .obj; 3) CRuntimeClass records (24-byte {name,size,schema,create,base,next}) enumerated in .rdata/.data and clustered by locality; 4) TU link order reconstructed by monotone merge of the literal-pool order (.data) with the runtime-record order (.rdata); 5) function-gap clustering from .local/ghidra/game-run1/functions.csv as a non-discriminating consistency check.",
+  "caveat": "a TU leaves a trace only via a surviving __FILE__-style literal or a runtime-class record; 31.4% of the reconstructed units leave neither, so both probes undercount and the total is estimated, not measured."
+ },
+ "literals": {
+  "total_byte_hits": 57,
+  "unique_cpp_paths": 54,
+  "non_cpp_path_literals": {
+   "../NovaInit.h": [
+    "0xf49a94"
+   ],
+   "::NovaInit.h": [
+    "0xf49a84"
+   ],
+   "D:\\Epsilon\\Cross\\UOcean.h": [
+    "0xf4c848"
+   ],
+   "D:\\Epsilon\\MCQuickDraw.h": [
+    "0xf47e20"
+   ],
+   "D:\\Epsilon\\McAppToys.h": [
+    "0xf47850"
+   ],
+   "D:\\Epsilon\\McAppUI.h": [
+    "0xf46ef8"
+   ],
+   "NovaInit.h": [
+    "0xf49aa4"
+   ]
+  },
+  "classification": [
+   {
+    "path": "D:\\Epsilon\\CDib.cpp",
+    "unit": "CDib.cpp",
+    "va": "0xf47070",
+    "file_offset": "0xb47070",
+    "class": "b",
+    "reconstructed_module": null
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\UAmbit.cpp",
+    "unit": "UAmbit.cpp",
+    "va": "0xf47cac",
+    "file_offset": "0xb47cac",
+    "class": "a",
+    "reconstructed_module": "uambit"
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\UAnimator.cpp",
+    "unit": "UAnimator.cpp",
+    "va": "0xf47de8",
+    "file_offset": "0xb47de8",
+    "class": "b",
+    "reconstructed_module": null
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\UArmyMgr.cpp",
+    "unit": "UArmyMgr.cpp",
+    "va": "0xf47fac",
+    "file_offset": "0xb47fac",
+    "class": "b",
+    "reconstructed_module": null
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\UArmyViews.cpp",
+    "unit": "UArmyViews.cpp",
+    "va": "0xf480c0",
+    "file_offset": "0xb480c0",
+    "class": "a",
+    "reconstructed_module": "uarmyviews"
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\UAssetMgr.cpp",
+    "unit": "UAssetMgr.cpp",
+    "va": "0xf48204",
+    "file_offset": "0xb48204",
+    "class": "b",
+    "reconstructed_module": null
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\UCheaters.cpp",
+    "unit": "UCheaters.cpp",
+    "va": "0xf483c8",
+    "file_offset": "0xb483c8",
+    "class": "b",
+    "reconstructed_module": null
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\UCity.cpp",
+    "unit": "UCity.cpp",
+    "va": "0xf4a414",
+    "file_offset": "0xb4a414",
+    "class": "a",
+    "reconstructed_module": "ucity"
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\UCityDialogs.cpp",
+    "unit": "UCityDialogs.cpp",
+    "va": "0xf4a6a8",
+    "file_offset": "0xb4a6a8",
+    "class": "a",
+    "reconstructed_module": "ucitydialogs"
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\UCityMinister.cpp",
+    "unit": "UCityMinister.cpp",
+    "va": "0xf4a7a0",
+    "file_offset": "0xb4a7a0",
+    "class": "b",
+    "reconstructed_module": null
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\UCountry.cpp",
+    "unit": "UCountry.cpp",
+    "va": "0xf4b4f0",
+    "file_offset": "0xb4b4f0",
+    "class": "b",
+    "reconstructed_module": null
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\UCountryAuto.cpp",
+    "unit": "UCountryAuto.cpp",
+    "va": "0xf4b550",
+    "file_offset": "0xb4b550",
+    "class": "b",
+    "reconstructed_module": null
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\UDiplomacyViews.cpp",
+    "unit": "UDiplomacyViews.cpp",
+    "va": "0xf4b8e0",
+    "file_offset": "0xb4b8e0",
+    "class": "b",
+    "reconstructed_module": null
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\UDisplayMgr.cpp",
+    "unit": "UDisplayMgr.cpp",
+    "va": "0xf4b944",
+    "file_offset": "0xb4b944",
+    "class": "a",
+    "reconstructed_module": "udisplaymgr"
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\UGameWindow.cpp",
+    "unit": "UGameWindow.cpp",
+    "va": "0xf4bbd0",
+    "file_offset": "0xb4bbd0",
+    "class": "a",
+    "reconstructed_module": "ugamewindow"
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\UHelpMgr.cpp",
+    "unit": "UHelpMgr.cpp",
+    "va": "0xf4bddc",
+    "file_offset": "0xb4bddc",
+    "class": "b",
+    "reconstructed_module": null
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\UMacViewMgr.cpp",
+    "unit": "UMacViewMgr.cpp",
+    "va": "0xf4beac",
+    "file_offset": "0xb4beac",
+    "class": "b",
+    "reconstructed_module": null
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\UMap.cpp",
+    "unit": "UMap.cpp",
+    "va": "0xf4c2b8",
+    "file_offset": "0xb4c2b8",
+    "class": "b",
+    "reconstructed_module": null
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\UMapper.cpp",
+    "unit": "UMapper.cpp",
+    "va": "0xf4c804",
+    "file_offset": "0xb4c804",
+    "class": "b",
+    "reconstructed_module": null
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\UMissionSubs.cpp",
+    "unit": "UMissionSubs.cpp",
+    "va": "0xf4cc7c",
+    "file_offset": "0xb4cc7c",
+    "class": "b",
+    "reconstructed_module": null
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\UMultiplayerMgr.cpp",
+    "unit": "UMultiplayerMgr.cpp",
+    "va": "0xf4d0f4",
+    "file_offset": "0xb4d0f4",
+    "class": "b",
+    "reconstructed_module": null
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\UNavy.cpp",
+    "unit": "UNavy.cpp",
+    "va": "0xf4d424",
+    "file_offset": "0xb4d424",
+    "class": "b",
+    "reconstructed_module": null
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\UNewspaper.cpp",
+    "unit": "UNewspaper.cpp",
+    "va": "0xf4d6c8",
+    "file_offset": "0xb4d6c8",
+    "class": "a",
+    "reconstructed_module": "unewspaper"
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\UOcean.cpp",
+    "unit": "UOcean.cpp",
+    "va": "0xf4d71c",
+    "file_offset": "0xb4d71c",
+    "class": "a",
+    "reconstructed_module": "uocean"
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\UOceanViews.cpp",
+    "unit": "UOceanViews.cpp",
+    "va": "0xf4d898",
+    "file_offset": "0xb4d898",
+    "class": "b",
+    "reconstructed_module": null
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\UOptionViews.cpp",
+    "unit": "UOptionViews.cpp",
+    "va": "0xf4da30",
+    "file_offset": "0xb4da30",
+    "class": "b",
+    "reconstructed_module": null
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\UPictureButton.cpp",
+    "unit": "UPictureButton.cpp",
+    "va": "0xf4db84",
+    "file_offset": "0xb4db84",
+    "class": "b",
+    "reconstructed_module": null
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\USetupScreens.cpp",
+    "unit": "USetupScreens.cpp",
+    "va": "0xf4f760",
+    "file_offset": "0xb4f760",
+    "class": "b",
+    "reconstructed_module": null
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\USimMgr.cpp",
+    "unit": "USimMgr.cpp",
+    "va": "0xf4ff10",
+    "file_offset": "0xb4ff10",
+    "class": "a",
+    "reconstructed_module": "usimmgr"
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\USmallViews.cpp",
+    "unit": "USmallViews.cpp",
+    "va": "0xf500c0",
+    "file_offset": "0xb500c0",
+    "class": "b",
+    "reconstructed_module": null
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\USoundPlayer.cpp",
+    "unit": "USoundPlayer.cpp",
+    "va": "0xf5010c",
+    "file_offset": "0xb5010c",
+    "class": "a",
+    "reconstructed_module": "usoundplayer"
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\USuperMap.cpp",
+    "unit": "USuperMap.cpp",
+    "va": "0xf501b8",
+    "file_offset": "0xb501b8",
+    "class": "b",
+    "reconstructed_module": null
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\UTacPlayer.cpp",
+    "unit": "UTacPlayer.cpp",
+    "va": "0xf50a48",
+    "file_offset": "0xb50a48",
+    "class": "b",
+    "reconstructed_module": null
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\UTacViews.cpp",
+    "unit": "UTacViews.cpp",
+    "va": "0xf50f18",
+    "file_offset": "0xb50f18",
+    "class": "b",
+    "reconstructed_module": null
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\UTechViews.cpp",
+    "unit": "UTechViews.cpp",
+    "va": "0xf51694",
+    "file_offset": "0xb51694",
+    "class": "a",
+    "reconstructed_module": "utechviews"
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\UTestDialogs.cpp",
+    "unit": "UTestDialogs.cpp",
+    "va": "0xf51780",
+    "file_offset": "0xb51780",
+    "class": "a",
+    "reconstructed_module": "utestdialogs"
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\UTradeViews.cpp",
+    "unit": "UTradeViews.cpp",
+    "va": "0xf51a00",
+    "file_offset": "0xb51a00",
+    "class": "b",
+    "reconstructed_module": null
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\UUnit.cpp",
+    "unit": "UUnit.cpp",
+    "va": "0xf52138",
+    "file_offset": "0xb52138",
+    "class": "a",
+    "reconstructed_module": "uunit"
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\UViewMgr.cpp",
+    "unit": "UViewMgr.cpp",
+    "va": "0xf53240",
+    "file_offset": "0xb53240",
+    "class": "a",
+    "reconstructed_module": "uviewmgr"
+   },
+   {
+    "path": "D:\\Epsilon\\Cross\\UViewMgr.more.cpp",
+    "unit": "UViewMgr.more.cpp",
+    "va": "0xf53580",
+    "file_offset": "0xb53580",
+    "class": "b",
+    "reconstructed_module": null
+   },
+   {
+    "path": "D:\\Epsilon\\DDObject.cpp",
+    "unit": "DDObject.cpp",
+    "va": "0xf47124",
+    "file_offset": "0xb47124",
+    "class": "b",
+    "reconstructed_module": null
+   },
+   {
+    "path": "D:\\Epsilon\\DirectPlay.cpp",
+    "unit": "DirectPlay.cpp",
+    "va": "0xf47414",
+    "file_offset": "0xb47414",
+    "class": "a",
+    "reconstructed_module": "directplay"
+   },
+   {
+    "path": "D:\\Epsilon\\Epsilon.cpp",
+    "unit": "Epsilon.cpp",
+    "va": "0xf47588",
+    "file_offset": "0xb47588",
+    "class": "b",
+    "reconstructed_module": null
+   },
+   {
+    "path": "D:\\Epsilon\\IncludeView.cpp",
+    "unit": "IncludeView.cpp",
+    "va": "0xf47650",
+    "file_offset": "0xb47650",
+    "class": "a",
+    "reconstructed_module": "includeview"
+   },
+   {
+    "path": "D:\\Epsilon\\MainFrm.cpp",
+    "unit": "MainFrm.cpp",
+    "va": "0xf47788",
+    "file_offset": "0xb47788",
+    "class": "b",
+    "reconstructed_module": null
+   },
+   {
+    "path": "D:\\Epsilon\\McAppStream.cpp",
+    "unit": "McAppStream.cpp",
+    "va": "0xf47934",
+    "file_offset": "0xb47934",
+    "class": "b",
+    "reconstructed_module": null
+   },
+   {
+    "path": "D:\\Epsilon\\McAppUI.cpp",
+    "unit": "McAppUI.cpp",
+    "va": "0xf47a3c",
+    "file_offset": "0xb47a3c",
+    "class": "a",
+    "reconstructed_module": "mcappui"
+   },
+   {
+    "path": "D:\\Epsilon\\McQuickdraw.cpp",
+    "unit": "McQuickdraw.cpp",
+    "va": "0xf47ac8",
+    "file_offset": "0xb47ac8",
+    "class": "b",
+    "reconstructed_module": null
+   },
+   {
+    "path": "D:\\Epsilon\\McWindow.cpp",
+    "unit": "McWindow.cpp",
+    "va": "0xf47b2c",
+    "file_offset": "0xb47b2c",
+    "class": "a",
+    "reconstructed_module": "mcwindow"
+   },
+   {
+    "path": "D:\\Epsilon\\ResourceMgr.cpp",
+    "unit": "ResourceMgr.cpp",
+    "va": "0xf47ba8",
+    "file_offset": "0xb47ba8",
+    "class": "a",
+    "reconstructed_module": "resourcemgr"
+   },
+   {
+    "path": "D:\\Epsilon\\SoundPlayer.cpp",
+    "unit": "SoundPlayer.cpp",
+    "va": "0xf47be0",
+    "file_offset": "0xb47be0",
+    "class": "a",
+    "reconstructed_module": "soundplayer"
+   },
+   {
+    "path": "D:\\Epsilon\\Splash.cpp",
+    "unit": "Splash.cpp",
+    "va": "0xf47c20",
+    "file_offset": "0xb47c20",
+    "class": "a",
+    "reconstructed_module": "splash"
+   },
+   {
+    "path": "D:\\Epsilon\\WAssetMgr.cpp",
+    "unit": "WAssetMgr.cpp",
+    "va": "0xf535d4",
+    "file_offset": "0xb535d4",
+    "class": "a",
+    "reconstructed_module": "wassetmgr"
+   },
+   {
+    "path": "D:\\Epsilon\\WNetMgr.cpp",
+    "unit": "WNetMgr.cpp",
+    "va": "0xf5373c",
+    "file_offset": "0xb5373c",
+    "class": "b",
+    "reconstructed_module": null
+   }
+  ]
+ },
+ "runtime_class_scan": {
+  "records_total": 500,
+  "clusters_total": 156,
+  "game_clusters": 84,
+  "mfc_library_clusters": 72,
+  "records": [
+   {
+    "va": 7245856,
+    "name": "CAmbitDocument",
+    "size": 84,
+    "schema": 65535,
+    "create": 4204645,
+    "base": 7439920,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7286184,
+    "name": "CIncludeView",
+    "size": 112,
+    "schema": 65535,
+    "create": 4210760,
+    "base": 7451272,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7287296,
+    "name": "CMainFrame",
+    "size": 212,
+    "schema": 65535,
+    "create": 4233580,
+    "base": 7451248,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7288392,
+    "name": "TTEView",
+    "size": 156,
+    "schema": 65535,
+    "create": 4202255,
+    "base": 7292232,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7288416,
+    "name": "TDocument",
+    "size": 4,
+    "schema": 65535,
+    "create": 4215950,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7288440,
+    "name": "TFileBasedDocument",
+    "size": 4,
+    "schema": 65535,
+    "create": 4221525,
+    "base": 7288416,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7288464,
+    "name": "TAdorner",
+    "size": 12,
+    "schema": 65535,
+    "create": 4214570,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7288488,
+    "name": "TDialogView",
+    "size": 100,
+    "schema": 65535,
+    "create": 4226335,
+    "base": 7292016,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7289304,
+    "name": "TCommandHandler",
+    "size": 32,
+    "schema": 65535,
+    "create": 4222445,
+    "base": 7291992,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7289328,
+    "name": "TApplication",
+    "size": 72,
+    "schema": 65535,
+    "create": 4230255,
+    "base": 7289304,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7289848,
+    "name": "TBehavior",
+    "size": 16,
+    "schema": 65535,
+    "create": 4198445,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7289872,
+    "name": "TDialogBehavior",
+    "size": 36,
+    "schema": 65535,
+    "create": 4237070,
+    "base": 7289848,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7290112,
+    "name": "TCommand",
+    "size": 24,
+    "schema": 65535,
+    "create": 4224110,
+    "base": 7291968,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7290208,
+    "name": "TSortedList",
+    "size": 32,
+    "schema": 65535,
+    "create": 4231095,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7290232,
+    "name": "TList",
+    "size": 32,
+    "schema": 65535,
+    "create": 4231670,
+    "base": 7290208,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7290256,
+    "name": "TSortedPtrList",
+    "size": 24,
+    "schema": 65535,
+    "create": 4209270,
+    "base": 7453008,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7290280,
+    "name": "TPtrList",
+    "size": 24,
+    "schema": 65535,
+    "create": 4236980,
+    "base": 7290256,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7290816,
+    "name": "TStream",
+    "size": 100,
+    "schema": 65535,
+    "create": 4210505,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7290840,
+    "name": "TFileStream",
+    "size": 104,
+    "schema": 65535,
+    "create": 4209965,
+    "base": 7290816,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7290864,
+    "name": "TCountingStream",
+    "size": 108,
+    "schema": 65535,
+    "create": 4204050,
+    "base": 7290816,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7290888,
+    "name": "THandleStream",
+    "size": 120,
+    "schema": 65535,
+    "create": 4215185,
+    "base": 7290816,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7291968,
+    "name": "TEvent",
+    "size": 20,
+    "schema": 65535,
+    "create": 4215370,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7291992,
+    "name": "TEventHandler",
+    "size": 32,
+    "schema": 65535,
+    "create": 4217300,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7292016,
+    "name": "TView",
+    "size": 100,
+    "schema": 65535,
+    "create": 4205235,
+    "base": 7291992,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7292040,
+    "name": "TScroller",
+    "size": 100,
+    "schema": 65535,
+    "create": 4217645,
+    "base": 7292016,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7292064,
+    "name": "TIncludeView",
+    "size": 120,
+    "schema": 65535,
+    "create": 4199750,
+    "base": 7292016,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7292088,
+    "name": "TWindow",
+    "size": 164,
+    "schema": 65535,
+    "create": 4204510,
+    "base": 7292016,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7292112,
+    "name": "TControl",
+    "size": 136,
+    "schema": 65535,
+    "create": 4216595,
+    "base": 7292016,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7292136,
+    "name": "TCtlMgr",
+    "size": 136,
+    "schema": 65535,
+    "create": 4223450,
+    "base": 7292112,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7292160,
+    "name": "TButton",
+    "size": 136,
+    "schema": 65535,
+    "create": 4216895,
+    "base": 7292136,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7292184,
+    "name": "TRadio",
+    "size": 136,
+    "schema": 65535,
+    "create": 4205160,
+    "base": 7292136,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7292208,
+    "name": "TPicture",
+    "size": 148,
+    "schema": 65535,
+    "create": 4207375,
+    "base": 7292112,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7292232,
+    "name": "TStaticText",
+    "size": 152,
+    "schema": 65535,
+    "create": 4213685,
+    "base": 7292112,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7292256,
+    "name": "TEditText",
+    "size": 164,
+    "schema": 65535,
+    "create": 4225290,
+    "base": 7292232,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7292280,
+    "name": "TNumberText",
+    "size": 176,
+    "schema": 65535,
+    "create": 4201890,
+    "base": 7292256,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7292304,
+    "name": "TCluster",
+    "size": 140,
+    "schema": 65535,
+    "create": 4218275,
+    "base": 7292112,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7292328,
+    "name": "TFloatWindow",
+    "size": 164,
+    "schema": 65535,
+    "create": 4201015,
+    "base": 7292088,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7300368,
+    "name": "CMcWindow",
+    "size": 72,
+    "schema": 65535,
+    "create": 4213265,
+    "base": 7443400,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7302008,
+    "name": "TNewGameCommand",
+    "size": 24,
+    "schema": 65535,
+    "create": 4200450,
+    "base": 7290112,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7302032,
+    "name": "TAmbitApplication",
+    "size": 84,
+    "schema": 65535,
+    "create": 4221890,
+    "base": 7289328,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7302056,
+    "name": "TAmbitFileBasedDocument",
+    "size": 4,
+    "schema": 65535,
+    "create": 4203020,
+    "base": 7288440,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7302280,
+    "name": "TAnimation",
+    "size": 44,
+    "schema": 65535,
+    "create": 4203190,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7302304,
+    "name": "TCivAnimation",
+    "size": 52,
+    "schema": 65535,
+    "create": 4205330,
+    "base": 7302280,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7302352,
+    "name": "TOneTimeAnimation",
+    "size": 48,
+    "schema": 65535,
+    "create": 4224695,
+    "base": 7302280,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7302376,
+    "name": "TFocusAnimation",
+    "size": 48,
+    "schema": 65535,
+    "create": 4203130,
+    "base": 7302280,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7302400,
+    "name": "TTransFocusAnimation",
+    "size": 56,
+    "schema": 65535,
+    "create": 4212570,
+    "base": 7302376,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7302424,
+    "name": "TScriptedAnimation",
+    "size": 88,
+    "schema": 65535,
+    "create": 4236895,
+    "base": 7302280,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7302448,
+    "name": "TAnimator",
+    "size": 48,
+    "schema": 65535,
+    "create": 4212465,
+    "base": 7291992,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7303312,
+    "name": "TArmyMgr",
+    "size": 508,
+    "schema": 65535,
+    "create": 4209000,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7303336,
+    "name": "TArmyStack",
+    "size": 28,
+    "schema": 65535,
+    "create": 4217925,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7303360,
+    "name": "TArmyStackList",
+    "size": 32,
+    "schema": 65535,
+    "create": 4232815,
+    "base": 7290208,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7303944,
+    "name": "TGarrisonView",
+    "size": 144,
+    "schema": 65535,
+    "create": 4213460,
+    "base": 7370928,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7303968,
+    "name": "TArmyUnitLine",
+    "size": 24,
+    "schema": 65535,
+    "create": 4204560,
+    "base": 7379128,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7303992,
+    "name": "TArmyUnitView",
+    "size": 112,
+    "schema": 65535,
+    "create": 4208580,
+    "base": 7292016,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7304016,
+    "name": "TArmyCheckBox",
+    "size": 152,
+    "schema": 65535,
+    "create": 4201050,
+    "base": 7292112,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7304040,
+    "name": "TSuperArmyRoster",
+    "size": 140,
+    "schema": 65535,
+    "create": 4221980,
+    "base": 7379200,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7304064,
+    "name": "TMiniArmyLine",
+    "size": 20,
+    "schema": 65535,
+    "create": 4207705,
+    "base": 7379128,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7304088,
+    "name": "TMiniArmyView",
+    "size": 140,
+    "schema": 65535,
+    "create": 4212460,
+    "base": 7292112,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7304112,
+    "name": "TSuperCivRoster",
+    "size": 140,
+    "schema": 65535,
+    "create": 4210195,
+    "base": 7379200,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7304136,
+    "name": "TMiniCivLine",
+    "size": 20,
+    "schema": 65535,
+    "create": 4228715,
+    "base": 7379128,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7304160,
+    "name": "TMiniCivView",
+    "size": 144,
+    "schema": 65535,
+    "create": 4222885,
+    "base": 7292112,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7307776,
+    "name": "TAssetMgr",
+    "size": 104,
+    "schema": 65535,
+    "create": 4224775,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7307928,
+    "name": "TSwapperDaddyView",
+    "size": 104,
+    "schema": 65535,
+    "create": 4236555,
+    "base": 7292016,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7307952,
+    "name": "TIdleMeAnimation",
+    "size": 48,
+    "schema": 65535,
+    "create": 4205145,
+    "base": 7302280,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7307976,
+    "name": "TBattleReportView",
+    "size": 5152,
+    "schema": 65535,
+    "create": 4201715,
+    "base": 7338912,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7308000,
+    "name": "TBattleDetailBook",
+    "size": 156,
+    "schema": 65535,
+    "create": 4203070,
+    "base": 7379152,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7308024,
+    "name": "TArmyBoyView",
+    "size": 104,
+    "schema": 65535,
+    "create": 4199310,
+    "base": 7292016,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7308048,
+    "name": "TNavyBoyView",
+    "size": 104,
+    "schema": 65535,
+    "create": 4235825,
+    "base": 7292016,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7308072,
+    "name": "TMerchantBoyView",
+    "size": 104,
+    "schema": 65535,
+    "create": 4218165,
+    "base": 7292016,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7308096,
+    "name": "TItemBoyView",
+    "size": 104,
+    "schema": 65535,
+    "create": 4224395,
+    "base": 7292016,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7308120,
+    "name": "TInterruptusView",
+    "size": 104,
+    "schema": 65535,
+    "create": 4210230,
+    "base": 7308096,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7308144,
+    "name": "TBatRepDetLine",
+    "size": 28,
+    "schema": 65535,
+    "create": 4203745,
+    "base": 7379128,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7308168,
+    "name": "TSOWView",
+    "size": 112,
+    "schema": 65535,
+    "create": 4221385,
+    "base": 7292016,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7308192,
+    "name": "TSOWRepDetLine",
+    "size": 28,
+    "schema": 65535,
+    "create": 4213615,
+    "base": 7379128,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7308216,
+    "name": "TBattleUnitsView",
+    "size": 144,
+    "schema": 65535,
+    "create": 4235730,
+    "base": 7370928,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7312720,
+    "name": "THotspotBehavior",
+    "size": 16,
+    "schema": 65535,
+    "create": 4233705,
+    "base": 7289848,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7312744,
+    "name": "TInfoBarBehavior",
+    "size": 40,
+    "schema": 65535,
+    "create": 4233820,
+    "base": 7289848,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7312768,
+    "name": "TDropShadowTextBehavior",
+    "size": 20,
+    "schema": 65535,
+    "create": 4235605,
+    "base": 7289848,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7313696,
+    "name": "TCheater",
+    "size": 104,
+    "schema": 65535,
+    "create": 4210820,
+    "base": 7292016,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7313720,
+    "name": "TTechCheater",
+    "size": 104,
+    "schema": 65535,
+    "create": 4229945,
+    "base": 7313696,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7313744,
+    "name": "TGPCheater",
+    "size": 104,
+    "schema": 65535,
+    "create": 4216930,
+    "base": 7313696,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7315672,
+    "name": "TLaborPool",
+    "size": 12,
+    "schema": 65535,
+    "create": 4199350,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7315696,
+    "name": "TCity",
+    "size": 824,
+    "schema": 65535,
+    "create": 4224510,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7315720,
+    "name": "TPopulationMgr",
+    "size": 76,
+    "schema": 65535,
+    "create": 4219935,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7315744,
+    "name": "TProductionOrder",
+    "size": 28,
+    "schema": 65535,
+    "create": 4201690,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7316224,
+    "name": "TProductionSliderCluster",
+    "size": 156,
+    "schema": 65535,
+    "create": 4200710,
+    "base": 7292304,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7316248,
+    "name": "TUnitBuildsCluster",
+    "size": 176,
+    "schema": 65535,
+    "create": 4231845,
+    "base": 7316224,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7316272,
+    "name": "TCityProductionView",
+    "size": 172,
+    "schema": 65535,
+    "create": 4224070,
+    "base": 7386720,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7319032,
+    "name": "TInteriorMinister",
+    "size": 40,
+    "schema": 65535,
+    "create": 4202340,
+    "base": 7357408,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7320160,
+    "name": "TEngineerDialog",
+    "size": 148,
+    "schema": 65535,
+    "create": 4200375,
+    "base": 7292208,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7320184,
+    "name": "TPlaceCityDialog",
+    "size": 148,
+    "schema": 65535,
+    "create": 4235050,
+    "base": 7292208,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7321432,
+    "name": "TCivMgr",
+    "size": 16,
+    "schema": 65535,
+    "create": 4229340,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7321656,
+    "name": "TControlGroup",
+    "size": 164,
+    "schema": 65535,
+    "create": 4227095,
+    "base": 7292016,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7321680,
+    "name": "TTransportAutoButton",
+    "size": 156,
+    "schema": 65535,
+    "create": 4232705,
+    "base": 7386744,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7321704,
+    "name": "TTransportControlGroup",
+    "size": 176,
+    "schema": 65535,
+    "create": 4233295,
+    "base": 7321656,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7321728,
+    "name": "TProductionControlGroup",
+    "size": 200,
+    "schema": 65535,
+    "create": 4234350,
+    "base": 7321656,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7321752,
+    "name": "TTrainingControlGroup",
+    "size": 208,
+    "schema": 65535,
+    "create": 4230150,
+    "base": 7321728,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7321776,
+    "name": "TArmyControlGroup",
+    "size": 164,
+    "schema": 65535,
+    "create": 4200665,
+    "base": 7321656,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7321800,
+    "name": "TControlGroupButton",
+    "size": 172,
+    "schema": 65535,
+    "create": 4203390,
+    "base": 7399480,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7321824,
+    "name": "TGPFlagView",
+    "size": 124,
+    "schema": 65535,
+    "create": 4224575,
+    "base": 7292016,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7321848,
+    "name": "TTechFlagView",
+    "size": 124,
+    "schema": 65535,
+    "create": 4214890,
+    "base": 7321824,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7321872,
+    "name": "TTechControlGroup",
+    "size": 208,
+    "schema": 65535,
+    "create": 4225315,
+    "base": 7321656,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7328896,
+    "name": "TProvinceDesirabilityList",
+    "size": 24,
+    "schema": 65535,
+    "create": 4198640,
+    "base": 7290256,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7328920,
+    "name": "TCountry",
+    "size": 516,
+    "schema": 65535,
+    "create": 4206120,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7329008,
+    "name": "TGreatPower",
+    "size": 3280,
+    "schema": 65535,
+    "create": 4220940,
+    "base": 7328920,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7329200,
+    "name": "TMinor",
+    "size": 956,
+    "schema": 65535,
+    "create": 4216605,
+    "base": 7328920,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7329336,
+    "name": "TTurnStartEvent",
+    "size": 8,
+    "schema": 65535,
+    "create": 4214305,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7329360,
+    "name": "TLandSaleEvent",
+    "size": 12,
+    "schema": 65535,
+    "create": 4217810,
+    "base": 7329336,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7329384,
+    "name": "TPort",
+    "size": 124,
+    "schema": 65535,
+    "create": 4200405,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7332600,
+    "name": "TAutoGreatPower",
+    "size": 3584,
+    "schema": 65535,
+    "create": 4204545,
+    "base": 7329008,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7335680,
+    "name": "TDefenseMinister",
+    "size": 184,
+    "schema": 65535,
+    "create": 4225340,
+    "base": 7357408,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7335704,
+    "name": "TNapoleonMinister",
+    "size": 184,
+    "schema": 65535,
+    "create": 4220665,
+    "base": 7335680,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7335728,
+    "name": "TBismarckMinister",
+    "size": 184,
+    "schema": 65535,
+    "create": 4209725,
+    "base": 7335680,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7335752,
+    "name": "TPirateMinister",
+    "size": 184,
+    "schema": 65535,
+    "create": 4237250,
+    "base": 7335680,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7335776,
+    "name": "TDefenderMinister",
+    "size": 184,
+    "schema": 65535,
+    "create": 4223055,
+    "base": 7335680,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7335800,
+    "name": "TBullyMinister",
+    "size": 184,
+    "schema": 65535,
+    "create": 4222085,
+    "base": 7335680,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7336528,
+    "name": "TDevelopmentRoster",
+    "size": 140,
+    "schema": 65535,
+    "create": 4206195,
+    "base": 7379200,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7336552,
+    "name": "TDevRosterLine",
+    "size": 28,
+    "schema": 65535,
+    "create": 4226935,
+    "base": 7379128,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7336576,
+    "name": "TDevRosterView",
+    "size": 148,
+    "schema": 65535,
+    "create": 4205400,
+    "base": 7292112,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7338416,
+    "name": "TSortedByRelationshipList",
+    "size": 24,
+    "schema": 65535,
+    "create": 4199935,
+    "base": 7290256,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7338440,
+    "name": "TDiplomacyMgr",
+    "size": 4520,
+    "schema": 65535,
+    "create": 4213915,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7338464,
+    "name": "TNextDiplomationCommand",
+    "size": 24,
+    "schema": 65535,
+    "create": 4200210,
+    "base": 7290112,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7338888,
+    "name": "TRearFloatWindow",
+    "size": 164,
+    "schema": 65535,
+    "create": 4201375,
+    "base": 7292328,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7338912,
+    "name": "TDiplomacyMapView",
+    "size": 5140,
+    "schema": 65535,
+    "create": 4222530,
+    "base": 7386720,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7338936,
+    "name": "TDiplomacyOfferView",
+    "size": 5140,
+    "schema": 65535,
+    "create": 4235660,
+    "base": 7338912,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7338960,
+    "name": "TDiplomacyFinalView",
+    "size": 5140,
+    "schema": 65535,
+    "create": 4203440,
+    "base": 7338912,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7338984,
+    "name": "TPanelView",
+    "size": 104,
+    "schema": 65535,
+    "create": 4201935,
+    "base": 7292016,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7339008,
+    "name": "TTreatiesView",
+    "size": 104,
+    "schema": 65535,
+    "create": 4215535,
+    "base": 7338984,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7339032,
+    "name": "TGrantsView",
+    "size": 104,
+    "schema": 65535,
+    "create": 4215420,
+    "base": 7338984,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7339056,
+    "name": "TTradePanelView",
+    "size": 104,
+    "schema": 65535,
+    "create": 4229725,
+    "base": 7338984,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7339080,
+    "name": "TOffersPanelView",
+    "size": 116,
+    "schema": 65535,
+    "create": 4237350,
+    "base": 7338984,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7339104,
+    "name": "TInfoPanelView",
+    "size": 116,
+    "schema": 65535,
+    "create": 4237470,
+    "base": 7338984,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7339128,
+    "name": "TCouncilPanelView",
+    "size": 104,
+    "schema": 65535,
+    "create": 4205575,
+    "base": 7338984,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7339152,
+    "name": "TMapKey",
+    "size": 152,
+    "schema": 65535,
+    "create": 4198510,
+    "base": 7292208,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7339176,
+    "name": "TFrameRadioView",
+    "size": 136,
+    "schema": 65535,
+    "create": 4211285,
+    "base": 7292112,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7339200,
+    "name": "TScoreGraph",
+    "size": 100,
+    "schema": 65535,
+    "create": 4203975,
+    "base": 7292016,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7343928,
+    "name": "TDisplayMgr",
+    "size": 36,
+    "schema": 65535,
+    "create": 4211760,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7343952,
+    "name": "TColorFill",
+    "size": 12,
+    "schema": 65535,
+    "create": 4204815,
+    "base": 7288464,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7343976,
+    "name": "TGWorldPeeker",
+    "size": 104,
+    "schema": 65535,
+    "create": 4213345,
+    "base": 7292016,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7344776,
+    "name": "TGameEvent",
+    "size": 28,
+    "schema": 65535,
+    "create": 4206870,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7344800,
+    "name": "TMessageEvent",
+    "size": 36,
+    "schema": 65535,
+    "create": 4209175,
+    "base": 7344776,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7344824,
+    "name": "TDiplomaticEvent",
+    "size": 28,
+    "schema": 65535,
+    "create": 4233005,
+    "base": 7344776,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7344848,
+    "name": "TShortageEvent",
+    "size": 28,
+    "schema": 65535,
+    "create": 4224185,
+    "base": 7344776,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7344872,
+    "name": "TRandomOrRewardEvent",
+    "size": 28,
+    "schema": 65535,
+    "create": 4234375,
+    "base": 7344776,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7344896,
+    "name": "TRandomOrRewardEventGenerator",
+    "size": 60,
+    "schema": 65535,
+    "create": 4204655,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7344920,
+    "name": "TRORWedding",
+    "size": 60,
+    "schema": 65535,
+    "create": 4204810,
+    "base": 7344896,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7344944,
+    "name": "TRORDiplomaticInsult",
+    "size": 60,
+    "schema": 65535,
+    "create": 4228485,
+    "base": 7344896,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7344968,
+    "name": "TRORFamine",
+    "size": 60,
+    "schema": 65535,
+    "create": 4211605,
+    "base": 7344896,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7344992,
+    "name": "TRORTransportDisaster",
+    "size": 60,
+    "schema": 65535,
+    "create": 4227730,
+    "base": 7344896,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7345016,
+    "name": "TROREarthQuake",
+    "size": 60,
+    "schema": 65535,
+    "create": 4208040,
+    "base": 7344896,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7345040,
+    "name": "TRORImmigration",
+    "size": 60,
+    "schema": 65535,
+    "create": 4230745,
+    "base": 7344896,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7345064,
+    "name": "TRORNewColony",
+    "size": 60,
+    "schema": 65535,
+    "create": 4220315,
+    "base": 7344896,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7345088,
+    "name": "TRORPlague",
+    "size": 60,
+    "schema": 65535,
+    "create": 4222415,
+    "base": 7344896,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7345112,
+    "name": "TRORArmyVictories",
+    "size": 60,
+    "schema": 65535,
+    "create": 4223155,
+    "base": 7344896,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7345136,
+    "name": "TRORNavyVictories",
+    "size": 60,
+    "schema": 65535,
+    "create": 4219380,
+    "base": 7344896,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7345160,
+    "name": "TRORGPCapitol",
+    "size": 60,
+    "schema": 65535,
+    "create": 4218080,
+    "base": 7344896,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7345184,
+    "name": "TRORNSCapitol",
+    "size": 60,
+    "schema": 65535,
+    "create": 4210420,
+    "base": 7344896,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7345208,
+    "name": "TRORNWCapitol",
+    "size": 60,
+    "schema": 65535,
+    "create": 4219450,
+    "base": 7344896,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7345232,
+    "name": "TRORPrivateer",
+    "size": 60,
+    "schema": 65535,
+    "create": 4199085,
+    "base": 7344896,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7345256,
+    "name": "TRORDiscoverNWCapitol",
+    "size": 60,
+    "schema": 65535,
+    "create": 4214300,
+    "base": 7344896,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7345280,
+    "name": "TRORSpyTurning",
+    "size": 60,
+    "schema": 65535,
+    "create": 4208200,
+    "base": 7344896,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7345304,
+    "name": "TRORArmySize",
+    "size": 60,
+    "schema": 65535,
+    "create": 4205510,
+    "base": 7344896,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7345328,
+    "name": "TRORBumperCrop",
+    "size": 60,
+    "schema": 65535,
+    "create": 4234990,
+    "base": 7344896,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7346896,
+    "name": "TFuzzyVar",
+    "size": 20,
+    "schema": 65535,
+    "create": 4208945,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7346920,
+    "name": "TFuzzySet",
+    "size": 48,
+    "schema": 65535,
+    "create": 4199450,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7347096,
+    "name": "TGameWindow",
+    "size": 180,
+    "schema": 65535,
+    "create": 4218395,
+    "base": 7292088,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7347120,
+    "name": "TDlgWindow",
+    "size": 164,
+    "schema": 65535,
+    "create": 4212265,
+    "base": 7292088,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7348392,
+    "name": "THelpMgr",
+    "size": 112,
+    "schema": 65535,
+    "create": 4230775,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7348416,
+    "name": "THelpPicture",
+    "size": 156,
+    "schema": 65535,
+    "create": 4229830,
+    "base": 7292208,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7348440,
+    "name": "THelpWindow",
+    "size": 164,
+    "schema": 65535,
+    "create": 4221775,
+    "base": 7292088,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7348464,
+    "name": "TTerrainHelpWindow",
+    "size": 164,
+    "schema": 65535,
+    "create": 4225045,
+    "base": 7292088,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7348488,
+    "name": "TTerrainHelpPicture",
+    "size": 180,
+    "schema": 65535,
+    "create": 4201230,
+    "base": 7292208,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7348512,
+    "name": "TLonelyTileView",
+    "size": 104,
+    "schema": 65535,
+    "create": 4224120,
+    "base": 7292016,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7348536,
+    "name": "TTutorPicture",
+    "size": 148,
+    "schema": 65535,
+    "create": 4220695,
+    "base": 7292208,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7348560,
+    "name": "TTutorFinalPicture",
+    "size": 148,
+    "schema": 65535,
+    "create": 4231340,
+    "base": 7292208,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7352112,
+    "name": "TIconBar",
+    "size": 160,
+    "schema": 65535,
+    "create": 4233985,
+    "base": 7386696,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7352136,
+    "name": "TNumberedItem",
+    "size": 180,
+    "schema": 65535,
+    "create": 4204120,
+    "base": 7292016,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7353376,
+    "name": "TLanguageMgr",
+    "size": 52,
+    "schema": 65535,
+    "create": 4224810,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7353504,
+    "name": "TMacViewMgr",
+    "size": 2980,
+    "schema": 65535,
+    "create": 4203240,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7354000,
+    "name": "Dxt",
+    "size": 0,
+    "schema": 5,
+    "create": 0,
+    "base": 0,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7354504,
+    "name": "TMapDialog",
+    "size": 1036,
+    "schema": 65535,
+    "create": 4203650,
+    "base": 7410168,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7354528,
+    "name": "TCitySiteView",
+    "size": 1052,
+    "schema": 65535,
+    "create": 4234810,
+    "base": 7354504,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7354552,
+    "name": "TMapEditView",
+    "size": 1048,
+    "schema": 65535,
+    "create": 4205935,
+    "base": 7354504,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7356672,
+    "name": "TMapMaker",
+    "size": 752,
+    "schema": 65535,
+    "create": 4207650,
+    "base": 7292112,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7357408,
+    "name": "TMinister",
+    "size": 12,
+    "schema": 65535,
+    "create": 4200765,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7357432,
+    "name": "TForeignMinister",
+    "size": 132,
+    "schema": 65535,
+    "create": 4216350,
+    "base": 7357408,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7357512,
+    "name": "TSortByPriceList",
+    "size": 24,
+    "schema": 65535,
+    "create": 4201390,
+    "base": 7290256,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7357536,
+    "name": "TIndexAndRankList",
+    "size": 24,
+    "schema": 65535,
+    "create": 4205260,
+    "base": 7290256,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7364032,
+    "name": "TProxyGreatPower",
+    "size": 3280,
+    "schema": 65535,
+    "create": 4209750,
+    "base": 7329008,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7364056,
+    "name": "THostGreatPower",
+    "size": 3284,
+    "schema": 65535,
+    "create": 4215955,
+    "base": 7329008,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7364080,
+    "name": "TClientGreatPower",
+    "size": 3280,
+    "schema": 65535,
+    "create": 4216150,
+    "base": 7329008,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7364104,
+    "name": "TRemoteGreatPower",
+    "size": 3280,
+    "schema": 65535,
+    "create": 4236945,
+    "base": 7329008,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7364128,
+    "name": "TRemoteMinor",
+    "size": 956,
+    "schema": 65535,
+    "create": 4220865,
+    "base": 7364128,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7368736,
+    "name": "TCancelGameOptionsCommand",
+    "size": 24,
+    "schema": 65535,
+    "create": 4233325,
+    "base": 7290112,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7368760,
+    "name": "TMultiplayerMgr",
+    "size": 248,
+    "schema": 65535,
+    "create": 4234435,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7368784,
+    "name": "TPoseMessageDialog",
+    "size": 28,
+    "schema": 65535,
+    "create": 4209335,
+    "base": 7290112,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7369216,
+    "name": "TLoungeDialog",
+    "size": 156,
+    "schema": 65535,
+    "create": 4237510,
+    "base": 7386696,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7369240,
+    "name": "TJoinSelectorDialog",
+    "size": 152,
+    "schema": 65535,
+    "create": 4199265,
+    "base": 7386696,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7369264,
+    "name": "TMadnessButton",
+    "size": 160,
+    "schema": 65535,
+    "create": 4214020,
+    "base": 7380256,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7369288,
+    "name": "TMultiMessagePicture",
+    "size": 148,
+    "schema": 65535,
+    "create": 4198850,
+    "base": 7292208,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7369312,
+    "name": "TTCPIPDialog",
+    "size": 148,
+    "schema": 65535,
+    "create": 4227725,
+    "base": 7292208,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7369528,
+    "name": "TShip",
+    "size": 60,
+    "schema": 65535,
+    "create": 4225205,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7369552,
+    "name": "TAdmiral",
+    "size": 28,
+    "schema": 65535,
+    "create": 4220060,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7369576,
+    "name": "TTaskForce",
+    "size": 52,
+    "schema": 65535,
+    "create": 4237020,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7369600,
+    "name": "TNavyMgr",
+    "size": 12,
+    "schema": 65535,
+    "create": 4228950,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7370104,
+    "name": "TWorldNewsItem",
+    "size": 20,
+    "schema": 65535,
+    "create": 4202555,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7370128,
+    "name": "TNewsMgr",
+    "size": 20,
+    "schema": 65535,
+    "create": 4209080,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7370400,
+    "name": "TZone",
+    "size": 76,
+    "schema": 65535,
+    "create": 4222245,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7370424,
+    "name": "TPortZone",
+    "size": 80,
+    "schema": 65535,
+    "create": 4215865,
+    "base": 7370400,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7370448,
+    "name": "TOcean",
+    "size": 24,
+    "schema": 65535,
+    "create": 4207695,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7370928,
+    "name": "TMilitaryPageView",
+    "size": 140,
+    "schema": 65535,
+    "create": 4234570,
+    "base": 7379200,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7370952,
+    "name": "TNavyRoster",
+    "size": 212,
+    "schema": 65535,
+    "create": 4211320,
+    "base": 7370928,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7370976,
+    "name": "THomeFleetRoster",
+    "size": 212,
+    "schema": 65535,
+    "create": 4219525,
+    "base": 7370952,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7371000,
+    "name": "TShipLine",
+    "size": 36,
+    "schema": 65535,
+    "create": 4232080,
+    "base": 7379128,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7371024,
+    "name": "THomeFleetLine",
+    "size": 40,
+    "schema": 65535,
+    "create": 4236085,
+    "base": 7371000,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7371048,
+    "name": "TShipView",
+    "size": 112,
+    "schema": 65535,
+    "create": 4235980,
+    "base": 7292016,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7371072,
+    "name": "TOceanDialog",
+    "size": 144,
+    "schema": 65535,
+    "create": 4228935,
+    "base": 7410168,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7371096,
+    "name": "TDisappearingButton",
+    "size": 148,
+    "schema": 65535,
+    "create": 4221090,
+    "base": 7292208,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7371120,
+    "name": "TShipFractionCluster",
+    "size": 164,
+    "schema": 65535,
+    "create": 4214445,
+    "base": 7292208,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7371144,
+    "name": "TNavyToolbarCluster",
+    "size": 140,
+    "schema": 65535,
+    "create": 4228915,
+    "base": 7380160,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7371168,
+    "name": "TSuperNavyRoster",
+    "size": 144,
+    "schema": 65535,
+    "create": 4205670,
+    "base": 7379200,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7371192,
+    "name": "TMiniShipLine",
+    "size": 20,
+    "schema": 65535,
+    "create": 4200475,
+    "base": 7379128,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7371216,
+    "name": "TMiniShipView",
+    "size": 140,
+    "schema": 65535,
+    "create": 4229135,
+    "base": 7292112,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7376544,
+    "name": "TGamePreferencesPicture",
+    "size": 168,
+    "schema": 65535,
+    "create": 4224330,
+    "base": 7292208,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7376568,
+    "name": "TFlagOptionsPicture",
+    "size": 148,
+    "schema": 65535,
+    "create": 4236180,
+    "base": 7292208,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7376592,
+    "name": "TGameInfoPicture",
+    "size": 148,
+    "schema": 65535,
+    "create": 4206490,
+    "base": 7292208,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7376616,
+    "name": "TLoadSavePicture",
+    "size": 172,
+    "schema": 65535,
+    "create": 4226720,
+    "base": 7292208,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7376640,
+    "name": "TTheWorldRevolvesAroundTheArtistsSlider",
+    "size": 172,
+    "schema": 65535,
+    "create": 4225145,
+    "base": 7386720,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7376664,
+    "name": "TTwoPicSlider",
+    "size": 156,
+    "schema": 65535,
+    "create": 4233320,
+    "base": 7292112,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7376688,
+    "name": "TQueryFloater",
+    "size": 148,
+    "schema": 65535,
+    "create": 4210460,
+    "base": 7292208,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7376712,
+    "name": "TCreditsPicture",
+    "size": 148,
+    "schema": 65535,
+    "create": 4233840,
+    "base": 7292208,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7376736,
+    "name": "TDifficultyPicture",
+    "size": 196,
+    "schema": 65535,
+    "create": 4234520,
+    "base": 7292208,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7376760,
+    "name": "TDifficultyWindow",
+    "size": 164,
+    "schema": 65535,
+    "create": 4230585,
+    "base": 7292088,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7379128,
+    "name": "TLineData",
+    "size": 16,
+    "schema": 65535,
+    "create": 4223300,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7379152,
+    "name": "TBook",
+    "size": 156,
+    "schema": 65535,
+    "create": 4234985,
+    "base": 7292208,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7379176,
+    "name": "TPageCorner",
+    "size": 156,
+    "schema": 65535,
+    "create": 4212025,
+    "base": 7386744,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7379200,
+    "name": "TPageView",
+    "size": 136,
+    "schema": 65535,
+    "create": 4219750,
+    "base": 7292016,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7379224,
+    "name": "TPictureLine",
+    "size": 20,
+    "schema": 65535,
+    "create": 4235395,
+    "base": 7379128,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7379248,
+    "name": "TTextLine",
+    "size": 32,
+    "schema": 65535,
+    "create": 4203535,
+    "base": 7379128,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7380088,
+    "name": "TPictureButton",
+    "size": 152,
+    "schema": 65535,
+    "create": 4219045,
+    "base": 7292208,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7380112,
+    "name": "T2PictureButton",
+    "size": 152,
+    "schema": 65535,
+    "create": 4226835,
+    "base": 7380088,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7380136,
+    "name": "TToggleButton",
+    "size": 148,
+    "schema": 65535,
+    "create": 4214290,
+    "base": 7292208,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7380160,
+    "name": "TUberCluster",
+    "size": 140,
+    "schema": 65535,
+    "create": 4218655,
+    "base": 7292304,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7380184,
+    "name": "TUpDownPictureButton",
+    "size": 152,
+    "schema": 65535,
+    "create": 4222410,
+    "base": 7292208,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7380208,
+    "name": "TRadioPictureButton",
+    "size": 156,
+    "schema": 65535,
+    "create": 4200565,
+    "base": 7380184,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7380232,
+    "name": "TOnOffRadioButton",
+    "size": 156,
+    "schema": 65535,
+    "create": 4219095,
+    "base": 7380088,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7380256,
+    "name": "TCzechBox",
+    "size": 156,
+    "schema": 65535,
+    "create": 4205090,
+    "base": 7380184,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7380280,
+    "name": "TGWorldButton",
+    "size": 144,
+    "schema": 65535,
+    "create": 4200685,
+    "base": 7292112,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7380304,
+    "name": "TClickZone",
+    "size": 140,
+    "schema": 65535,
+    "create": 4220530,
+    "base": 7292112,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7380328,
+    "name": "TTextPictureButton",
+    "size": 164,
+    "schema": 65535,
+    "create": 4200690,
+    "base": 7380184,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7386696,
+    "name": "TNoHilitePicture",
+    "size": 152,
+    "schema": 65535,
+    "create": 4213585,
+    "base": 7292208,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7386720,
+    "name": "TBackgroundPicture",
+    "size": 156,
+    "schema": 65535,
+    "create": 4237105,
+    "base": 7386696,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7386744,
+    "name": "TColorKeyPicture",
+    "size": 156,
+    "schema": 65535,
+    "create": 4222735,
+    "base": 7386696,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7386768,
+    "name": "TMegaPicture",
+    "size": 176,
+    "schema": 65535,
+    "create": 4214015,
+    "base": 7386696,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7386792,
+    "name": "TOffLimitsPicture",
+    "size": 152,
+    "schema": 65535,
+    "create": 4211685,
+    "base": 7292208,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7386816,
+    "name": "TClickClosePicture",
+    "size": 152,
+    "schema": 65535,
+    "create": 4206625,
+    "base": 7386696,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7390368,
+    "name": "TScrollView",
+    "size": 108,
+    "schema": 65535,
+    "create": 4235190,
+    "base": 7292016,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7390392,
+    "name": "TScrollBarView",
+    "size": 168,
+    "schema": 65535,
+    "create": 4225180,
+    "base": 7292112,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7390416,
+    "name": "TScrollerButton",
+    "size": 152,
+    "schema": 65535,
+    "create": 4211660,
+    "base": 7380088,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7391632,
+    "name": "TSpaceCommand",
+    "size": 32,
+    "schema": 65535,
+    "create": 4210215,
+    "base": 7290112,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7391656,
+    "name": "THighScoresPicture",
+    "size": 272,
+    "schema": 65535,
+    "create": 4222380,
+    "base": 7386696,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7391680,
+    "name": "TGameSetupPicture",
+    "size": 152,
+    "schema": 65535,
+    "create": 4224710,
+    "base": 7386696,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7391704,
+    "name": "TGameSetupMultiplayerPicture",
+    "size": 152,
+    "schema": 65535,
+    "create": 4215270,
+    "base": 7386696,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7391728,
+    "name": "TNetSelectPicture",
+    "size": 152,
+    "schema": 65535,
+    "create": 4204160,
+    "base": 7386696,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7391752,
+    "name": "TNetGameSelectPicture",
+    "size": 152,
+    "schema": 65535,
+    "create": 4209185,
+    "base": 7386696,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7391776,
+    "name": "TSetupRandomMapPicture",
+    "size": 176,
+    "schema": 65535,
+    "create": 4235040,
+    "base": 7386720,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7391800,
+    "name": "TMapPreviewView",
+    "size": 120,
+    "schema": 65535,
+    "create": 4233065,
+    "base": 7292016,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7391824,
+    "name": "TRadioText",
+    "size": 160,
+    "schema": 65535,
+    "create": 4212780,
+    "base": 7421608,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7391848,
+    "name": "TRadioTextCluster",
+    "size": 156,
+    "schema": 65535,
+    "create": 4214875,
+    "base": 7292304,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7391872,
+    "name": "TScenarioChooser",
+    "size": 164,
+    "schema": 65535,
+    "create": 4210920,
+    "base": 7386720,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7391896,
+    "name": "TTextList",
+    "size": 4224,
+    "schema": 65535,
+    "create": 4221365,
+    "base": 7292016,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7391920,
+    "name": "TGameScorePicture",
+    "size": 152,
+    "schema": 65535,
+    "create": 4216395,
+    "base": 7386696,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7391944,
+    "name": "TSelectoText",
+    "size": 152,
+    "schema": 65535,
+    "create": 4217920,
+    "base": 7292232,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7391968,
+    "name": "TLosingPicture",
+    "size": 152,
+    "schema": 65535,
+    "create": 4228155,
+    "base": 7386696,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7391992,
+    "name": "TWinningPicture",
+    "size": 152,
+    "schema": 65535,
+    "create": 4211485,
+    "base": 7386696,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7392016,
+    "name": "TSuperPlanetSeedDialog",
+    "size": 392,
+    "schema": 65535,
+    "create": 4231830,
+    "base": 7292208,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7398024,
+    "name": "TSimMgr",
+    "size": 360,
+    "schema": 65535,
+    "create": 4211000,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7399096,
+    "name": "TToolBarCluster",
+    "size": 140,
+    "schema": 65535,
+    "create": 4233725,
+    "base": 7292304,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7399120,
+    "name": "TUnitToolbarCluster",
+    "size": 140,
+    "schema": 65535,
+    "create": 4236740,
+    "base": 7380160,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7399144,
+    "name": "TArmyPlacard",
+    "size": 156,
+    "schema": 65535,
+    "create": 4223095,
+    "base": 7386696,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7399168,
+    "name": "TRepeatPictureButton",
+    "size": 156,
+    "schema": 65535,
+    "create": 4203135,
+    "base": 7380088,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7399192,
+    "name": "TArmyToolbar",
+    "size": 144,
+    "schema": 65535,
+    "create": 4209575,
+    "base": 7399120,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7399216,
+    "name": "TCivToolbar",
+    "size": 168,
+    "schema": 65535,
+    "create": 4212840,
+    "base": 7292304,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7399240,
+    "name": "TCivPanelView",
+    "size": 120,
+    "schema": 65535,
+    "create": 4211420,
+    "base": 7292016,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7399264,
+    "name": "TExplorerPanelView",
+    "size": 196,
+    "schema": 65535,
+    "create": 4227165,
+    "base": 7399240,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7399288,
+    "name": "TEngineerPanelView",
+    "size": 120,
+    "schema": 65535,
+    "create": 4199625,
+    "base": 7399240,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7399312,
+    "name": "TBuilderPanelView",
+    "size": 256,
+    "schema": 65535,
+    "create": 4198460,
+    "base": 7399240,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7399336,
+    "name": "TSpyPanelView",
+    "size": 120,
+    "schema": 65535,
+    "create": 4210030,
+    "base": 7399240,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7399360,
+    "name": "TMerchantPanelView",
+    "size": 120,
+    "schema": 65535,
+    "create": 4220480,
+    "base": 7399240,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7399384,
+    "name": "TRRBuilderPanelView",
+    "size": 120,
+    "schema": 65535,
+    "create": 4218335,
+    "base": 7399240,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7399408,
+    "name": "TCivReport",
+    "size": 156,
+    "schema": 65535,
+    "create": 4199275,
+    "base": 7386720,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7399432,
+    "name": "TArmyInfoView",
+    "size": 156,
+    "schema": 65535,
+    "create": 4236650,
+    "base": 7386720,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7399456,
+    "name": "TGWorldPartView",
+    "size": 160,
+    "schema": 65535,
+    "create": 4213185,
+    "base": 7292112,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7399480,
+    "name": "TGWorldPartButton",
+    "size": 164,
+    "schema": 65535,
+    "create": 4236310,
+    "base": 7399456,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7399504,
+    "name": "TGWorldPartAnimation",
+    "size": 172,
+    "schema": 65535,
+    "create": 4224180,
+    "base": 7399456,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7399528,
+    "name": "TCivilianButton",
+    "size": 164,
+    "schema": 65535,
+    "create": 4235120,
+    "base": 7380208,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7409176,
+    "name": "TSoundPlayer",
+    "size": 196,
+    "schema": 65535,
+    "create": 4219800,
+    "base": 7291992,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7409520,
+    "name": "TStatusPicture",
+    "size": 196,
+    "schema": 65535,
+    "create": 4227045,
+    "base": 7386720,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7410168,
+    "name": "TWorldView",
+    "size": 132,
+    "schema": 65535,
+    "create": 4223645,
+    "base": 7292016,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7410192,
+    "name": "TMapUberUberPicture",
+    "size": 152,
+    "schema": 65535,
+    "create": 4223675,
+    "base": 7386792,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7410216,
+    "name": "TMapUberPicture",
+    "size": 200,
+    "schema": 65535,
+    "create": 4205105,
+    "base": 7410192,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7410240,
+    "name": "TMiniMapView",
+    "size": 164,
+    "schema": 65535,
+    "create": 4207100,
+    "base": 7292112,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7412296,
+    "name": "TTacticalPlayer",
+    "size": 36,
+    "schema": 65535,
+    "create": 4224825,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7412320,
+    "name": "TArmyPlayer",
+    "size": 92,
+    "schema": 65535,
+    "create": 4209385,
+    "base": 7412296,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7413288,
+    "name": "TTacticalBattle",
+    "size": 144,
+    "schema": 65535,
+    "create": 4211405,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7413312,
+    "name": "TArmyBattle",
+    "size": 144,
+    "schema": 65535,
+    "create": 4221845,
+    "base": 7413288,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7413336,
+    "name": "TTacticalUnit",
+    "size": 96,
+    "schema": 65535,
+    "create": 4226080,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7413360,
+    "name": "TArmyTacUnit",
+    "size": 96,
+    "schema": 65535,
+    "create": 4235090,
+    "base": 7413336,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7413384,
+    "name": "TNextMoveCommand",
+    "size": 28,
+    "schema": 65535,
+    "create": 4220600,
+    "base": 7290112,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7414064,
+    "name": "TTacticalBattleView",
+    "size": 408,
+    "schema": 65535,
+    "create": 4221300,
+    "base": 7292016,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7414088,
+    "name": "TTacArmyView",
+    "size": 412,
+    "schema": 65535,
+    "create": 4221520,
+    "base": 7414064,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7414112,
+    "name": "TTacticalToolbar",
+    "size": 156,
+    "schema": 65535,
+    "create": 4226325,
+    "base": 7292304,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7414136,
+    "name": "TTacMapUberPicture",
+    "size": 156,
+    "schema": 65535,
+    "create": 4235015,
+    "base": 7410192,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7414160,
+    "name": "TTacticalAdiosPicture",
+    "size": 148,
+    "schema": 65535,
+    "create": 4211565,
+    "base": 7292208,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7414184,
+    "name": "TTacticalHolaPicture",
+    "size": 148,
+    "schema": 65535,
+    "create": 4221965,
+    "base": 7292208,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7415040,
+    "name": "TTask",
+    "size": 8,
+    "schema": 65535,
+    "create": 4221150,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7415064,
+    "name": "TCityTask",
+    "size": 20,
+    "schema": 65535,
+    "create": 4200975,
+    "base": 7415040,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7415088,
+    "name": "TShipBuildingTask",
+    "size": 24,
+    "schema": 65535,
+    "create": 4207130,
+    "base": 7415064,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7415112,
+    "name": "TTaskList",
+    "size": 32,
+    "schema": 65535,
+    "create": 4218505,
+    "base": 7290232,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7415888,
+    "name": "TTechSortedList",
+    "size": 32,
+    "schema": 65535,
+    "create": 4221040,
+    "base": 7290208,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7415912,
+    "name": "TTechSortedNode",
+    "size": 12,
+    "schema": 65535,
+    "create": 4219075,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7415936,
+    "name": "TTechGoalGroup",
+    "size": 132,
+    "schema": 65535,
+    "create": 4214265,
+    "base": 7292016,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7415960,
+    "name": "TTechScrollItemGroup",
+    "size": 136,
+    "schema": 65535,
+    "create": 4227740,
+    "base": 7292016,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7415984,
+    "name": "TTechScreenPicture",
+    "size": 336,
+    "schema": 65535,
+    "create": 4212355,
+    "base": 7386720,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7416008,
+    "name": "TTechInfoWindow",
+    "size": 164,
+    "schema": 65535,
+    "create": 4225325,
+    "base": 7292328,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7416032,
+    "name": "TTechInfoPicture",
+    "size": 164,
+    "schema": 65535,
+    "create": 4204955,
+    "base": 7292208,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7417064,
+    "name": "TGameSetupDialog",
+    "size": 100,
+    "schema": 65535,
+    "create": 4198595,
+    "base": 7288488,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7417088,
+    "name": "TMapEditCluster",
+    "size": 140,
+    "schema": 65535,
+    "create": 4234430,
+    "base": 7292304,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7417112,
+    "name": "TMinorTradeBidsDialog",
+    "size": 100,
+    "schema": 65535,
+    "create": 4207845,
+    "base": 7288488,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7417136,
+    "name": "TRelationshipDialog",
+    "size": 100,
+    "schema": 65535,
+    "create": 4211090,
+    "base": 7288488,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7417160,
+    "name": "TMinorRelationshipDialog",
+    "size": 100,
+    "schema": 65535,
+    "create": 4204370,
+    "base": 7288488,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7417184,
+    "name": "TGPTreatyDialog",
+    "size": 100,
+    "schema": 65535,
+    "create": 4222680,
+    "base": 7288488,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7417208,
+    "name": "TMinorTreatyDialog",
+    "size": 100,
+    "schema": 65535,
+    "create": 4207280,
+    "base": 7288488,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7417232,
+    "name": "TAutomatedPlayDialog",
+    "size": 100,
+    "schema": 65535,
+    "create": 4236695,
+    "base": 7288488,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7421512,
+    "name": "TMyNumberText",
+    "size": 176,
+    "schema": 65535,
+    "create": 4224355,
+    "base": 7292280,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7421536,
+    "name": "TPictureNumberText",
+    "size": 176,
+    "schema": 65535,
+    "create": 4213275,
+    "base": 7292280,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7421560,
+    "name": "TPictureText",
+    "size": 152,
+    "schema": 65535,
+    "create": 4224260,
+    "base": 7292232,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7421584,
+    "name": "TMyStaticText",
+    "size": 152,
+    "schema": 65535,
+    "create": 4229695,
+    "base": 7292232,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7421608,
+    "name": "TDropShadowText",
+    "size": 156,
+    "schema": 65535,
+    "create": 4218345,
+    "base": 7421560,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7421632,
+    "name": "TDropShadowNumberText",
+    "size": 180,
+    "schema": 65535,
+    "create": 4222325,
+    "base": 7421536,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7421656,
+    "name": "TInfoBarPictureText",
+    "size": 192,
+    "schema": 65535,
+    "create": 4222105,
+    "base": 7421704,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7421680,
+    "name": "TDeluxeText",
+    "size": 168,
+    "schema": 65535,
+    "create": 4215735,
+    "base": 7288392,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7421704,
+    "name": "TInfoBarText",
+    "size": 192,
+    "schema": 65535,
+    "create": 4225750,
+    "base": 7421680,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7421728,
+    "name": "TNoHiliteText",
+    "size": 152,
+    "schema": 65535,
+    "create": 4226190,
+    "base": 7292232,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7426648,
+    "name": "TDealList",
+    "size": 24,
+    "schema": 65535,
+    "create": 4233755,
+    "base": 7290256,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7426672,
+    "name": "TNextTradeCommand",
+    "size": 24,
+    "schema": 65535,
+    "create": 4231680,
+    "base": 7290112,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7427512,
+    "name": "TDealBookPicture",
+    "size": 184,
+    "schema": 65535,
+    "create": 4200740,
+    "base": 7292208,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7427536,
+    "name": "TTradePageSellView",
+    "size": 140,
+    "schema": 65535,
+    "create": 4221410,
+    "base": 7379200,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7427560,
+    "name": "TTradeOfferNationLine",
+    "size": 20,
+    "schema": 65535,
+    "create": 4234760,
+    "base": 7379128,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7427584,
+    "name": "TTradeOfferNationView",
+    "size": 104,
+    "schema": 65535,
+    "create": 4235135,
+    "base": 7292016,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7427608,
+    "name": "TTradePageBuyView",
+    "size": 140,
+    "schema": 65535,
+    "create": 4207025,
+    "base": 7379200,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7427632,
+    "name": "TTradeBidNationLine",
+    "size": 20,
+    "schema": 65535,
+    "create": 4204575,
+    "base": 7379128,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7427656,
+    "name": "TTradeBidNationView",
+    "size": 104,
+    "schema": 65535,
+    "create": 4209005,
+    "base": 7292016,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7427680,
+    "name": "TTradeBookView",
+    "size": 124,
+    "schema": 65535,
+    "create": 4210160,
+    "base": 7292016,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7427704,
+    "name": "TOfferDeskPicture",
+    "size": 180,
+    "schema": 65535,
+    "create": 4231635,
+    "base": 7386720,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7427728,
+    "name": "TDealLine",
+    "size": 24,
+    "schema": 65535,
+    "create": 4226310,
+    "base": 7379128,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7427752,
+    "name": "TCommodityLine",
+    "size": 20,
+    "schema": 65535,
+    "create": 4224675,
+    "base": 7379128,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7427776,
+    "name": "TTradeTotalsView",
+    "size": 104,
+    "schema": 65535,
+    "create": 4201225,
+    "base": 7292016,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7427800,
+    "name": "TTradeCluster",
+    "size": 160,
+    "schema": 65535,
+    "create": 4224195,
+    "base": 7292112,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7427824,
+    "name": "TTradeScreenPicture",
+    "size": 152,
+    "schema": 65535,
+    "create": 4231210,
+    "base": 7292208,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7430920,
+    "name": "TTurnSummaryWindow",
+    "size": 164,
+    "schema": 65535,
+    "create": 4222715,
+    "base": 7292328,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7430944,
+    "name": "TTurnSummaryPicture",
+    "size": 216,
+    "schema": 65535,
+    "create": 4206915,
+    "base": 7292208,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7430968,
+    "name": "TTurnSummaryItem",
+    "size": 16,
+    "schema": 65535,
+    "create": 4221235,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7431104,
+    "name": "TUnit",
+    "size": 40,
+    "schema": 65535,
+    "create": 4220980,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7431128,
+    "name": "TCivUnit",
+    "size": 52,
+    "schema": 65535,
+    "create": 4220545,
+    "base": 7431104,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7431152,
+    "name": "TMilitaryUnit",
+    "size": 68,
+    "schema": 65535,
+    "create": 4235145,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7431696,
+    "name": "TViewMgr",
+    "size": 316,
+    "schema": 65535,
+    "create": 4227315,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7432080,
+    "name": "TModalMessageCommand",
+    "size": 32,
+    "schema": 65535,
+    "create": 4224845,
+    "base": 7290112,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7432616,
+    "name": "TMovieView",
+    "size": 156,
+    "schema": 65535,
+    "create": 4236160,
+    "base": 7292208,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7433240,
+    "name": "TNetMgr",
+    "size": 8,
+    "schema": 65535,
+    "create": 4206690,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7439920,
+    "name": "CDocument",
+    "size": 80,
+    "schema": 65535,
+    "create": 0,
+    "base": 7440576,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7440312,
+    "name": "CObject",
+    "size": 4,
+    "schema": 65535,
+    "create": 0,
+    "base": 0,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7440576,
+    "name": "CCmdTarget",
+    "size": 28,
+    "schema": 65535,
+    "create": 0,
+    "base": 7440312,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7440776,
+    "name": "CResourceException",
+    "size": 152,
+    "schema": 65535,
+    "create": 0,
+    "base": 7441880,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7440800,
+    "name": "CUserException",
+    "size": 152,
+    "schema": 65535,
+    "create": 0,
+    "base": 7441880,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7440824,
+    "name": "CDC",
+    "size": 16,
+    "schema": 65535,
+    "create": 7097566,
+    "base": 7440312,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7440848,
+    "name": "CClientDC",
+    "size": 20,
+    "schema": 65535,
+    "create": 0,
+    "base": 7440824,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7440872,
+    "name": "CWindowDC",
+    "size": 20,
+    "schema": 65535,
+    "create": 0,
+    "base": 7440824,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7440896,
+    "name": "CPaintDC",
+    "size": 84,
+    "schema": 65535,
+    "create": 0,
+    "base": 7440824,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7440920,
+    "name": "CGdiObject",
+    "size": 8,
+    "schema": 65535,
+    "create": 7097640,
+    "base": 7440312,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7440944,
+    "name": "CPen",
+    "size": 8,
+    "schema": 65535,
+    "create": 0,
+    "base": 7440920,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7440968,
+    "name": "CBrush",
+    "size": 8,
+    "schema": 65535,
+    "create": 0,
+    "base": 7440920,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7440992,
+    "name": "CFont",
+    "size": 8,
+    "schema": 65535,
+    "create": 0,
+    "base": 7440920,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7441016,
+    "name": "CBitmap",
+    "size": 8,
+    "schema": 65535,
+    "create": 0,
+    "base": 7440920,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7441040,
+    "name": "CPalette",
+    "size": 8,
+    "schema": 65535,
+    "create": 0,
+    "base": 7440920,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7441064,
+    "name": "CRgn",
+    "size": 8,
+    "schema": 65535,
+    "create": 0,
+    "base": 7440920,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7441880,
+    "name": "CException",
+    "size": 8,
+    "schema": 65535,
+    "create": 0,
+    "base": 7440312,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7441904,
+    "name": "CMemoryException",
+    "size": 152,
+    "schema": 65535,
+    "create": 0,
+    "base": 7441880,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7441928,
+    "name": "CNotSupportedException",
+    "size": 152,
+    "schema": 65535,
+    "create": 0,
+    "base": 7441880,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7442328,
+    "name": "CDialog",
+    "size": 92,
+    "schema": 65535,
+    "create": 0,
+    "base": 7443400,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7443400,
+    "name": "CWnd",
+    "size": 60,
+    "schema": 65535,
+    "create": 7097832,
+    "base": 7440576,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7443944,
+    "name": "CDragListBox",
+    "size": 64,
+    "schema": 65535,
+    "create": 0,
+    "base": 7447384,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7443968,
+    "name": "CSpinButtonCtrl",
+    "size": 60,
+    "schema": 65535,
+    "create": 0,
+    "base": 7443400,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7443992,
+    "name": "CSliderCtrl",
+    "size": 60,
+    "schema": 65535,
+    "create": 0,
+    "base": 7443400,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7444016,
+    "name": "CProgressCtrl",
+    "size": 60,
+    "schema": 65535,
+    "create": 0,
+    "base": 7443400,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7444040,
+    "name": "CHeaderCtrl",
+    "size": 60,
+    "schema": 65535,
+    "create": 0,
+    "base": 7443400,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7444064,
+    "name": "CHotKeyCtrl",
+    "size": 60,
+    "schema": 65535,
+    "create": 0,
+    "base": 7443400,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7444088,
+    "name": "CAnimateCtrl",
+    "size": 60,
+    "schema": 65535,
+    "create": 0,
+    "base": 7443400,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7444112,
+    "name": "CTabCtrl",
+    "size": 60,
+    "schema": 65535,
+    "create": 0,
+    "base": 7443400,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7444136,
+    "name": "CTreeCtrl",
+    "size": 60,
+    "schema": 65535,
+    "create": 0,
+    "base": 7443400,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7444160,
+    "name": "CListCtrl",
+    "size": 60,
+    "schema": 65535,
+    "create": 0,
+    "base": 7443400,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7444184,
+    "name": "CToolBarCtrl",
+    "size": 60,
+    "schema": 65535,
+    "create": 0,
+    "base": 7443400,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7444208,
+    "name": "CStatusBarCtrl",
+    "size": 60,
+    "schema": 65535,
+    "create": 0,
+    "base": 7443400,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7444232,
+    "name": "CImageList",
+    "size": 8,
+    "schema": 65535,
+    "create": 7097960,
+    "base": 7440312,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7444256,
+    "name": "CRichEditCtrl",
+    "size": 60,
+    "schema": 65535,
+    "create": 0,
+    "base": 7443400,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7447336,
+    "name": "CStatic",
+    "size": 60,
+    "schema": 65535,
+    "create": 0,
+    "base": 7443400,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7447360,
+    "name": "CButton",
+    "size": 60,
+    "schema": 65535,
+    "create": 0,
+    "base": 7443400,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7447384,
+    "name": "CListBox",
+    "size": 60,
+    "schema": 65535,
+    "create": 0,
+    "base": 7443400,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7447408,
+    "name": "CComboBox",
+    "size": 60,
+    "schema": 65535,
+    "create": 0,
+    "base": 7443400,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7447432,
+    "name": "CEdit",
+    "size": 60,
+    "schema": 65535,
+    "create": 0,
+    "base": 7443400,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7447456,
+    "name": "CScrollBar",
+    "size": 60,
+    "schema": 65535,
+    "create": 0,
+    "base": 7443400,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7448848,
+    "name": "CMenu",
+    "size": 8,
+    "schema": 65535,
+    "create": 7098058,
+    "base": 7440312,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7448912,
+    "name": "CFileDialog",
+    "size": 504,
+    "schema": 65535,
+    "create": 0,
+    "base": 7442328,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7449504,
+    "name": "CFile",
+    "size": 16,
+    "schema": 65535,
+    "create": 0,
+    "base": 7440312,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7449920,
+    "name": "CWinApp",
+    "size": 192,
+    "schema": 65535,
+    "create": 0,
+    "base": 7451632,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7451248,
+    "name": "CFrameWnd",
+    "size": 188,
+    "schema": 65535,
+    "create": 7101669,
+    "base": 7443400,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7451272,
+    "name": "CView",
+    "size": 64,
+    "schema": 65535,
+    "create": 0,
+    "base": 7443400,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7451296,
+    "name": "CControlBar",
+    "size": 120,
+    "schema": 65535,
+    "create": 0,
+    "base": 7443400,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7451632,
+    "name": "CWinThread",
+    "size": 104,
+    "schema": 65535,
+    "create": 0,
+    "base": 7440576,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7451816,
+    "name": "CSingleDocTemplate",
+    "size": 104,
+    "schema": 65535,
+    "create": 0,
+    "base": 7455056,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7452368,
+    "name": "CSplitterWnd",
+    "size": 196,
+    "schema": 65535,
+    "create": 0,
+    "base": 7443400,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7452392,
+    "name": "CCtrlView",
+    "size": 72,
+    "schema": 65535,
+    "create": 0,
+    "base": 7451272,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7453008,
+    "name": "CPtrArray",
+    "size": 20,
+    "schema": 65535,
+    "create": 0,
+    "base": 7440312,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7453072,
+    "name": "CPtrList",
+    "size": 28,
+    "schema": 65535,
+    "create": 0,
+    "base": 7440312,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7453176,
+    "name": "CFileException",
+    "size": 20,
+    "schema": 65535,
+    "create": 0,
+    "base": 7441880,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7453216,
+    "name": "CArchiveException",
+    "size": 16,
+    "schema": 65535,
+    "create": 0,
+    "base": 7441880,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7453320,
+    "name": "CMapPtrToPtr",
+    "size": 28,
+    "schema": 65535,
+    "create": 0,
+    "base": 7440312,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7453592,
+    "name": "CScrollView",
+    "size": 108,
+    "schema": 65535,
+    "create": 0,
+    "base": 7451272,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7454108,
+    "name": "S",
+    "size": 83,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 42,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7454624,
+    "name": "CDocManager",
+    "size": 32,
+    "schema": 65535,
+    "create": 0,
+    "base": 7440312,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7455056,
+    "name": "CDocTemplate",
+    "size": 100,
+    "schema": 65535,
+    "create": 0,
+    "base": 7440576,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7459136,
+    "name": "CToolTipCtrl",
+    "size": 88,
+    "schema": 65535,
+    "create": 0,
+    "base": 7443400,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7459392,
+    "name": "CMapStringToPtr",
+    "size": 28,
+    "schema": 65535,
+    "create": 0,
+    "base": 7440312,
+    "nxt": 0,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7465836,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 1,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7465892,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 2,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7466068,
+    "name": "X8u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 2,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7466116,
+    "name": "X8u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 1,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7466196,
+    "name": "X8u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 2,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7466276,
+    "name": "X8u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 2,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7466436,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 2,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7466916,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 2,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7467028,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 4,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7467116,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 4,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7467172,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 2,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7467260,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 4,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7467348,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 4,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7467460,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 4,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7467676,
+    "name": "X8u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 2,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7467956,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 4,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7468044,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 4,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7468132,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 4,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7468220,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 4,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7468308,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 4,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7468396,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 4,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7468484,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 4,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7468572,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 4,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7468660,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 4,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7468748,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 4,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7468836,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 4,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7468924,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 4,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7469004,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 2,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7469092,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 4,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7469180,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 4,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7469244,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 4,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7469332,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 4,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7469420,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 4,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7469508,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 4,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7469588,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 2,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7469684,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 6,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7469828,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 2,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7469908,
+    "name": "X8u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 2,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7470020,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 4,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7470100,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 2,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7470188,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 4,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7470324,
+    "name": "X8u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 2,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7470436,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 4,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7470524,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 4,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7470692,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 2,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7470772,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 2,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7470932,
+    "name": "X8u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 2,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7471012,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 2,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7471284,
+    "name": "x",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 7684280,
+    "nxt": 7471272,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7471340,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 2,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7472652,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 4,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7472732,
+    "name": "X7u",
+    "size": 0,
+    "schema": 0,
+    "create": 0,
+    "base": 0,
+    "nxt": 2,
+    "sec": ".rdata"
+   },
+   {
+    "va": 7630864,
+    "name": "CDib",
+    "size": 60,
+    "schema": 0,
+    "create": 4235745,
+    "base": 7440312,
+    "nxt": 0,
+    "sec": ".data"
+   },
+   {
+    "va": 7632936,
+    "name": "TObject",
+    "size": 4,
+    "schema": 1,
+    "create": 4210490,
+    "base": 7440312,
+    "nxt": 0,
+    "sec": ".data"
+   },
+   {
+    "va": 7653560,
+    "name": "TMission",
+    "size": 24,
+    "schema": 1,
+    "create": 4217715,
+    "base": 7632936,
+    "nxt": 0,
+    "sec": ".data"
+   },
+   {
+    "va": 7653848,
+    "name": "TNavyMission",
+    "size": 64,
+    "schema": 1,
+    "create": 4231430,
+    "base": 7653560,
+    "nxt": 0,
+    "sec": ".data"
+   },
+   {
+    "va": 7653872,
+    "name": "TControlSeaZoneMission",
+    "size": 64,
+    "schema": 1,
+    "create": 4235585,
+    "base": 7653848,
+    "nxt": 0,
+    "sec": ".data"
+   },
+   {
+    "va": 7653896,
+    "name": "TEscortMission",
+    "size": 64,
+    "schema": 1,
+    "create": 4198405,
+    "base": 7653848,
+    "nxt": 0,
+    "sec": ".data"
+   },
+   {
+    "va": 7653920,
+    "name": "TBeachheadMission",
+    "size": 68,
+    "schema": 1,
+    "create": 4221420,
+    "base": 7653872,
+    "nxt": 0,
+    "sec": ".data"
+   },
+   {
+    "va": 7653944,
+    "name": "TBlockadePortMission",
+    "size": 68,
+    "schema": 1,
+    "create": 4236335,
+    "base": 7653872,
+    "nxt": 0,
+    "sec": ".data"
+   },
+   {
+    "va": 7653968,
+    "name": "TScatteredShipsMission",
+    "size": 64,
+    "schema": 1,
+    "create": 4203885,
+    "base": 7653848,
+    "nxt": 0,
+    "sec": ".data"
+   },
+   {
+    "va": 7653992,
+    "name": "TExploreMission",
+    "size": 64,
+    "schema": 1,
+    "create": 4208705,
+    "base": 7653848,
+    "nxt": 0,
+    "sec": ".data"
+   },
+   {
+    "va": 7654016,
+    "name": "TArmyMission",
+    "size": 48,
+    "schema": 1,
+    "create": 4222935,
+    "base": 7653560,
+    "nxt": 0,
+    "sec": ".data"
+   },
+   {
+    "va": 7654040,
+    "name": "TAttackProvinceMission",
+    "size": 52,
+    "schema": 1,
+    "create": 4198675,
+    "base": 7654016,
+    "nxt": 0,
+    "sec": ".data"
+   },
+   {
+    "va": 7654064,
+    "name": "TFauxAttackMission",
+    "size": 52,
+    "schema": 1,
+    "create": 4221880,
+    "base": 7654040,
+    "nxt": 0,
+    "sec": ".data"
+   },
+   {
+    "va": 7654088,
+    "name": "TDefendProvinceMission",
+    "size": 48,
+    "schema": 1,
+    "create": 4224890,
+    "base": 7654016,
+    "nxt": 0,
+    "sec": ".data"
+   },
+   {
+    "va": 7654112,
+    "name": "TInvadeMission",
+    "size": 56,
+    "schema": 1,
+    "create": 4202415,
+    "base": 7654040,
+    "nxt": 0,
+    "sec": ".data"
+   }
+  ],
+  "clusters_with_attribution": [
+   [
+    0,
+    "0x6e9020",
+    "0x6e9020",
+    1,
+    "unrecon",
+    [
+     "CAmbitDocument"
+    ]
+   ],
+   [
+    1,
+    "0x6f2da8",
+    "0x6f2da8",
+    1,
+    "recon",
+    [
+     "includeview"
+    ]
+   ],
+   [
+    2,
+    "0x6f3200",
+    "0x6f3200",
+    1,
+    "unrecon",
+    [
+     "CMainFrame"
+    ]
+   ],
+   [
+    3,
+    "0x6f3648",
+    "0x6f36a8",
+    5,
+    "recon",
+    [
+     "mcapp"
+    ]
+   ],
+   [
+    4,
+    "0x6f39d8",
+    "0x6f39f0",
+    2,
+    "unrecon",
+    [
+     "TCommandHandler",
+     "TApplication"
+    ]
+   ],
+   [
+    5,
+    "0x6f3bf8",
+    "0x6f3c10",
+    2,
+    "unrecon",
+    [
+     "TBehavior",
+     "TDialogBehavior"
+    ]
+   ],
+   [
+    6,
+    "0x6f3d00",
+    "0x6f3d00",
+    1,
+    "recon",
+    [
+     "mcappcommand"
+    ]
+   ],
+   [
+    7,
+    "0x6f3d60",
+    "0x6f3da8",
+    4,
+    "unrecon",
+    [
+     "TSortedList",
+     "TList",
+     "TSortedPtrList",
+     "TPtrList"
+    ]
+   ],
+   [
+    8,
+    "0x6f3fc0",
+    "0x6f4008",
+    4,
+    "unrecon",
+    [
+     "TStream",
+     "TFileStream",
+     "TCountingStream",
+     "THandleStream"
+    ]
+   ],
+   [
+    9,
+    "0x6f4440",
+    "0x6f45a8",
+    16,
+    "recon",
+    [
+     "mcappui"
+    ]
+   ],
+   [
+    10,
+    "0x6f6510",
+    "0x6f6510",
+    1,
+    "recon",
+    [
+     "mcwindow"
+    ]
+   ],
+   [
+    11,
+    "0x6f6b78",
+    "0x6f6ba8",
+    3,
+    "recon",
+    [
+     "uambit"
+    ]
+   ],
+   [
+    12,
+    "0x6f6c88",
+    "0x6f6d30",
+    7,
+    "unrecon",
+    [
+     "TAnimation",
+     "TCivAnimation",
+     "TOneTimeAnimation",
+     "TFocusAnimation",
+     "TTransFocusAnimation",
+     "TScriptedAnimation",
+     "TAnimator"
+    ]
+   ],
+   [
+    13,
+    "0x6f7090",
+    "0x6f70c0",
+    3,
+    "unrecon",
+    [
+     "TArmyMgr",
+     "TArmyStack",
+     "TArmyStackList"
+    ]
+   ],
+   [
+    14,
+    "0x6f7308",
+    "0x6f73e0",
+    10,
+    "recon",
+    [
+     "uarmyviews"
+    ]
+   ],
+   [
+    15,
+    "0x6f8200",
+    "0x6f8200",
+    1,
+    "unrecon",
+    [
+     "TAssetMgr"
+    ]
+   ],
+   [
+    16,
+    "0x6f8298",
+    "0x6f83b8",
+    13,
+    "recon",
+    [
+     "ubattlereportviews"
+    ]
+   ],
+   [
+    17,
+    "0x6f9550",
+    "0x6f9580",
+    3,
+    "recon",
+    [
+     "ubehaviorclasses"
+    ]
+   ],
+   [
+    18,
+    "0x6f9920",
+    "0x6f9950",
+    3,
+    "unrecon",
+    [
+     "TCheater",
+     "TTechCheater",
+     "TGPCheater"
+    ]
+   ],
+   [
+    19,
+    "0x6fa0d8",
+    "0x6fa120",
+    4,
+    "recon",
+    [
+     "ucity"
+    ]
+   ],
+   [
+    20,
+    "0x6fa300",
+    "0x6fa330",
+    3,
+    "recon",
+    [
+     "ucitydialogs"
+    ]
+   ],
+   [
+    21,
+    "0x6fadf8",
+    "0x6fadf8",
+    1,
+    "unrecon",
+    [
+     "TInteriorMinister"
+    ]
+   ],
+   [
+    22,
+    "0x6fb260",
+    "0x6fb278",
+    2,
+    "recon",
+    [
+     "ucityviews"
+    ]
+   ],
+   [
+    23,
+    "0x6fb758",
+    "0x6fb758",
+    1,
+    "unrecon",
+    [
+     "TCivMgr"
+    ]
+   ],
+   [
+    24,
+    "0x6fb838",
+    "0x6fb910",
+    10,
+    "recon",
+    [
+     "ucontrolgroup"
+    ]
+   ],
+   [
+    25,
+    "0x6fd480",
+    "0x6fd498",
+    2,
+    "unrecon",
+    [
+     "TProvinceDesirabilityList",
+     "TCountry"
+    ]
+   ],
+   [
+    26,
+    "0x6fd4f0",
+    "0x6fd4f0",
+    1,
+    "unrecon",
+    [
+     "TGreatPower"
+    ]
+   ],
+   [
+    27,
+    "0x6fd5b0",
+    "0x6fd5b0",
+    1,
+    "unrecon",
+    [
+     "TMinor"
+    ]
+   ],
+   [
+    28,
+    "0x6fd638",
+    "0x6fd668",
+    3,
+    "unrecon",
+    [
+     "TTurnStartEvent",
+     "TLandSaleEvent",
+     "TPort"
+    ]
+   ],
+   [
+    29,
+    "0x6fe2f8",
+    "0x6fe2f8",
+    1,
+    "unrecon",
+    [
+     "TAutoGreatPower"
+    ]
+   ],
+   [
+    30,
+    "0x6fef00",
+    "0x6fef78",
+    6,
+    "recon",
+    [
+     "udefenseminister"
+    ]
+   ],
+   [
+    31,
+    "0x6ff250",
+    "0x6ff280",
+    3,
+    "recon",
+    [
+     "udevviews"
+    ]
+   ],
+   [
+    32,
+    "0x6ff9b0",
+    "0x6ff9e0",
+    3,
+    "recon",
+    [
+     "udiplomacymgr"
+    ]
+   ],
+   [
+    33,
+    "0x6ffb88",
+    "0x6ffcc0",
+    14,
+    "unrecon",
+    [
+     "TRearFloatWindow",
+     "TDiplomacyMapView",
+     "TDiplomacyOfferView",
+     "TDiplomacyFinalView",
+     "TPanelView",
+     "TTreatiesView",
+     "TGrantsView",
+     "TTradePanelView",
+     "TOffersPanelView",
+     "TInfoPanelView",
+     "TCouncilPanelView",
+     "TMapKey",
+     "TFrameRadioView",
+     "TScoreGraph"
+    ]
+   ],
+   [
+    34,
+    "0x700f38",
+    "0x700f68",
+    3,
+    "recon",
+    [
+     "udisplaymgr"
+    ]
+   ],
+   [
+    35,
+    "0x701288",
+    "0x7014b0",
+    24,
+    "unrecon",
+    [
+     "TGameEvent",
+     "TMessageEvent",
+     "TDiplomaticEvent",
+     "TShortageEvent",
+     "TRandomOrRewardEvent",
+     "TRandomOrRewardEventGenerator",
+     "TRORWedding",
+     "TRORDiplomaticInsult",
+     "TRORFamine",
+     "TRORTransportDisaster",
+     "TROREarthQuake",
+     "TRORImmigration",
+     "TRORNewColony",
+     "TRORPlague",
+     "TRORArmyVictories",
+     "TRORNavyVictories",
+     "TRORGPCapitol",
+     "TRORNSCapitol",
+     "TRORNWCapitol",
+     "TRORPrivateer",
+     "TRORDiscoverNWCapitol",
+     "TRORSpyTurning",
+     "TRORArmySize",
+     "TRORBumperCrop"
+    ]
+   ],
+   [
+    36,
+    "0x701ad0",
+    "0x701ae8",
+    2,
+    "recon",
+    [
+     "ufuzzy"
+    ]
+   ],
+   [
+    37,
+    "0x701b98",
+    "0x701bb0",
+    2,
+    "recon",
+    [
+     "ugamewindow"
+    ]
+   ],
+   [
+    38,
+    "0x7020a8",
+    "0x702150",
+    8,
+    "unrecon",
+    [
+     "THelpMgr",
+     "THelpPicture",
+     "THelpWindow",
+     "TTerrainHelpWindow",
+     "TTerrainHelpPicture",
+     "TLonelyTileView",
+     "TTutorPicture",
+     "TTutorFinalPicture"
+    ]
+   ],
+   [
+    39,
+    "0x702f30",
+    "0x702f48",
+    2,
+    "recon",
+    [
+     "uicon"
+    ]
+   ],
+   [
+    40,
+    "0x703420",
+    "0x703420",
+    1,
+    "recon",
+    [
+     "ulanguagemgr"
+    ]
+   ],
+   [
+    41,
+    "0x7034a0",
+    "0x7034a0",
+    1,
+    "unrecon",
+    [
+     "TMacViewMgr"
+    ]
+   ],
+   [
+    42,
+    "0x703690",
+    "0x703690",
+    1,
+    "unrecon",
+    [
+     "Dxt"
+    ]
+   ],
+   [
+    43,
+    "0x703888",
+    "0x7038b8",
+    3,
+    "recon",
+    [
+     "umapdlog"
+    ]
+   ],
+   [
+    44,
+    "0x704100",
+    "0x704100",
+    1,
+    "unrecon",
+    [
+     "TMapMaker"
+    ]
+   ],
+   [
+    45,
+    "0x7043e0",
+    "0x7043f8",
+    2,
+    "recon",
+    [
+     "uminister"
+    ]
+   ],
+   [
+    46,
+    "0x704448",
+    "0x704460",
+    2,
+    "recon",
+    [
+     "uminister"
+    ]
+   ],
+   [
+    47,
+    "0x705dc0",
+    "0x705e20",
+    5,
+    "recon",
+    [
+     "umulticountry"
+    ]
+   ],
+   [
+    48,
+    "0x707020",
+    "0x707050",
+    3,
+    "unrecon",
+    [
+     "TCancelGameOptionsCommand",
+     "TMultiplayerMgr",
+     "TPoseMessageDialog"
+    ]
+   ],
+   [
+    49,
+    "0x707200",
+    "0x707260",
+    5,
+    "recon",
+    [
+     "umultiplayerviews"
+    ]
+   ],
+   [
+    50,
+    "0x707338",
+    "0x707380",
+    4,
+    "unrecon",
+    [
+     "TShip",
+     "TAdmiral",
+     "TTaskForce",
+     "TNavyMgr"
+    ]
+   ],
+   [
+    51,
+    "0x707578",
+    "0x707590",
+    2,
+    "recon",
+    [
+     "unewspaper"
+    ]
+   ],
+   [
+    52,
+    "0x7076a0",
+    "0x7076d0",
+    3,
+    "recon",
+    [
+     "uocean"
+    ]
+   ],
+   [
+    53,
+    "0x7078b0",
+    "0x7079d0",
+    13,
+    "unrecon",
+    [
+     "TMilitaryPageView",
+     "TNavyRoster",
+     "THomeFleetRoster",
+     "TShipLine",
+     "THomeFleetLine",
+     "TShipView",
+     "TOceanDialog",
+     "TDisappearingButton",
+     "TShipFractionCluster",
+     "TNavyToolbarCluster",
+     "TSuperNavyRoster",
+     "TMiniShipLine",
+     "TMiniShipView"
+    ]
+   ],
+   [
+    54,
+    "0x708ea0",
+    "0x708f78",
+    10,
+    "unrecon",
+    [
+     "TGamePreferencesPicture",
+     "TFlagOptionsPicture",
+     "TGameInfoPicture",
+     "TLoadSavePicture",
+     "TTheWorldRevolvesAroundTheArtistsSlider",
+     "TTwoPicSlider",
+     "TQueryFloater",
+     "TCreditsPicture",
+     "TDifficultyPicture",
+     "TDifficultyWindow"
+    ]
+   ],
+   [
+    55,
+    "0x7098b8",
+    "0x709930",
+    6,
+    "recon",
+    [
+     "upageview"
+    ]
+   ],
+   [
+    56,
+    "0x709c78",
+    "0x709d68",
+    11,
+    "unrecon",
+    [
+     "TPictureButton",
+     "T2PictureButton",
+     "TToggleButton",
+     "TUberCluster",
+     "TUpDownPictureButton",
+     "TRadioPictureButton",
+     "TOnOffRadioButton",
+     "TCzechBox",
+     "TGWorldButton",
+     "TClickZone",
+     "TTextPictureButton"
+    ]
+   ],
+   [
+    57,
+    "0x70b648",
+    "0x70b6c0",
+    6,
+    "recon",
+    [
+     "upictureclasses"
+    ]
+   ],
+   [
+    58,
+    "0x70c4a0",
+    "0x70c4d0",
+    3,
+    "recon",
+    [
+     "uscrollview"
+    ]
+   ],
+   [
+    59,
+    "0x70c990",
+    "0x70cb10",
+    17,
+    "unrecon",
+    [
+     "TSpaceCommand",
+     "THighScoresPicture",
+     "TGameSetupPicture",
+     "TGameSetupMultiplayerPicture",
+     "TNetSelectPicture",
+     "TNetGameSelectPicture",
+     "TSetupRandomMapPicture",
+     "TMapPreviewView",
+     "TRadioText",
+     "TRadioTextCluster",
+     "TScenarioChooser",
+     "TTextList",
+     "TGameScorePicture",
+     "TSelectoText",
+     "TLosingPicture",
+     "TWinningPicture",
+     "TSuperPlanetSeedDialog"
+    ]
+   ],
+   [
+    60,
+    "0x70e288",
+    "0x70e288",
+    1,
+    "recon",
+    [
+     "usimmgr"
+    ]
+   ],
+   [
+    61,
+    "0x70e6b8",
+    "0x70e868",
+    19,
+    "unrecon",
+    [
+     "TToolBarCluster",
+     "TUnitToolbarCluster",
+     "TArmyPlacard",
+     "TRepeatPictureButton",
+     "TArmyToolbar",
+     "TCivToolbar",
+     "TCivPanelView",
+     "TExplorerPanelView",
+     "TEngineerPanelView",
+     "TBuilderPanelView",
+     "TSpyPanelView",
+     "TMerchantPanelView",
+     "TRRBuilderPanelView",
+     "TCivReport",
+     "TArmyInfoView",
+     "TGWorldPartView",
+     "TGWorldPartButton",
+     "TGWorldPartAnimation",
+     "TCivilianButton"
+    ]
+   ],
+   [
+    62,
+    "0x710e18",
+    "0x710e18",
+    1,
+    "recon",
+    [
+     "usoundplayer"
+    ]
+   ],
+   [
+    63,
+    "0x710f70",
+    "0x710f70",
+    1,
+    "recon",
+    [
+     "ustatusviews"
+    ]
+   ],
+   [
+    64,
+    "0x7111f8",
+    "0x711240",
+    4,
+    "unrecon",
+    [
+     "TWorldView",
+     "TMapUberUberPicture",
+     "TMapUberPicture",
+     "TMiniMapView"
+    ]
+   ],
+   [
+    65,
+    "0x711a48",
+    "0x711a60",
+    2,
+    "unrecon",
+    [
+     "TTacticalPlayer",
+     "TArmyPlayer"
+    ]
+   ],
+   [
+    66,
+    "0x711e28",
+    "0x711e88",
+    5,
+    "unrecon",
+    [
+     "TTacticalBattle",
+     "TArmyBattle",
+     "TTacticalUnit",
+     "TArmyTacUnit",
+     "TNextMoveCommand"
+    ]
+   ],
+   [
+    67,
+    "0x712130",
+    "0x7121a8",
+    6,
+    "unrecon",
+    [
+     "TTacticalBattleView",
+     "TTacArmyView",
+     "TTacticalToolbar",
+     "TTacMapUberPicture",
+     "TTacticalAdiosPicture",
+     "TTacticalHolaPicture"
+    ]
+   ],
+   [
+    68,
+    "0x712500",
+    "0x712548",
+    4,
+    "recon",
+    [
+     "utask"
+    ]
+   ],
+   [
+    69,
+    "0x712850",
+    "0x7128e0",
+    7,
+    "recon",
+    [
+     "utechviews"
+    ]
+   ],
+   [
+    70,
+    "0x712ce8",
+    "0x712d90",
+    8,
+    "recon",
+    [
+     "utestdialogs"
+    ]
+   ],
+   [
+    71,
+    "0x713e48",
+    "0x713f20",
+    10,
+    "recon",
+    [
+     "utextclasses"
+    ]
+   ],
+   [
+    72,
+    "0x715258",
+    "0x715270",
+    2,
+    "recon",
+    [
+     "utrademgr"
+    ]
+   ],
+   [
+    73,
+    "0x7155b8",
+    "0x7156f0",
+    14,
+    "unrecon",
+    [
+     "TDealBookPicture",
+     "TTradePageSellView",
+     "TTradeOfferNationLine",
+     "TTradeOfferNationView",
+     "TTradePageBuyView",
+     "TTradeBidNationLine",
+     "TTradeBidNationView",
+     "TTradeBookView",
+     "TOfferDeskPicture",
+     "TDealLine",
+     "TCommodityLine",
+     "TTradeTotalsView",
+     "TTradeCluster",
+     "TTradeScreenPicture"
+    ]
+   ],
+   [
+    74,
+    "0x716308",
+    "0x716338",
+    3,
+    "recon",
+    [
+     "uturnsummary"
+    ]
+   ],
+   [
+    75,
+    "0x7163c0",
+    "0x7163f0",
+    3,
+    "recon",
+    [
+     "uunit"
+    ]
+   ],
+   [
+    76,
+    "0x716610",
+    "0x716610",
+    1,
+    "recon",
+    [
+     "uviewmgr"
+    ]
+   ],
+   [
+    77,
+    "0x716790",
+    "0x716790",
+    1,
+    "unrecon",
+    [
+     "TModalMessageCommand"
+    ]
+   ],
+   [
+    78,
+    "0x7169a8",
+    "0x7169a8",
+    1,
+    "recon",
+    [
+     "wmovie"
+    ]
+   ],
+   [
+    79,
+    "0x716c18",
+    "0x716c18",
+    1,
+    "unrecon",
+    [
+     "TNetMgr"
+    ]
+   ],
+   [
+    80,
+    "0x718630",
+    "0x718630",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    81,
+    "0x7187b8",
+    "0x7187b8",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    82,
+    "0x7188c0",
+    "0x7188c0",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    83,
+    "0x718988",
+    "0x718aa8",
+    13,
+    "mfc",
+    []
+   ],
+   [
+    84,
+    "0x718dd8",
+    "0x718e08",
+    3,
+    "mfc",
+    []
+   ],
+   [
+    85,
+    "0x718f98",
+    "0x718f98",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    86,
+    "0x7193c8",
+    "0x7193c8",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    87,
+    "0x7195e8",
+    "0x719720",
+    14,
+    "mfc",
+    []
+   ],
+   [
+    88,
+    "0x71a328",
+    "0x71a3a0",
+    6,
+    "mfc",
+    []
+   ],
+   [
+    89,
+    "0x71a910",
+    "0x71a950",
+    2,
+    "mfc",
+    []
+   ],
+   [
+    90,
+    "0x71aba0",
+    "0x71aba0",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    91,
+    "0x71ad40",
+    "0x71ad40",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    92,
+    "0x71b270",
+    "0x71b2a0",
+    3,
+    "mfc",
+    []
+   ],
+   [
+    93,
+    "0x71b3f0",
+    "0x71b3f0",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    94,
+    "0x71b4a8",
+    "0x71b4a8",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    95,
+    "0x71b6d0",
+    "0x71b6e8",
+    2,
+    "mfc",
+    []
+   ],
+   [
+    96,
+    "0x71b950",
+    "0x71b990",
+    2,
+    "mfc",
+    []
+   ],
+   [
+    97,
+    "0x71b9f8",
+    "0x71ba20",
+    2,
+    "mfc",
+    []
+   ],
+   [
+    98,
+    "0x71ba88",
+    "0x71ba88",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    99,
+    "0x71bb98",
+    "0x71bb98",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    100,
+    "0x71bd9c",
+    "0x71bd9c",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    101,
+    "0x71bfa0",
+    "0x71bfa0",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    102,
+    "0x71c150",
+    "0x71c150",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    103,
+    "0x71d140",
+    "0x71d140",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    104,
+    "0x71d240",
+    "0x71d240",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    105,
+    "0x71eb6c",
+    "0x71eba4",
+    2,
+    "mfc",
+    []
+   ],
+   [
+    106,
+    "0x71ec54",
+    "0x71ec84",
+    2,
+    "mfc",
+    []
+   ],
+   [
+    107,
+    "0x71ecd4",
+    "0x71ecd4",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    108,
+    "0x71ed24",
+    "0x71ed24",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    109,
+    "0x71edc4",
+    "0x71edc4",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    110,
+    "0x71efa4",
+    "0x71efa4",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    111,
+    "0x71f014",
+    "0x71f014",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    112,
+    "0x71f06c",
+    "0x71f0a4",
+    2,
+    "mfc",
+    []
+   ],
+   [
+    113,
+    "0x71f0fc",
+    "0x71f0fc",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    114,
+    "0x71f154",
+    "0x71f154",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    115,
+    "0x71f1c4",
+    "0x71f1c4",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    116,
+    "0x71f29c",
+    "0x71f29c",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    117,
+    "0x71f3b4",
+    "0x71f3b4",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    118,
+    "0x71f40c",
+    "0x71f40c",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    119,
+    "0x71f464",
+    "0x71f464",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    120,
+    "0x71f4bc",
+    "0x71f4bc",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    121,
+    "0x71f514",
+    "0x71f514",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    122,
+    "0x71f56c",
+    "0x71f56c",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    123,
+    "0x71f5c4",
+    "0x71f5c4",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    124,
+    "0x71f61c",
+    "0x71f61c",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    125,
+    "0x71f674",
+    "0x71f674",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    126,
+    "0x71f6cc",
+    "0x71f6cc",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    127,
+    "0x71f724",
+    "0x71f724",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    128,
+    "0x71f77c",
+    "0x71f77c",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    129,
+    "0x71f7cc",
+    "0x71f7cc",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    130,
+    "0x71f824",
+    "0x71f824",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    131,
+    "0x71f87c",
+    "0x71f8bc",
+    2,
+    "mfc",
+    []
+   ],
+   [
+    132,
+    "0x71f914",
+    "0x71f914",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    133,
+    "0x71f96c",
+    "0x71f96c",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    134,
+    "0x71f9c4",
+    "0x71f9c4",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    135,
+    "0x71fa14",
+    "0x71fa14",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    136,
+    "0x71fa74",
+    "0x71fa74",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    137,
+    "0x71fb04",
+    "0x71fb04",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    138,
+    "0x71fb54",
+    "0x71fb54",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    139,
+    "0x71fbc4",
+    "0x71fbc4",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    140,
+    "0x71fc14",
+    "0x71fc14",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    141,
+    "0x71fc6c",
+    "0x71fc6c",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    142,
+    "0x71fcf4",
+    "0x71fcf4",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    143,
+    "0x71fd64",
+    "0x71fd64",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    144,
+    "0x71fdbc",
+    "0x71fdbc",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    145,
+    "0x71fe64",
+    "0x71fe64",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    146,
+    "0x71feb4",
+    "0x71feb4",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    147,
+    "0x71ff54",
+    "0x71ff54",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    148,
+    "0x71ffa4",
+    "0x71ffa4",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    149,
+    "0x7200b4",
+    "0x7200ec",
+    2,
+    "mfc",
+    []
+   ],
+   [
+    150,
+    "0x72060c",
+    "0x72060c",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    151,
+    "0x72065c",
+    "0x72065c",
+    1,
+    "mfc",
+    []
+   ],
+   [
+    152,
+    "0x747010",
+    "0x747010",
+    1,
+    "unrecon",
+    [
+     "CDib"
+    ]
+   ],
+   [
+    153,
+    "0x747828",
+    "0x747828",
+    1,
+    "recon",
+    [
+     "mcapp"
+    ]
+   ],
+   [
+    154,
+    "0x74c8b8",
+    "0x74c8b8",
+    1,
+    "recon",
+    [
+     "umission"
+    ]
+   ],
+   [
+    155,
+    "0x74c9d8",
+    "0x74cae0",
+    12,
+    "unrecon",
+    [
+     "TNavyMission",
+     "TControlSeaZoneMission",
+     "TEscortMission",
+     "TBeachheadMission",
+     "TBlockadePortMission",
+     "TScatteredShipsMission",
+     "TExploreMission",
+     "TArmyMission",
+     "TAttackProvinceMission",
+     "TFauxAttackMission",
+     "TDefendProvinceMission",
+     "TInvadeMission"
+    ]
+   ]
+  ]
+ },
+ "reconstructed_units": {
+  "count": 70,
+  "modules": [
+   "cdplayer",
+   "cheatdialogs",
+   "deconsoledlg",
+   "dibpalette",
+   "directplay",
+   "directshow",
+   "disclaimer",
+   "fakedialogs",
+   "includeview",
+   "mapio",
+   "mcapp",
+   "mcappcommand",
+   "mcappui",
+   "mcos",
+   "mcresfile",
+   "mcwindow",
+   "memfile",
+   "resourcemgr",
+   "sioux",
+   "siouxdialog",
+   "soundplayer",
+   "splash",
+   "splitdialog",
+   "uambit",
+   "uarmyviews",
+   "ubattlereportviews",
+   "ubehaviorclasses",
+   "ucity",
+   "ucitydialogs",
+   "ucityviews",
+   "ucompiledbitmap",
+   "ucontrolgroup",
+   "ucountrymission",
+   "udefenseminister",
+   "udevviews",
+   "udiplomacymgr",
+   "udisplaymgr",
+   "ufuzzy",
+   "ugamewindow",
+   "uicon",
+   "ulanguagemgr",
+   "umapdlog",
+   "uminister",
+   "umission",
+   "umockbattle",
+   "umulticountry",
+   "umultiplayerviews",
+   "unewspaper",
+   "uocean",
+   "upageview",
+   "upictureclasses",
+   "uscrollview",
+   "usimmgr",
+   "usoundplayer",
+   "ustatusviews",
+   "utask",
+   "utecheffects",
+   "utechviews",
+   "utestdialogs",
+   "utextclasses",
+   "utrademgr",
+   "uturnsummary",
+   "uunit",
+   "uviewmgr",
+   "wassetmgr",
+   "wave",
+   "wblitmask",
+   "wincd",
+   "wmovie",
+   "wsoundplayer"
+  ],
+  "visible_via_literals": [
+   "directplay",
+   "includeview",
+   "mcappui",
+   "mcwindow",
+   "resourcemgr",
+   "soundplayer",
+   "splash",
+   "uambit",
+   "uarmyviews",
+   "ucity",
+   "ucitydialogs",
+   "udisplaymgr",
+   "ugamewindow",
+   "unewspaper",
+   "uocean",
+   "usimmgr",
+   "usoundplayer",
+   "utechviews",
+   "utestdialogs",
+   "uunit",
+   "uviewmgr",
+   "wassetmgr"
+  ],
+  "visible_via_records": [
+   "includeview",
+   "mcapp",
+   "mcappcommand",
+   "mcappui",
+   "mcwindow",
+   "uambit",
+   "uarmyviews",
+   "ubattlereportviews",
+   "ubehaviorclasses",
+   "ucity",
+   "ucitydialogs",
+   "ucityviews",
+   "ucontrolgroup",
+   "udefenseminister",
+   "udevviews",
+   "udiplomacymgr",
+   "udisplaymgr",
+   "ufuzzy",
+   "ugamewindow",
+   "uicon",
+   "ulanguagemgr",
+   "umapdlog",
+   "uminister",
+   "umission",
+   "umulticountry",
+   "umultiplayerviews",
+   "unewspaper",
+   "uocean",
+   "upageview",
+   "upictureclasses",
+   "uscrollview",
+   "usimmgr",
+   "usoundplayer",
+   "ustatusviews",
+   "utask",
+   "utechviews",
+   "utestdialogs",
+   "utextclasses",
+   "utrademgr",
+   "uturnsummary",
+   "uunit",
+   "uviewmgr",
+   "wmovie"
+  ],
+  "doubly_invisible": [
+   "cdplayer",
+   "cheatdialogs",
+   "deconsoledlg",
+   "dibpalette",
+   "directshow",
+   "disclaimer",
+   "fakedialogs",
+   "mapio",
+   "mcos",
+   "mcresfile",
+   "memfile",
+   "sioux",
+   "siouxdialog",
+   "splitdialog",
+   "ucompiledbitmap",
+   "ucountrymission",
+   "umockbattle",
+   "utecheffects",
+   "wave",
+   "wblitmask",
+   "wincd",
+   "wsoundplayer"
+  ],
+  "visibility_rate": 0.6857
+ },
+ "unreconstructed_units": {
+  "named_by_literal": [
+   {
+    "unit": "CDib.cpp",
+    "dir": "D:\\Epsilon",
+    "literal_va": "0x74567f",
+    "runtime_records": [
+     "152:.data:CDib"
+    ]
+   },
+   {
+    "unit": "DDObject.cpp",
+    "dir": "D:\\Epsilon",
+    "literal_va": "0x745737",
+    "runtime_records": []
+   },
+   {
+    "unit": "Epsilon.cpp",
+    "dir": "D:\\Epsilon",
+    "literal_va": "0x745b9a",
+    "runtime_records": [
+     "0:.rdata:CAmbitDocument (probable: first TU in .rdata)"
+    ]
+   },
+   {
+    "unit": "MainFrm.cpp",
+    "dir": "D:\\Epsilon",
+    "literal_va": "0x745d9a",
+    "runtime_records": [
+     "2:.rdata:CMainFrame"
+    ]
+   },
+   {
+    "unit": "McAppStream.cpp",
+    "dir": "D:\\Epsilon",
+    "literal_va": "0x745f4a",
+    "runtime_records": [
+     "8:.rdata:TStream,TFileStream,TCountingStream,THandleStream"
+    ]
+   },
+   {
+    "unit": "McQuickdraw.cpp",
+    "dir": "D:\\Epsilon",
+    "literal_va": "0x7460de",
+    "runtime_records": []
+   },
+   {
+    "unit": "WNetMgr.cpp",
+    "dir": "D:\\Epsilon",
+    "literal_va": "0x751d4e",
+    "runtime_records": [
+     "79:.rdata:TNetMgr"
+    ]
+   },
+   {
+    "unit": "UAnimator.cpp",
+    "dir": "D:\\Epsilon\\Cross",
+    "literal_va": "0x746402",
+    "runtime_records": [
+     "12:.rdata:TAnimation family (7 classes)"
+    ]
+   },
+   {
+    "unit": "UArmyMgr.cpp",
+    "dir": "D:\\Epsilon\\Cross",
+    "literal_va": "0x7465c5",
+    "runtime_records": [
+     "13:.rdata:TArmyMgr,TArmyStack,TArmyStackList"
+    ]
+   },
+   {
+    "unit": "UAssetMgr.cpp",
+    "dir": "D:\\Epsilon\\Cross",
+    "literal_va": "0x74681e",
+    "runtime_records": [
+     "15:.rdata:TAssetMgr"
+    ]
+   },
+   {
+    "unit": "UCheaters.cpp",
+    "dir": "D:\\Epsilon\\Cross",
+    "literal_va": "0x7469e2",
+    "runtime_records": [
+     "18:.rdata:TCheater,TTechCheater,TGPCheater"
+    ]
+   },
+   {
+    "unit": "UCityMinister.cpp",
+    "dir": "D:\\Epsilon\\Cross",
+    "literal_va": "0x748dbe",
+    "runtime_records": [
+     "21:.rdata:TInteriorMinister"
+    ]
+   },
+   {
+    "unit": "UCountry.cpp",
+    "dir": "D:\\Epsilon\\Cross",
+    "literal_va": "0x749b09",
+    "runtime_records": [
+     "25:.rdata:TProvinceDesirabilityList,TCountry",
+     "26:.rdata:TGreatPower (probable)",
+     "27:.rdata:TMinor (probable)"
+    ]
+   },
+   {
+    "unit": "UCountryAuto.cpp",
+    "dir": "D:\\Epsilon\\Cross",
+    "literal_va": "0x749b6d",
+    "runtime_records": [
+     "28:.rdata:TTurnStartEvent,TLandSaleEvent,TPort (probable)",
+     "29:.rdata:TAutoGreatPower (probable)",
+     "23:.rdata:TCivMgr (possible)"
+    ]
+   },
+   {
+    "unit": "UDiplomacyViews.cpp",
+    "dir": "D:\\Epsilon\\Cross",
+    "literal_va": "0x749f00",
+    "runtime_records": [
+     "33:.rdata:14 diplomacy-view classes"
+    ]
+   },
+   {
+    "unit": "UHelpMgr.cpp",
+    "dir": "D:\\Epsilon\\Cross",
+    "literal_va": "0x74a3f5",
+    "runtime_records": [
+     "38:.rdata:8 help/tutor classes"
+    ]
+   },
+   {
+    "unit": "UMacViewMgr.cpp",
+    "dir": "D:\\Epsilon\\Cross",
+    "literal_va": "0x74a4c8",
+    "runtime_records": [
+     "41:.rdata:TMacViewMgr"
+    ]
+   },
+   {
+    "unit": "UMap.cpp",
+    "dir": "D:\\Epsilon\\Cross",
+    "literal_va": "0x74a8cd",
+    "runtime_records": [
+     "42:.rdata:Dxt (possible; or its own TU)"
+    ]
+   },
+   {
+    "unit": "UMapper.cpp",
+    "dir": "D:\\Epsilon\\Cross",
+    "literal_va": "0x74ae1c",
+    "runtime_records": [
+     "44:.rdata:TMapMaker"
+    ]
+   },
+   {
+    "unit": "UMissionSubs.cpp",
+    "dir": "D:\\Epsilon\\Cross",
+    "literal_va": "0x74b299",
+    "runtime_records": [
+     "155:.data:12 mission-subclass records"
+    ]
+   },
+   {
+    "unit": "UMultiplayerMgr.cpp",
+    "dir": "D:\\Epsilon\\Cross",
+    "literal_va": "0x74b714",
+    "runtime_records": [
+     "48:.rdata:TCancelGameOptionsCommand,TMultiplayerMgr,TPoseMessageDialog"
+    ]
+   },
+   {
+    "unit": "UNavy.cpp",
+    "dir": "D:\\Epsilon\\Cross",
+    "literal_va": "0x74ba3a",
+    "runtime_records": [
+     "50:.rdata:TShip,TAdmiral,TTaskForce,TNavyMgr"
+    ]
+   },
+   {
+    "unit": "UOceanViews.cpp",
+    "dir": "D:\\Epsilon\\Cross",
+    "literal_va": "0x74beb4",
+    "runtime_records": [
+     "53:.rdata:13 fleet/ocean-view classes"
+    ]
+   },
+   {
+    "unit": "UOptionViews.cpp",
+    "dir": "D:\\Epsilon\\Cross",
+    "literal_va": "0x74c04d",
+    "runtime_records": [
+     "54:.rdata:10 option/preferences picture classes"
+    ]
+   },
+   {
+    "unit": "UPictureButton.cpp",
+    "dir": "D:\\Epsilon\\Cross",
+    "literal_va": "0x74c1a3",
+    "runtime_records": [
+     "56:.rdata:11 picture-button/cluster classes"
+    ]
+   },
+   {
+    "unit": "USetupScreens.cpp",
+    "dir": "D:\\Epsilon\\Cross",
+    "literal_va": "0x74dd7e",
+    "runtime_records": [
+     "59:.rdata:17 setup/high-score/net-select classes"
+    ]
+   },
+   {
+    "unit": "USmallViews.cpp",
+    "dir": "D:\\Epsilon\\Cross",
+    "literal_va": "0x74e6dc",
+    "runtime_records": [
+     "61:.rdata:19 toolbar/panel-view classes"
+    ]
+   },
+   {
+    "unit": "USuperMap.cpp",
+    "dir": "D:\\Epsilon\\Cross",
+    "literal_va": "0x74e7d2",
+    "runtime_records": [
+     "64:.rdata:TWorldView,TMapUberUberPicture,TMapUberPicture,TMiniMapView"
+    ]
+   },
+   {
+    "unit": "UTacPlayer.cpp",
+    "dir": "D:\\Epsilon\\Cross",
+    "literal_va": "0x74f063",
+    "runtime_records": [
+     "65:.rdata:TTacticalPlayer,TArmyPlayer",
+     "66:.rdata:TTacticalBattle family (5)"
+    ]
+   },
+   {
+    "unit": "UTacViews.cpp",
+    "dir": "D:\\Epsilon\\Cross",
+    "literal_va": "0x74f532",
+    "runtime_records": [
+     "67:.rdata:6 tactical-view classes"
+    ]
+   },
+   {
+    "unit": "UTradeViews.cpp",
+    "dir": "D:\\Epsilon\\Cross",
+    "literal_va": "0x75001c",
+    "runtime_records": [
+     "73:.rdata:14 trade-page classes"
+    ]
+   },
+   {
+    "unit": "UViewMgr.more.cpp",
+    "dir": "D:\\Epsilon\\Cross",
+    "literal_va": "0x751b9e",
+    "runtime_records": [
+     "77:.rdata:TModalMessageCommand"
+    ]
+   }
+  ],
+  "named_count": 32,
+  "record_only": [
+   {
+    "name": null,
+    "evidence": [
+     "35:.rdata:24 game-event classes (TGameEvent..TROR*) @0x701288..0x7014b0"
+    ],
+    "link_position": "between UDisplayMgr and UGameWindow (no literal in that window)",
+    "status": "definite"
+   },
+   {
+    "name": null,
+    "evidence": [
+     "42:.rdata:Dxt @0x703690"
+    ],
+    "link_position": "between UMacViewMgr and UMap/umapdlog; may instead be UMap.cpp's TU",
+    "status": "possible"
+   },
+   {
+    "name": null,
+    "evidence": [
+     "4:.rdata:TCommandHandler,TApplication",
+     "5:.rdata:TBehavior,TDialogBehavior",
+     "7:.rdata:TSortedList family"
+    ],
+    "link_position": "between recon mcapp/mcappcommand clusters; may be internal cluster splits of those TUs",
+    "status": "possible"
+   }
+  ],
+  "evidenced_total": "33 definite (32 named + 1 record-only), up to 36 with the two possible extras"
+ },
+ "function_clustering": {
+  "source": ".local/ghidra/game-run1/functions.csv (baseline_full.json has no per-function rows)",
+  "internal_text_functions": 13581,
+  "runs_by_gap_threshold": {
+   "16": 6566,
+   "32": 4153,
+   "64": 2695,
+   "128": 1507,
+   "256": 776,
+   "1024": 119,
+   "4096": 29
+  },
+  "verdict": "cannot resolve TU boundaries (TUs abut without padding); consistent with any total in the 100-130 range; not discriminating"
+ },
+ "estimate": {
+  "hard_floor": 103,
+  "evidenced_ceiling": 106,
+  "visibility_corrected": "~118-122",
+  "point_estimate": 120,
+  "confidence": "medium on the total; high on the 70+33 evidenced split and on each named unreconstructed unit"
+ }
+}
