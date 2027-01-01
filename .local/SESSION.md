@@ -4141,3 +4141,83 @@ source order; bool locals = byte flags (setcc into cl with register re-zero). Ne
 the three walls (RESULT.md has spelling candidates), then the ~30 remaining members whose
 pinned addresses are chained in RESULT.md — tail members need cross-reference pinning (the
 DDObject TU follows CDib's after ~0x488a00).
+
+**UAssetMgr.cpp bootstrapped (2027-01-01, subagent lane; status: round-1 ship list complete —
+9/9 code members exact + 6/6 data rows exact).** Unit chosen: `D:\Epsilon\Cross\UAssetMgr.cpp`
+(next-smallest 1-record named unit by earlier-map code publics: 11; class TAssetMgr roots at
+the proven TObject family with a CONST DYNCREATE record @0x6F8200 {size 104, schema 0xFFFF,
+base classTObject @0x747828 schema 1}, and wassetmgr's completed TU already reconstructs
+TAssetMgr's out-of-line members — OpenRsrcFile @0x6793F0 is called from this unit). Module:
+`.local/m5/modules/uassetmgr/` (same conventions as cdib; canonical /O2 /Ob2 build-a/build-b
+identical modulo the COFF timestamp; evidence `uassetmgr-{a,b}.json` + public summaries +
+reports + input audit — pure C++, zero copied bytes). **Exact (9):** CreateObject,
+GetRuntimeClass, ctor (231 B — layout: 14 shorts +4..+1F, `CString strings_[14]` +20..+57 via
+the EH vec-ctor + per-element copy loop from `CString(gRsrcDir)`, +58 short zeroed FIRST,
++5A/+5E never initialized, +5C short, +60 long, +64 long = -1), ??_G, ??1 (vec-dtor + CObject
+vptr collapse), IAssetMgr (three leading opaque CString locals; scoped-block temps
+"Linger.rsrc"/"Embedded.rsrc"/"MapView.rsrc" that die BEFORE each OpenRsrcFile call; the
+multi-character constant **'enu'** = 0x00656E75; `gWorkspacePath = CString(t7)` puts the copy
+temp in the incoming parameter slot — a named local did not), CloseRsrcFile,
+OpenAdHocSoundRsrcFile (params are INT — QAEXPBDHH), CloseAdHocSoundRsrcFile. Data rows:
+record, 15-slot vtable (slot 14 = OpenMovie, wassetmgr's exact body @0x679C70 — confirming its
+declared virtual), TAssetMgr/MapView/Embedded/Linger strings. New VC5 mechanisms learned:
+the copy-temp-in-parameter-slot placement; the shared block-temp slot; short-field push
+without movzx (callee masks 16 bits). Continuation: the four own virtuals (slot10 GetWindow?
+0x4C9100, slot11 OpenFilesForView 0x4C7D00 = 624 B size-exact vs earlier, slot12 OpenFilesFor
+0x4C7F70 = the ~3.8 KB worker reading kRsrcDir @0x6F81E8→gRsrcDir @0x75940C, slot13
+CloseFilesFor 0x4C8E50 = 480 B size-exact), the remaining .rsrc strings + __FILE__ (staged at
+D:\Epsilon\Cross\), and the unmeasured gResOwner stand-in @0x75A5B8 (vtable slot 33 called
+with (0xE01, 0, CString&) — identity open). Full report:
+**`.local/m5/modules/uassetmgr/RESULT.md`**. Next unit by the same ranking: UMacViewMgr.cpp
+or MainFrm.cpp.
+
+**UViewMgr.more.cpp bootstrapped (2027-01-01, third bootstrap lane; status: partial — 6/27 code members exact on debut).**
+Unit chosen: `D:\Epsilon\Cross\UViewMgr.more.cpp` — the smallest named un-reconstructed census
+unit with a runtime record (32 map publics), taken per the coordination rule after the second
+lane claimed UAssetMgr (/tmp/opencode/uassetmgr_explore.py, 21:10). Module:
+`.local/m5/modules/uvmgmore/` (compile/build/members.py/src, staging D:\Epsilon\Cross,
+canonical uvmm-a/uvmm-b, evidence `uvmm-{a,b}.json` + public summaries + reports + input
+audit — pure C++). Decode map: the const DYNCREATE record
+`?classTModalMessageCommand@@2UCRuntimeClass@@B` @0x716790 (size 32, schema 0xFFFF — the
+DYNCREATE flavor emits NO _$E thunk/_init_/operator>>, unlike CDib's SERIAL), its 12-slot
+vtable @0x7167d0, and TViewMgr's vtable @0x716658 whose 8 unknown slots all resolve into this
+TU (slot 12=DemoQuitWindow 0x679110, 39=MakeNewTownDialog 0x676590, 40=ShowAskIPDialog
+0x678ca0, 41=DoMPlayerDialog 0x6791d0, 49=MakeEngineeringDialog 0x6766d0, 50=
+MakeNewTerrainInfoWindow 0x676800, 51=MakeGarrisonWindow 0x677110, 52=MakeNavyRosterDialog
+0x676830). **Exact (6/6 compared):** CreateObject (init-list ctor, inlined, no COMDAT), DoIt
+(`gViewMgr->Method4bf7c0(message_, gStr766908, id_, 0)` — temp copy via the corpus-exact
+0x4b7b00 CStr255 copy-ctor; callee destroys the by-value arg), ??_E/??_G, ??1, GetRuntimeClass,
+MakeNewTerrainInfoWindow (slot 50: `gPhaseMgr->Method540c50(a)`). **New VC5 mechanism learned:
+a user-declared empty dtor costs an entry `mov [this],??_7<class>` store; the implicit dtor
+skips it** — TModalMessageCommand declares NO dtor (probe1 5/6 → probe2 6/6). Mangle rule
+confirmed: F=short, D=char. Pinned = earlier-map + 0x410560 through 0x676800, then ±0x60
+drift (tail members need slot/xref re-pinning — full 27-member map with drift flags in
+RESULT.md). Missing data rows (__FILE__ literal @0x753580, "mplaynow.exe" @0x7535ac) arrive
+with their referencing members. New globals named: gStr766908 (CStr255&, DoIt's 2nd arg),
+gObj75a608's dialog-fetch role. Refinement for umpv's model: Method4bf7c0's 3rd formal is
+SHORT (16-bit load at DoIt) — reported, not applied. Continuation: the 20 dialog factories
+(RESULT.md has the map), then the co-link questions in RESULT.md §6.
+
+### tcommand.h rollout trial (2027-01-01, subagent lane — experiment 4's named follow-up)
+
+tcommand.h adopted into the three FULL-model consumer modules, each measured independently
+against its stored evidence (temp measurements only; stored evidence, members.json, ledger,
+tools untouched; target sha verified before every run). Reproduction builds first proved the
+trial protocol reproduces each canonical build-a byte-for-byte (mcc: 1 path-string byte).
+Results — full report: **/tmp/opencode/tcommand-rollout/REPORT.md**.
+**udip 77/102: ADOPTED** (attempt 1 compile error — udip's TCommandHandler is a standalone
+1-slot stand-in, NOT TEventHandler-derived, so the canonical handler-typed +0x10 field needs
+ONE identity cast in host.cpp, codegen-none verified; attempt 2 measured: all 111 rows +
+summaries identical, tripwire CreateObject@TNextDiplomationCommand intact 52/52, `_$E` labels
+identity — but NOT verbatim zero: 2 code bytes in ONE open member, InitializeTables' two
+loop-bound compares swapped registers `cmp bp/si,6`, metrics-neutral at 49/967, behind the
+recorded this-homing wall. If strict verbatim zero is wanted, revert = snapshots/udiplomacymgr-pre
++ rebuild). **mcappcommand 13/13: ADOPTED** (dtor def removed for the inline-empty canonical
+spelling; every member byte-identical per symbol; COMDAT ORDER of the dtor pair + 2 members
+swapped → 4 linked addresses move, `_$S123$S27xxx` renumbers — the signature for future
+out-of-line-dtor adoptions). **uambit 52/52: ADOPTED, verbatim zero** (whole object 0
+differing bytes, 0 measurement jitter). `_$E` remap: IDENTITY for all three — the +1 shift is
+a stand-in-upgrade cost only; the 29 pointer-only consumers still budget colink4's remap plus
+the new udip-class compile finding (non-derived TCommandHandler ⇒ one host-side cast).
+Canonical src + build-a/b updated in all three modules (post-adoption md5s in
+CANONICAL-POST.md5); 142-test suite green after the run.

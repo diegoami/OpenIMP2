@@ -179,3 +179,153 @@ vtable/serial machinery; the earlier build's CDib.obj likewise carried MFC-inlin
 5. After the walls: co-link convention — this module DEFINES CDib; the shared cdib.h consumers
    (wblitmask, dibpalette, wmovie) must never see this decls.h in one TU (C3 conflict class;
    the canonical cdib.h stays the consumer-side header, this module is the owner-side).
+
+## Round 2
+
+Scope: the next six members in address order (ctor(CSize,int) 0x485520, copy-ctor 0x485750,
+AttachMapFile 0x485970, CopyToMapFile 0x485b80, AttachMemory 0x485df0, UsePalette 0x485f50),
+plus the two protected helpers their bodies require (ComputePaletteSize, ComputeMetrics) —
+eight code members decoded paper-first, then byte-iterated (build tags cdib-r2-a0..a9).
+
+### New anchors pinned this round
+
+- ILTs: ctor(CSize,int) 0x401dde→0x485520; AttachMemory 0x4015af→0x485df0; copy-ctor
+  0x40429b→0x485750; CopyToMapFile 0x40444e→0x485b80; AttachMapFile 0x404d86→0x485970;
+  UsePalette 0x406c4e→0x485f50; CopyPalette 0x40a137→**0x4866d0** (the call in all three
+  attach members; the round-1 continuation note's "0x486c00" was wrong, and with it
+  CreateSection 0x486570 / MakePalette 0x486600 per the map-gap chain — the tail past
+  Serialize must be pinned by xref, not gaps, exactly as the bootstrap warned).
+- **ComputePaletteSize @0x487510 (80 B), ComputeMetrics @0x4875e0 (67 B)** — pinned off the
+  verified Serialize anchor (0x4874c0 + map gaps 80/208/112, landing exactly on Empty's
+  verified 0x487650). The "ComputeMetrics (earlier 208)" in the round-1 notes was the gap,
+  not the function.
+- ??_7CObject@@6B@ = **0x7187A4** (nafxcw .rdata delta 0x7158E8 anchored on classCObject
+  0x7187B8); ?AfxMessageBox@@YGHPBDII@Z = **0x6bacea** (nafxcw delta 0xF3A1 holds at
+  appui.obj — its two publics 0x6bacea/0x6bad0b land on a `call AfxGetApp; …ret 0xc` body
+  and a string-loading body respectively, self-consistent).
+- IAT calls verified by import-table walk: CreateFileA 0x76c248, GetFileSize 0x76c24c,
+  CreateFileMappingA 0x76c244, MapViewOfFile 0x76c16c, GetLastError 0x76c254,
+  SelectPalette 0x76bddc, RealizePalette 0x76bf6c (plus round-1's four).
+- Foreign app state (host supplies stand-ins; names are ours until the owning unit lands):
+  gDibHeightFlip 0x759b5c (`int`; `>0` ⇒ ctor(CSize,int) stores −size.cy, top-down DIBs;
+  read/written by an unreconstructed unit at 0x5b56f4/0x5b8c75/0x5c254d), gUsePaletteQuiet
+  0x75946c (`int`; while clear, UsePalette's guard reports), Break(file,line) = 0x499f50
+  cdecl (the __FILE__/line reporter UsePalette hits at CDib.cpp line 264, `push 0x108;
+  push file`) — same family as includeview's `Break` convention.
+
+### New mechanisms (banked)
+
+1. **The ceil-div is a STATEMENT form.** ComputeMetrics's stride = `rowBits/32; if
+   (rowBits % 32) ++stride;` — the expression spellings (`(x+31)/32`, `x/32 + (x%32!=0)`)
+   compile to add-31 or branchless-and/sbb forms; only the statement form gives the target's
+   `shr; test low-byte; je; inc`. It also had to be sequenced `stride *= 4;` BEFORE the
+   height term, or the ×4 folds after the product.
+2. **ComputeMetrics INCLUDES the palette derivation** — the standalone 67 bytes end with
+   `palette_ = info_+1` on both paths; the ctors/attach members get palette_ from the inline
+   (no separate statement).
+3. **ComputePaletteSize/ComputeMetrics/DetachMapFile are PRIVATE** — the map mangle AAEXH is
+   VC5's private-thiscall letter; a `protected:` declaration compiles IAEXH and misses the
+   symbol (round-1's decls.h guess corrected; both helpers' standalone COMDATs are now
+   measured members, both EXACT).
+4. **The copy-ctor's double-vptr shape needs the explicit `: CObject()` AND the full
+   member-init-list** — `: CObject()` with body stores got coalesced to one store; the
+   init-list spelling keeps ??_7CObject at entry and delays ??_7CDib to just before the
+   throwing `new` (the EH escape point), exactly the target's shape.
+5. **CDib's error paths report through AfxMessageBox(str)** — the default-arg pushes
+   (0,0 = MB_OK,0) are scheduled before the failure branch and are REUSED as
+   MapViewOfFile's offset args on the success path (VC5 stack-slot reuse; the callee pops
+   12, the caller's epilogue pops absorb the slack with dead registers).
+
+### Semantic audits (all CLEARED on paper, then byte-verified)
+
+- **ctor(CSize,int)**: init-list zeros (+8,+18,+1c,+28,+34,+38) → Empty() → ComputePalette
+  (switch on nBitCount: 1/4/8 → 2/16/256, 16/24/32 → explicit 0-arm, in-range default SKIPS
+  — table dumped: 7 arms) → `new BYTE[40+4*numColors+cx*cy]` → spare18_=1 → biSize=40,
+  biWidth, (gDibHeightFlip>0 ⇒ negate), biHeight, planes=1, bitCount, 4 zero dwords,
+  biClrUsed=biClrImportant=numColors_ → ComputeMetrics inline → palette memset (rep stos
+  dword+byte) → bits_=0.
+- **copy-ctor**: as decoded in the table below; second `spare18_=1` after the header memcpy
+  is real (two stores in the target).
+- **AttachMapFile**: CreateFile(GENERIC_READ, share=flag!=0, OPEN_EXISTING, NORMAL) →
+  GetFileSize (discarded) → CreateFileMapping(PAGE_READONLY, 0,0, NULL) → GetLastError
+  (discarded) → NULL ⇒ "Empty bitmap file" → MapViewOfFile(FILE_MAP_READ) → 'BM' word check
+  ⇒ "Invalid bitmap file" → Empty() → spare14_=spare18_=0 → info_=view+14 → ComputePalette
+  (on biBitCount) → ComputeMetrics → palette_/bits_ → CopyPalette() (result discarded) →
+  spare30_/spare28_(hFile)/spare2c_(hMap) → 1.
+- **CopyToMapFile**: builds a BITMAPFILEHEADER local ('BM', total=54+4n+spare20_, 0, 0,
+  offBits=54+4n) BEFORE CreateFile(CREATE_ALWAYS, RW) → CreateFileMapping(PAGE_READWRITE,
+  total) → GetLastError → MapViewOfFile(FILE_MAP_WRITE) → three struct copies (header 14 B;
+  info_ header+palette 40+4n; bits_ spare20_) → saves spare20_, Empty(), restores
+  spare20_/bits_(view+54+4n)/spare28_(hFile)/spare2c_(hMap), spare1c_=spare18_=0,
+  info_=view+14, spare30_=view → ComputePalette → ComputeMetrics → CopyPalette → 1.
+- **AttachMemory**: Empty() → spare14_=handle → `spare18_ = flag==0 ? 0 : (handle!=0)+1`
+  (1 = free info_, 2 = GlobalUnlock+CloseHandle(handle) — matches Empty's modes) →
+  info_=arg0 → ComputePalette → ComputeMetrics → palette_/bits_ → CopyPalette → 1.
+  (decls.h param names corrected: (info, flag, handle).)
+- **UsePalette**: spare34_==0 ⇒ (if !gUsePaletteQuiet) Break(__FILE__, 264), return 0;
+  else SelectPalette(GetSafeHdc, spare34_, flag) (result discarded) and return
+  RealizePalette(hdc).
+
+### Before → after (object windows, equal/compared unmasked)
+
+| member | round 1 | round 2 | verdict |
+|---|---|---|---|
+| 12 round-1 members | 9 exact + 3 walls | **byte-identical to canonical** (drift OK) | unchanged |
+| ?UsePalette | — | **59/59 EXACT** | CLEARED, exact |
+| ?ComputePaletteSize | — | **72/72 EXACT** | CLEARED, exact |
+| ?ComputeMetrics | — | **67/67 EXACT** | CLEARED, exact |
+| ?AttachMemory | — | 185/193 | CLEARED semantics; wall: 8 unmasked bytes (bitcount-load idiom in the inlined metrics: xor+movzx vs movzx+copy) |
+| ?AttachMapFile | — | 293/301 | CLEARED semantics; wall: same 8-byte class |
+| ??0CDib@@QAE@VCSize@@H@Z | — | 254/336 | CLEARED semantics; wall: inlined-metrics eax/ecx register fallout (~1-byte shift through the tail) |
+| ??0CDib@@QAE@ABV0@@Z | — | 174/254 | CLEARED semantics (double-vptr reproduced); wall: lea-vs-shl + esi-vs-edx in the inlined metrics (+3 bytes total) |
+| ?CopyToMapFile | — | 24/400 | CLEARED semantics; **wall: frame layout** — target `sub 0x1c` with the header in the deep frame slots and no ebp save; ours `sub 0x14`/ebp-save schedule diverges from the prologue on |
+| ?Empty | 45/166 | 45/166 (byte-identical) | wall unchanged |
+| ?GetPixelAddress ×2 | 10/113, 2/110 | 10/113, 2/110 (byte-identical) | walls unchanged |
+
+Built vs target (linked, built_stripped/target_stripped per §5): length-exact —
+CreateObject 95/95, GetRuntimeClass 4/4, ??5 27/27, ctor() 82/82, ??_G 29/29, dtor 67/67,
+Serialize 55/55, GetDimensions 44/44, AttachMapFile 352/352, CopyToMapFile 431/431,
+AttachMemory 208/208, UsePalette 78/78, ComputePaletteSize 78/78, ComputeMetrics 67/67,
+data rows 19/19, 19/19, 4/4. Length-differing — ctor(CSize) 376/375, copy-ctor 286/285
+(each +1, the metrics-register fallout); Empty 186/190, GPA 108/112 and 108/109 (the
+round-1 wall shapes).
+
+### Canonical round
+
+- members.json: 20 code members + 4 data rows (added the 6 new members; ComputeMetrics
+  size 67).
+- build-a/build-b rebuilt from the final source via build.sh /O2 /Ob2 (host gained the
+  CopyPalette stand-in and the two app globals + Break). build-a/CDib.obj
+  md5 f346c3fbfe970f802bae99167188490c, build-b 929af604f436547e706a33682d5482d8; a/b
+  differ in exactly 1 byte (COFF timestamp).
+- Evidence regenerated for a and b: .local/evidence/modules/cdib-{a,b}.json,
+  cdib-{a,b}-public.json, reports-cdib-{a,b}/, input_audit_cdib_{private,public}.json.
+  Summary (a): 20 functions compared, **exact_outside_relocations 12**, raw_exact 2
+  (GetRuntimeClass, GetDimensions), linked-exact 2 (GetDimensions, ComputeMetrics);
+  data 21/21 unmasked equal. Input audit: 0 byte arrays, 0 hex literals, 0 number arrays,
+  0 copied reference bytes (2 honest string literals found in the reference = the CDib
+  error texts).
+- Target sha256 re-verified before the evidence runs. Drift: `hunt_drift.py` OK twice
+  (tags cdib-r2-drift-end1/end2); start-of-round drift OK (cdib-r2-drift0). Source md5s
+  match the final snapshot.
+
+### Continuation notes (next lane)
+
+1. **CopyToMapFile** is the closest large win left: semantics are fully decoded (above);
+   the divergence is the frame schedule — target `sub 0x1c`, no ebp, header built into the
+   deep frame slots BEFORE CreateFile, the two size terms computed in the prologue
+   (`shl`+`lea 0x36(eax,ecx)` + `add 0x36`), 'BM' word stored at [esp+0x38]. Next probes:
+   declare offBits/total as locals in THAT order, or let `header` be filled through a
+   pointer typed `BITMAPFILEHEADER *`; the target's stores to [esp+0x32..0x40] with 10
+   pushes live suggest the header may be written through a re-based pointer.
+2. **The inlined-metrics register fallout** (AttachMapFile −8, AttachMemory −8, ctor −82,
+   copy-ctor −80 window bytes): the standalone body is exact, so the residual is purely
+   VC5's context allocation (eax/ecx swap, esi-save, lea-vs-shl). Ideas: make `rowBits`
+   a member-order read (`biWidth` first) was a no-op; next: try ComputeMetrics with
+   `unsigned` declared at the TOP of the function (declarations-at-top bank), or split the
+   ternary into an explicit `if (height < 0) height = -height;` on a local.
+3. **AfxMessageBox shape**: ours matches at all five sites once the default pushes are
+   hoisted — keep an eye on it when Read/Write/Compress land (they share the idiom).
+4. CopyPalette 0x4866d0 (50 B), CreateSection 0x486570 (65 B), MakePalette 0x486600 (82 B)
+   are now xref-pinned and small — good next-lane targets; DrawTransparent→CDibSection16
+   dtor (~0x486530) still needs its own xref pass.
