@@ -121,8 +121,12 @@ class ObjectFile:
         section = self.sections[symbol["section"] - 1]
         start = symbol["value"]
         if length is None:
+            # The extent ends at the next FUNCTION symbol: taking any following symbol
+            # clips at VC5's internal $L/$T labels, which share the section with far
+            # smaller values than the function's real end (review follow-up, 2027-01-01).
             following = [other["value"] for other in self.symbols
-                         if other["section"] == symbol["section"] and other["value"] > start]
+                         if other["section"] == symbol["section"] and other["type"] == 0x20
+                         and other["value"] > start]
             length = (min(following) if following else section["size"]) - start
         masks = []
         for index in range(section["relocation_count"]):
