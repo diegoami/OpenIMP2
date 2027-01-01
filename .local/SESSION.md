@@ -4253,3 +4253,149 @@ a stand-in-upgrade cost only; the 29 pointer-only consumers still budget colink4
 the new udip-class compile finding (non-derived TCommandHandler ⇒ one host-side cast).
 Canonical src + build-a/b updated in all three modules (post-adoption md5s in
 CANONICAL-POST.md5); 142-test suite green after the run.
+
+**UTacViews.cpp bootstrapped (2027-01-01, fourth bootstrap lane; status: partial — 14/15
+round-1 code members exact + 12/12 data rows exact).** Unit chosen: the smallest of the five
+un-reconstructed U*Views census units (the lane's domain preference; cluster 67 @0x712130, 6
+records), after the concurrent lane claimed umacviewmgr (22:12) — claim marker
+/tmp/opencode/utacviews_explore.py. Module: `.local/m5/modules/utacviews/` (compile/build/
+members.py/src, canonical /O2 /Ob2 build-a/build-b — objects differ in exactly 1 byte =
+COFF timestamp; evidence `utacviews-{a,b}.json` + public summaries + input audit — pure C++,
+0 byte arrays / 0 copied bytes; drift OK twice, tags utv-drift-end1/end2). All six classes
+are DYNCREATE over the corpus-proven TView lineage (base chain fully named: TView 0x64 →
+TControl 0x88 → {TCluster 0x8c; TPicture 0x94 → TOffLimitsPicture 0x98 → TMapUberUberPicture
+0x98}). **Exact (14):** CreateObject+GetRuntimeClass ×6, TBV ctor (113 B — body-assignment
+stores; init-list spelling gets reordered by displacement width; `#pragma auto_inline` keeps
+the memset-spelled ctor out of the three construction paths where the target CALLS it),
+TBV ??_G, **TBV ??1 = the 5-byte implicit-dtor tail-jmp to ??1TView**, Adios/Hola/TAV/Toolbar
+CreateObjects. **New VC5 mechanism (probe-established): the macro's GetRuntimeClass does NOT
+anchor a vtable — the first user-declared non-inline virtual does**; the five derived classes
+use private-first virtual anchors (Draw/DoEvent/DoKeyEvent/DoPostCreate, host-defined) so
+their vtables/scalers/dtors stay out of this object — the image holds them in another TU
+(the 0x46axxx scaler block, 0x6eexxx–0x6efxxx vtables, MapUberPicture's ctor 0x5c8740).
+Own-virtual slot map of ??_7TTacticalBattleView (0x712220, 116 slots) proven by exact gap
+matches: 105=UpdateTile 106=InvalidateUnit 107=UnitRect 108=Scroll 109=DrawTile (base body =
+3-byte ret 8 no-op; TAV overrides at drift +16) 110..113=PlayAni×4 reverse-declared
+114=GlideUnit 115=DoGlideAni. **Wall (1):** CreateObject@TTacMapUberPicture 72/81 — the
+target's construction folds the base-ctor chain to ??0TOffLimitsPicture and stores NO derived
+vptr (??_7TTacMapUberPicture = 0x6eeea8, 118 slots, slot 117 = its own virtual reading
++0x98); VC5 cannot omit the 9-byte vptr store for a polymorphic class — probe ideas in
+RESULT.md. Deliberately absent: the vtable data row (arrives when UpdateTile decodes
+in-TU and anchors it), __FILE__/"\n(" literals, the two palette-reindex tables,
+CDib::BytePitch's COMDAT. Full report: **`.local/m5/modules/utacviews/RESULT.md`**.
+Next U*Views units by size: UOptionViews.cpp (10 classes), UOceanViews.cpp (13).
+
+**UMacViewMgr.cpp bootstrapped (2027-01-01, fifth bootstrap lane; RESUMED the interrupted
+UMacViewMgr lane — it had copied tobject.h/pre.h and died on a rate limit; status: partial —
+16/18 compared code members exact outside relocations on the first canonical byte-compare).**
+Unit: `D:\Epsilon\Cross\UMacViewMgr.cpp` — the TMacViewMgr TU (one DYNCREATE record @0x7034a0,
+size 2980, base classTObject @0x747828; vtable ??_7TMacViewMgr @@0x7034e8, 29 slots:
+WriteTo/ReadFrom/Free override TObject's 5/6/7, own virtuals 10..28, slot map in RESULT.md).
+NOTE: the map shows **40 publics** (35 distinct functions + 4 data), not the "32 map publics"
+quoted for this unit earlier. Module: `.local/m5/modules/umacviewmgr/` (compile/build/
+members.json/RESULT.md/src, staging D:\Epsilon\Cross\umacviewmgr\ PRIVATE — the shared
+D:\Epsilon\Cross is raced by live lanes; census path literal carried by `#define MACV_FILE`,
+canonical umcv-a/umcv-b, evidence `umcv-{a,b}.json` + public summaries + reports + input
+audit — pure C++, 0 copied bytes; the audit's single in-reference string IS the census
+path literal, by design). **Exact (16):** CreateObject, GetRuntimeClass, GetCountryRegion,
+??_G/??_E, **??1 (implicit dtor — five pool members destroyed in reverse through inlined
+dtors calling the stdcall array-helper 0x681d00, single collapsed ??_7CObject store,
+exact first try)**, IMacViewMgr, **Free (two free-loops ×22/×152 + FIFTEEN ordered
+gObj75a60c->Dispose calls + 24-handle loop + gPtr75a650=0 + if(this) delete this — exact
+first try)**, ReadFrom (base+virtual-slot-20+flag byte+private helper), WriteTo (base tail),
+the FIVE 65-byte icon factories (one idiom: slot-anchored local value, the FIVE-BYTE
+getter 0x4996b0 with (MACV_FILE path, rsrc id, "ForPicture"), offscreen maker 0x657800,
+two stores from EAX — all exact first try), SetCountryRgn (pointer-to-element spelling —
+the target reloads [esi] for the tail call), PtInCountry (inverted != guard — the je-to-end
+layout), GetCountryRegion. **Walls (2):** ctor 125/268 (structure exact: five pool-ctor
+calls + three rep-stos sweeps + the 14 scalar stores in the target's transcribed order;
+residual = sweep-setup instruction order + the +0xb9c/+0xba0 zero-reg choice (eax/fresh-ecx
+two-use schedule vs ebx) + return-block load order; built 350 vs 352), GetTradeCluster
+72/81 (entry block byte-exact via the **inline-getter flag discipline** — `x<0` on a field
+is `cmp mem,0`, the target's `mov esi,[ecx+0x90]; test esi,esi; setl al` needs the read
+spelled through an inline `GetState()`; Virt122's first formal is SHORT (raw slot push, no
+movsx); residual = branch-A/B arg-load order; built 92 vs 97). **New mechanisms banked:**
+the opaque-call barrier decides base-vptr survival in derived ctors (the ??_7TObject entry
+store survives because five opaque pool-ctor calls sit between it and the derived store —
+complements uanimator's elimination finding; canonical tobject.h unchanged); member-init
+phase (pool ctors) precedes all ctor-body stores; one-frame-anchor reuse (loop-redeclared
+locals add a slot and shift every esp-relative offset); struct-vs-class forward decls
+mangle U/V (evidence "missing" rows are the tell); static-free __stdcall helpers with
+this-as-arg1 for the pool helper (owner TU unplaced; element callbacks 0x4f3770/0x4c9ca0,
+helper bodies 0x681c60/0x681d00). Data rows 4/4 (record, vtable 29 slots, "TMacViewMgr",
+"D:\Epsilon\Cross\UMacViewMgr.cpp" — the census literal, referenced by the factories).
+Round 2 surface: 17 functions + 2 file statics (pin map with drift warnings in RESULT.md §
+continuation — CreateCommodityIconsGWorld is NOT the 65-byte idiom (401 B), Sub548b50
+private helper 0x548b50, CreateMapArtStorage 2947 B, the Copy*Icon family, GenerateMiniMap,
+the statics AddTileToTinyRgn/ConnectDots). Full report:
+**`.local/m5/modules/umacviewmgr/RESULT.md`**.
+
+**UCountryAuto.cpp bootstrapped (2027-01-01, sixth bootstrap lane; status: round-1 ship list
+COMPLETE — 5/5 code members exact outside relocations (177/177 unmasked bytes) + 3/3 data
+rows exact (28/28), on probe 2; zero scheduler probes).** Unit chosen: `D:\Epsilon\Cross\
+UCountryAuto.cpp` — the TAutoGreatPower TU, smallest of the five preferred unclaimed units
+by both census metrics (81+6 earlier-map code publics vs UHelpMgr 109+22 / USetupScreens 171
+/ UNavy 216 / UTradeViews 120+27 [also excluded by the U*Views lane]; ONE runtime record vs
+8/17/4/14). Module: `.local/m5/modules/ucountryauto/` (compile/build/members.py/src, canonical
+ucountryauto-a/b — objects differ in exactly 1 byte = COFF timestamp; evidence
+`ucau-{a,b}.json` + public summaries + reports + input audit — pure C++, 0 byte arrays/0
+copied bytes; drift OK twice, throwaway tags ucau-drift-x1/x2). **Census corrections:**
+TTurnStartEvent/TLandSaleEvent/TPort are UCountry.obj's (not UCountryAuto's), TCivMgr is
+UCivMgr.obj's — UCountryAuto.obj registers exactly one class: TAutoGreatPower @0x6fe2f8
+(size 3584, schema 0xFFFF, base classTGreatPower @0x6fd4f0), vtable ??_7TAutoGreatPower
+@0x6fe508 = 218 slots (TCountry 51 own @0x6fd970/61 + TGreatPower 155 own @0x6fdac8/216 +
+2 additions; GP overrides 21 TC slots; AG overrides 46 spine slots + 2). **Exact (5 code +
+3 data):** CreateObject 0x515250 (SEH; new(0xE00); inlined ctor), GetRuntimeClass 0x515330,
+??0 0x515350/28 (call ??0TGreatPower 0x503090 via ILT 0x4017b2 → fdec_(0xdec)=0 → vptr —
+**the init-list store precedes the derived vptr even under an opaque cross-TU base-ctor
+call**, both copies), ??_G 0x515380/30, ??1 0x5153b0/80 (**the implicit-dtor chain flattens
+TWO levels with no intervening calls**: ~CString(+8) → ~CString(+4) inline 0x6a753d →
+collapsed CObject vptr restore; TCountry owns the two CStrings at +4/+8, TGreatPower is
+all-POD). Layout fix that produced probe 2: TCountry spare byte count (500→504; a miscount
+shows as a three-site symptom: record size field + `push sizeof` + ctor displacement).
+New mechanism: **twin-slot re-emission** — an in-class-inline base virtual can occupy a
+different address per TU with a byte-identical body (AG slot 150 0x5152f0 = GP slot 150
+0x5032c0, 14 B `IsEnemiesWith` reading the byte flag array at +0xba4), so AG≠GP slots are
+NOT override-proof by themselves. Continuation: the 53 TAuto-implemented slots pinned in
+RESULT.md §7 (name hypotheses reasoned: slot 40 = ReplyToTradeOffer by arity, 150 =
+IsEnemiesWith, 216 = OfferBogusMaterial; empty-body slots 83/84/85/123 and the
+AccrueInterest/HasEnemy-ambiguous 213 need caller evidence); the 11 TGreatPower virtuals +
+15 own/non-virtual members + 4 free functions of this TU unpinned (no vtable slots; the
+pinned window runs 0x515250→past 0x51f000, end boundary open); m204/m208/m20c sub-manager
+pointers unidentified; TStream API needed for WriteTo/ReadFrom. Full report:
+**`.local/m5/modules/ucountryauto/RESULT.md`**.
+
+**UMissionSubs.cpp bootstrapped (2027-01-01, fourth bootstrap lane; status: round-1 macro/construction layer complete — 50/50 listed code members exact outside relocations + all 35 data rows clean).**
+Unit chosen: `D:\Epsilon\Cross\UMissionSubs.cpp` — the census's 12 mission-subclass records
+(the TNavyMission family; primary domain preference, no dir existed). The earlier-build map
+(`UMissionSubs.obj`, 270 publics) is the decode map AND settles the UMission/UMissionSubs
+split: umission owns TMission + the LIGHT members + 6 vtables of the shared 6 classes; this
+TU owns the HEAVY members of those 6 + everything for TEscort/TBeachhead/TBlockade/
+TAttackProvince/TFauxAttack/TInvade + all 12 IMPLEMENT_SERIAL sets (schema 1, .data
+0x74C9D8..0x74CAE0) + 7 vtables + 12 records + 12 name strings + 4 static tables
+(kPatience/kTardyPunishment `float[4][6]`, kNavyMissionNeeds `short[5][4]` — MSVC mangles
+`PAY05MA`/`PAY03FA` = inner-dim−1, verified with the real compiler — kArmyPerAttributeCost
+`float[4]`). Module: `.local/m5/modules/umissionsub/` (compile/build/src/decls.h+UMissionSubs.
+cpp+host.cpp/members.json, canonical umss-a/b, evidence `umss-{a,b}.json` + public summaries;
+1473/1473 unmasked code bytes, 613/613 data bytes, objects differ only in timestamp bytes).
+**Exact (50 code):** 12× CreateObject (ILT-anchored 0x5767D0..0x5831E0), 12× GetRuntimeClass,
+12× ??5, 7× ??_G, 7× ??1 (empty-dtor collapse `mov [ecx],??_7CObject; ret`). New VC5
+mechanisms learned: **the out-of-line default-ctor late-inline** — spelling TNavyMission() in
+the header coalesces the zero registers (edi) and diverges; defined out-of-line in the .cpp,
+/Ob2 late-inlines it and the inner allocation reproduces the target's two-zero-register split
+(edi init stores +18..+2C, fresh `xor eax,eax` body stores +30..+3C ascending, vptr between) —
+101/101 on the whole family; **`#pragma auto_inline(off)` as the no-inline guard** for the
+??0TArmyMission stand-in (restores `push -1; call ??0TArmyMission` — without it the −1 default
+argument folds away and five CreateObjects diverge); **Chen's vtable rule confirmed against
+umission's built object** (vtable lands in the TU defining the out-of-line ctor; keyless
+classes park theirs in the host via host-defined key methods). TInvade's +34 and TBeachhead's
++40 zeros are INIT-LIST stores (before the vptr); TBlockade stores nothing at +40;
+`TArmyMission(short = -1)` proven by the push. STAND-INS (documented, never compared): the 7
+out-of-line ctors ??0TEscort/Beachhead/Blockade/Army/AttackProvince/Faux/Invade (real sizes
+80/112/192/193/144/128/320). Honest omissions: the 12 `_$E` thunks + `_init_` BSS objects
+(unstable TU-local numbering), the TU literal "D:\Epsilon\Cross\UMissionSubs.cp" (referenced
+only by a heavy member). Continuation: the ~190 heavy members (per-span anchor deltas in
+RESULT.md — TNavy +0x6B0 and TCSZ −0xD0 spans differ between builds, never use one constant
+delta); first targets = the 7 ctors (smallest unknowns, call sites proven), then the tiny
+trivial virtuals (2-byte `xor al,al; ret` / `mov al,1; ret` runs), then TEscort/TBlockade
+small sets. Full report: **`.local/m5/modules/umissionsub/RESULT.md`**.

@@ -651,3 +651,183 @@ big open items from round 3's notes.
    earlier-map tail).
 4. InheritPalette is blocked on the foreign CDibPalette layout (dibpalette module, 16/16
    exact) — coordinate with that module's decls before spelling it here.
+
+## Round 5
+
+Scope executed: the Round-4 pins, cheapest first — CreateBitmap 0x486c00, InheritPalette
+0x486ab0, SetSystemPalette 0x486b30, Read 0x487060, Compress 0x486c50 — plus the next chunk
+after Read (Write 0x487380; the slot after Write is Serialize, already exact). Six members
+decoded paper-first and byte-verified; fifteen probe builds (cdib-r5-a0..a9, b0..b4);
+canonical cdib-a / cdib-b.
+
+### The six members: three EXACT, three scheduled near-exact
+
+| member | entry | object window (equal/compared) | verdict |
+|---|---|---|---|
+| ?InheritPalette@CDib@@QAEXPAVCDibPalette@@@Z | 0x486ab0 | **96/96 EXACT** (also linked-exact) | CLEARED, exact |
+| ?SetSystemPalette@CDib@@QAEHPAVCDC@@@Z | 0x486b30 | **140/140 EXACT** | CLEARED, exact |
+| ?CreateBitmap@CDib@@QAEPAUHBITMAP__@@PAVCDC@@@Z | 0x486c00 | **60/60 EXACT** | CLEARED, exact |
+| ?Compress@CDib@@QAEHPAVCDC@@H@Z | 0x486c50 | **696/704** | CLEARED semantics; residual = the RECORDED attach-member wall (tail ComputeMetrics inline) |
+| ?Read@CDib@@QAEHPAVCFile@@@Z | 0x487060 | **183/464** | CLEARED semantics; new wall (below) |
+| ?Write@CDib@@QAEHPAVCFile@@@Z | 0x487380 | **67/212** | CLEARED semantics; new wall (below) |
+
+Object score: **exact_outside_relocations 28/39** (round 4: 25/33), bytes 3956/5027 equal;
+data 21/21 unmasked equal; linked-exact 6 code members (GetDimensions, ComputeMetrics,
+CreateSection, UseClut, **InheritPalette**) + 2 data rows; a/b differ in exactly 1 byte.
+
+### Decode notes (all audited on paper, then byte-verified)
+
+- **InheritPalette** (96 B): `spare34_ = palette->GetSafeHandle(); LOGPALETTE *clut =
+  palette->m_pLogPalette; RGBQUAD *rgb = palette_;` + the banked UseClut fill loop
+  (statement order clut BEFORE rgb — the target loads [ecx+8] before [edi+4]). CDibPalette's
+  layout confirmed from the owner module's decls: CPalette contributes vptr+0 and m_hObject
+  +4 (the CGdiObject record carries size 8; `new CPalette` allocates 8), m_pLogPalette at
+  +8. The decls.h mirror is read-only (owner: dibpalette). The [ecx+8] read is UNGUARDED —
+  the source reads m_pLogPalette outside the null-checked GetSafeHandle (target bytes:
+  the ternary guards only the +4 load).
+- **SetSystemPalette** (160 B): `if (numColors_ != 0) return 0;` (polarity: continues only
+  when the DIB has NO palette), hdc = GetSafeHdc, `if (!(GetDeviceCaps(hdc, RASTERCAPS) &
+  RC_PALETTE)) return 0;` (0x26 = 38, mask 0x100 → `test ah,1`), `int nColors =
+  GetDeviceCaps(hdc, NUMCOLORS);` + `int nSizePal = GetDeviceCaps(hdc, SIZEPALETTE); if
+  (nSizePal != 0) nColors = nSizePal;` (THREE GetDeviceCaps calls sharing one hoisted IAT
+  load in esi), LOGPALETTE of nColors*4+4 via one `lea [reg*4+4]`, palVersion/palNumEntries
+  stores in statement order (the second flushes after the call's arg pushes), **GetSystemPaletteEntries(hdc, 0, nColors, pl->palPalEntry)** fills the
+  entries (IAT 0x76be04 — NOT SetDIBColorTable as first guessed from the byte shape),
+  spare34_ = CreatePalette(pl), delete pl, return 1.
+- **CreateBitmap** (64 B): `if (spare20_ == 0) return NULL; return
+  CreateDIBitmap(dc->GetSafeHdc(), info_, CBM_INIT, bits_, (BITMAPINFO *)info_,
+  DIB_RGB_COLORS);` — info_ loaded ONCE and pushed twice (eax), the GetSafeHdc null-ternary
+  in edx.
+- **Compress** (832 B incl. its switch tables, reloc-masked): the global at 0x759470 is an
+  int flag whose ONLY reader in .text is Compress's guard (`if (!gCompressQuiet)
+  Break(__FILE__, 1128);` — the ILT 0x405222 → 0x499f50 = the UsePalette Break; zero-init
+  .data tail; host stand-in gCompressQuiet = 1). Guards: bitCount 4/8 else 0 (16-bit cmps);
+  `bitmap_ != 0` else 0. Then `hbm` as if/else (`if (spare20_ == 0) hbm = 0; else hbm =
+  CreateDIBitmap(...)` — the else-first fallthrough shape), SelectPalette(hdc, spare34_, 0)
+  with a NAMED hdc local (live to the final restore) while the other three GetSafeHdc sites
+  re-inline per call. info2 = new unsigned char[nInfo] with nInfo = numColors_*4+40 as a
+  NAMED local (kept in esi→ecx→edx across operator new), memcpy inline (rep movsd + tail),
+  flag != 0: `int bc = info2->biBitCount;` (zero-extending load, 32-bit cmps) with the
+  arm layout produced by the **bc != 4 inversion** (below); GetDIBits size-query; two error
+  paths (AfxMessageBox "Unable to compress this DIB" / "Driver can't do compression" +
+  DeleteObject(hbm) + delete info2 + SelectPalette restore + return 0); flag == 0:
+  biCompression = 0 + the ceil-div STATEMENT form + `stride *= 4;` + the **spare20_-first
+  store chain** (below). Tail: newbits = new unsigned char[spare20_], GetDIBits (fill),
+  DeleteObject(hbm), Empty(), spare1c_=1, spare18_=1, info_=info2, bits_=newbits,
+  ComputePaletteSize inline (switch arms DON'T replicate the tail — code follows),
+  ComputeMetrics inline, MakePalette, SelectPalette(hdc, old, 0), return 1.
+- **Read** (608 B incl. tables): the MFC TRY/CATCH machinery — `Empty(); TRY { ... }
+  CATCH(CException, e) { AfxMessageBox("Read error 1"); return 0; } END_CATCH
+  ComputePaletteSize(info_->biBitCount); MakePalette(); return 1;`. New anchors:
+  ??0AFX_EXCEPTION_LINK = nafxcw 0x698EAA → **0x6a824b**, AfxTryCleanup = 0x698EE8 →
+  **0x6a8289** (stdcall — the link's INLINE dtor `{ AfxTryCleanup(); }` explains the
+  `mov [ebp-4],-1; call AfxTryCleanup` on every exit path with no this reload). The link
+  sits at ebp-0x1c (m_pLinkPrev +0, m_pException +4; the CATCH macro's first statement
+  `_afxExceptionLink.m_pException = e;` is the observed `mov eax,[ebp-0x14]; mov
+  [ebp-0x18],eax`), the EH slot for `e` at ebp-0x14, the header at ebp-0x2c. trylevel
+  stores -1 → DWORD 0 → BYTE 1 → -1. Body: Read(&header, 14) != 14 → "read error 1"
+  (0x747100) + return 0; bfType != 'BM' → "Invalid bitmap file" (0x747040) + return 0;
+  `int nHeader = header.bfOffBits - 14;` (NAMED local — kept in ebx across operator new);
+  info_ = new...; spare1c_ = 1; spare18_ = 1 (store order +1c then +18, two statements);
+  Read(info_, nHeader); ComputeMetrics INLINE (spare20_, palette_ = info_+1); bits_ = new
+  unsigned char[spare20_]; Read(bits_, spare20_). The switch arms DO replicate the
+  MakePalette+return-1 tail (it is the function tail). The catch handler funclet ends
+  `mov eax,<resume>; ret` — the resume point is the shared `return 0` exit (the catch body's
+  `return 0`), proving the catch carries its own return.
+- **Write** (256 B): header built BEFORE the TRY — `memset(&header, 0,
+  sizeof(BITMAPFILEHEADER));` (the 14-byte zeroing is 3 dwords + 1 word; `= {0}` skips
+  bfType — rejected), bfType = 0x4D42 (WORD store), bfSize = spare20_ + numColors_*4 + 54,
+  bfOffBits = numColors_*4 + 54 (deferred stores flush at the AFX_EXCEPTION_LINK ctor in
+  statement order), then `TRY { Write(&header, 14); Write(info_, numColors_*4 + 40);
+  Write(bits_, spare20_); } CATCH(CException, e) { AfxMessageBox("write error" /*0x747110*/);
+  return 0; } END_CATCH return 1;` — CFile::Write is vtable slot 0x40 (Read 0x3c).
+
+### New mechanisms (banked)
+
+1. **The condition INVERSION flips the arm layout.** `if (bc == 4) X; else if (bc == 8) Y;`
+   lays X inline (jne to the else chain); `if (bc != 4) { if (bc == 8) Y; } else { X; }` —
+   the same semantics with the != in the outer if — lays X OUT-OF-LINE (je forward), which
+   is what the target has. Cracked the last Compress residual (680 → 696/704).
+2. **The store-chain unlocks the LEA.** In Compress's flag==0 fallback, `int size = ...;
+   spare20_ = size; info2->biSizeImage = size;` kept the ×4 as an in-place shl; spelling
+   `spare20_ = stride * (abs-ternary); info2->biSizeImage = spare20_;` produced the target's
+   `lea eax,[ecx*4]` + imul height (431 → 680/704). Temp-locals and parenthesization were
+   byte-neutral; the LVALUE the product feeds is what the scheduler keys on.
+3. **Values live across operator new need named locals.** Read's bfOffBits-14 and Compress's
+   numColors_*4+40 reload in our scheduler unless spelled as locals (then they sit in
+   callee-saved registers exactly like the target).
+4. **The TRY/CATCH body shape** (mechanism 4 above) is the round's new framework idiom;
+   Read and Write both reproduce it end to end, including the handler funclet's
+   `mov eax,<resume>; ret` and the replicated switch tails.
+5. **Per-site GetSafeHdc**: a NAMED local only where a value must survive (Compress's
+   SelectPalette pair); every other call site re-inlines the null-ternary fresh.
+
+### Walls (new records)
+
+1. **Read — ComputeMetrics inline rowBits multiply.** Target: `mov 0xe(%ecx),%ax; imul
+   0x4(%ecx),%eax` (bitcount in eax, WIDTH AS MEMORY OPERAND). Ours: `mov %eax,%edx; mov
+   0x4(%ecx),%eax; imul %edx,%eax` (width materialized, swapped operands) — the SAME shape
+   as the exact standalone, so the shared ComputeMetrics body cannot change (67/67 pinned).
+   The source operand order is canonicalization-neutral (probe a9 flipped it: byte-identical
+   everywhere). THIRD manifestation of the round-4 inlined-metrics wall; 4 bytes + positional
+   cascade (~270 bytes of the Read window).
+2. **Write — the bfSize/bfOffBits size pair.** Target: `lea edx,[ecx+eax*4+0x36]; lea
+   eax,[eax*4+0x36]` (never materializes 4n); ours materializes (`shl; lea scale-1; add`) —
+   the CSE tie. Probes: the CopyToMapFile association (b0) and the statement-order swap
+   (b1) were byte-identical. 4 bytes + cascade (~140 bytes of the window).
+3. **Compress — tail ComputeMetrics inline** (`mov eax,[ebx+4]` width-first with the xor
+   route after the inlined ComputePaletteSize switch): the RECORDED attach-member wall, now
+   with a third call-site instance. 8 unmasked bytes.
+4. The arm-layout tie inside Compress's flag!=0 branch was CRACKED (mechanism 1), not walled.
+
+### Canonical round
+
+- members.json: 39 code members + 4 data rows (added the 6 new). decls.h: CDibPalette
+  mirrored (CPalette + m_pLogPalette), gCompressQuiet extern. host.cpp: the Read/Write
+  stand-ins REMOVED (CDib.obj now defines them), gCompressQuiet = 1 added.
+- build-a/CDib.obj md5 6f3a3af20b0955a6b77b5db690fa5ad2, build-b
+  b6e7ab1101ab210ffac8074907a77fe2; a/b differ in exactly 1 byte (COFF timestamp, offset 4).
+- Source md5s before AND after both builds: CDib.cpp 78a8c86a8501e771a05298e92a9a411d,
+  decls.h 18d84feb0f7fcf8512301c6d4b829c65, host.cpp a05d890b86e41845c1e3409b68d82871.
+- Target sha256 re-verified before the evidence runs.
+- Evidence regenerated for a and b: cdib-{a,b}.json, cdib-{a,b}-public.json,
+  reports-cdib-{a,b}/ (43 per side), input_audit_cdib_{private,public}.json (0 byte arrays,
+  0 hex literals, 0 number arrays, 0 inline asm; 8 string literals, all present in the
+  reference = the CDib error texts + the shared __FILE__ string; the one empty body is
+  host.cpp's Break stand-in, recorded as such).
+- Drift: start cdib-r5-drift0 OK, end cdib-r5-drift-end1/end2 OK (throwaway tags; the
+  module-local build-a/build-b copies were refreshed from the canonical build first).
+- Built vs target (linked, target lengths per §5): InheritPalette linked-EXACT; the six new
+  target spans are 96/160/64/832/608/256 (Compress/Read include their switch tables —
+  relocation-masked in the object compare; the linked first-differences sit on IAT/string/
+  scope-table addresses, expected diagnostics).
+
+### Before → after
+
+| metric | round 4 | round 5 |
+|---|---|---|
+| exact_outside_relocations | 25/33 | **28/39** |
+| bytes equal / compared | 2714/3351 | **3956/5027** |
+| InheritPalette / SetSystemPalette / CreateBitmap / Compress / Read / Write | — (pins only) | 96/96 E, 140/140 E, 60/60 E, 696/704, 183/464, 67/212 |
+| previously-exact 25 members | exact | exact, byte-identical (drift OK) |
+| Walls: Empty, GetPixelAddress ×2, ctor(CSize,int), copy-ctor, CopyToMapFile, AttachMapFile, AttachMemory | unchanged | unchanged (byte-identical) |
+
+### Continuation notes (next lane)
+
+1. The next open region is 0x48770e (after Empty) .. 0x487ea0 (GetPixelAddress): CopyPixels
+   (~80), LoadResource (144), DetectEdges (368), CreateOutline (480), MapColorsToPalette
+   (1168), FlipVertically (320), Preload (144), StorageWidth (304), PixelPitch (48),
+   GetPageSize (304), MakeRegionPresent (48) — pin by xref, not gaps. Cheap next targets:
+   PixelPitch, MakeRegionPresent, CopyPixels, Preload, StorageWidth. LoadResource carries
+   resource error literals; budget full lanes for DetectEdges/CreateOutline/
+   MapColorsToPalette.
+2. The two new walls (Read multiply, Write size pair) and the third manifestation in
+   Compress join the round-4 inlined-metrics family — do not re-attempt without new
+   scheduling-class knowledge. The INVERSION trick (mechanism 1) and the store-chain trick
+   (mechanism 2) are banked for other members (DrawTransparent, MapColorsToPalette are the
+   likely consumers).
+3. DrawTransparent 0x4861c0 (~864 B, SEH, reads global 0x759890) and ??1CDibSection16 are
+   still unpinned from round 3.
+4. Read/Write bring the TRY/CATCH machinery into the object; the AFX_EXCEPTION_LINK ctor
+   comes from nafxcw (no object emission) — verified: no new COMDATs appeared beyond the
+   expected.

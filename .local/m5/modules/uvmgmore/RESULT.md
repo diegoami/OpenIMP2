@@ -208,3 +208,320 @@ exactly as the earlier map shows. The compiler-emitted EH scaffolding ($L/$T lab
 6. After the walls: the DYNCREATE flavor's co-link adoption cost differs from the colink4
    `_$E` +1 remap (no dynamic-init machinery exists here) — a future TU adopting
    TModalMessageCommand references only its record/vtable/members.
+
+## Round 2 (2027-01-01, the slot-pinned continuation round)
+
+Scope: the 8 TViewMgr slots that resolve into this TU (12, 39, 40, 41, 49, 50, 51, 52).
+Slot 50 was round 1; this round decoded all seven remaining pinned members plus, as
+budget allowed, the by-then-pinned neighborhood. The uvmg-proven TViewMgr/TView/TWindow
+model, the TSlots chain and TAssetMgr were transplanted verbatim into decls.h; the
+round-2 additions name the external classes the factories call, with the slot indices
+the target's call sites show.
+
+### The decode map (all seven + the two opened members)
+
+| member (mangle) | target | bytes | verdict | state |
+|---|---|---|---|---|
+| ?DemoQuitWindow@TViewMgr@@UAEXXZ (slot 12) | 0x679110 | 141 | CLEARED | **exact** 117/117 |
+| ?MakeNewTownDialog@TViewMgr@@UAEDF@Z (slot 39) | 0x676590 | 248 | CLEARED | **exact** 208/208 |
+| ?ShowAskIPDialog@TViewMgr@@UAEDAAVCStr255@@0@Z (slot 40) | 0x678ca0 | 374 | CLEARED semantics, bytes OPEN | 29/302 (wall below) |
+| ?DoMPlayerDialog@TViewMgr@@UAEXXZ (slot 41) | 0x6791d0 | 257 | CLEARED | **exact** 177/177 |
+| ?MakeEngineeringDialog@TViewMgr@@UAEKF@Z (slot 49) | 0x6766d0 | 227 | CLEARED | **exact** 195/195 |
+| ?MakeGarrisonWindow@TViewMgr@@UAEXF@Z (slot 51) | 0x677110 | 549 | CLEARED | **exact** 469/469 |
+| ?MakeNavyRosterDialog@TViewMgr@@UAEPAVTNavyRoster@@PAVTTaskForce@@@Z (slot 52) | 0x676830 | 952 | CLEARED semantics, bytes OPEN | 41/768 (wall below) |
+
+Round-1 members held: CreateObject/DoIt/??_G/??1/GetRuntimeClass/MakeNewTerrainInfoWindow
+all still exact (the file-define switch — see staging — changed no bytes; none of them
+reference __FILE__).
+
+Semantic audit verdicts (all CLEARED before building): accumulator/branch/order checks per
+member recorded here in brief —
+- **DemoQuitWindow**: GetWindow(0xbc1) → nil-check (MessageBoxA(0,"Nil Pointer","Failure",0x30)
+  + Break(__FILE__,0x630)) → GetTopLeftFor(window,pt) → Locate(pt,0) → SetModality(1) →
+  PoseModally (discarded) → Close → Free. The 0x75a608 global is **gAssetMgr** (Jan-map
+  ?gAssetMgr@@3PAVTAssetMgr@@A @0x74a588 + the +0x10080 .data shift; usimmgr's
+  "gScoreAppMgr" name for 0x75a608 should be reconciled — REPORTED, not edited there).
+  GetWindow = TAssetMgr slot 10 (uassetmgr's pinned 0x4c9100).
+- **MakeNewTownDialog** (char(short)): GetWindow(0x3b9), nil 0xe6; gold=FindSubView('GOLD'),
+  nil 0xea; **gold->V116(id)** — a ONE-ARG virtual at +0x1d0 on the 'GOLD' subview — the
+  'GOLD' class is NOT TWindow (TWindow's slot 116 = Show(char,char), ret 8, verified from
+  its pinned vtable 0x6f4d20 slot 116 → 0x4a21c0): it is umpv's **TTCPIPDialog** domain,
+  whose slot 116 takes one long. Declared via a TSlots116-derived stand-in. Then
+  **Center(1,1,1)** (slot 114 — the missed-call probe lesson below), GetTopLeftFor, Locate,
+  SetModality, PoseModally → compared to 0x636e636c ('cncl'), returned as char (setne).
+- **MakeEngineeringDialog** (unsigned long(short); the mangle is UAE**K**F — the map says K
+  and the first probe's UAEJF long-return was a mangle mismatch caught by the symbol check):
+  GetWindow(0x1c20), nil 0x113, FindSubView('GOLD') (NO nil check here), V116(id),
+  GetTopLeftFor, Locate, SetModality, gMgr76070c->V46(0x438,-1,1,1) (slot 46, the
+  0x76070c manager's dialog-open notification), PoseModally → result, V46(0x439,-1,1,1),
+  Close, Free, return result.
+- **DoMPlayerDialog**: two CStr255 locals constructed FROM gEmptyString (the out-of-line
+  const-char* ctor — uambit's block, unchanged); gSimMgr (0x75a5b8) GetString(0xdd3,0x3d,a)
+  and (0xdd3,0x3e,b) (slot 33 = 0x84, umpv's const model); ModalMessage(a,b,2) (uvmg's
+  exact 0x670410 member — the two by-value formals push-allocated with EH saves, callee
+  destroys); on != 0: ((TAppDirect *)gGameApplication)->Func493520() (0x493520) and
+  Func6844a0(1,"mplaynow.exe","mplaynow.exe",0) (cdecl, caller pops 0x10). SEH states
+  -1→0→1→(2)→1→0→-1 reproduced from source. EXACT first probe.
+- **MakeGarrisonWindow**: GetWindow(0xdac), nils 0x261/0x263; 'page' =
+  TGarrisonView (StuffValues(short), uarmyviews' exact 0x4c3050 — the formal
+  enregistered in ebp and pushed from it); the point from
+  *(TView**)((char*)gPtr75a60c+4)'s location_ +0x1a on y; Locate; oldCache=gSub766088;
+  **(gSub766088 = (TSrusView *)FindSubView('srus'))->V131(0x2b6b,0x2b6c)** — the
+  assignment-expression receiver is what makes VC5 store the global from eax and call via
+  eax (a named-local spelling made VC5 keep s in edi and misorder the store); V114(1,0) via
+  the global reload; TextStyle + Func657fd0(style,0,0x10,0x2b6b,gShort75bcd4) (the four
+  byte-store zeros = the RGBColor default ctor, uvmg's proven idiom); 'titl' =
+  TTitleSub (TView-derived stand-in: V110(TextStyle&,long) at 110, V114 at 114, V116 at
+  116, TView's own GetFrame at 76); V116(0xde2,0xb,0); V110(style,0); V114(1,0);
+  GetFrame(rect); CRect copy = rect (the 4-mov struct copy); ::CopyRect(&moved,&copy);
+  window->InvalidateRect(&moved,1) (TView's non-virtual 0x49fbf0 member);
+  SetModality(1); SetDialogItems('okay','okay') (slot 106, +0x1a8); PoseModally
+  (discarded); Close; gSub766088 = oldCache (unconditional); Free; then the epilogue
+  mgr = (TArmyRosterMgr *)f130_ (TViewMgr+0x130); mgr->rosters_[mgr->count_]->Show(id)
+  — slot 117 (+0x1d4), the index movsx'd from the short at +0x9a, the array at +0xb4.
+- **ShowAskIPDialog** (char(CStr255&,CStr255&)): b = gEmptyString (temp + CString::operator=
+  + temp dtor); GetWindow(0x5e8), nil 0x574; gold=TTCPIPDialog ('GOLD'); gold->StuffValues(a)
+  (umpv's exact 0x596ed0, by-value CStr255 formal — the copy-ctor dance with &a
+  enregistered in ebp); Center(1,1,1); SetModality(1); eman=FindSubView('eman') (TEmanSub);
+  window->Open() (slot 40); window->SetWindowTarget(eman) (slot 113, +0x1c4);
+  eman->V119(0, a.GetLength(), 1) — the length via the CString header read [data-8]
+  (MFC GetLength inline) ✓; PoseModally→edi; == 0x6f6b6179 ('okay'): gold->ExtractStuff(a,b)
+  (0x596fb0) + Func67e560(b,a) (the IP parse, 0x67e560, cdecl); Close; Free;
+  return result=='okay' (sete).
+- **MakeNavyRosterDialog** (TNavyRoster*(TTaskForce*)): roster=0; tf==0 → return 0;
+  gOcean (0x75ccac, uocean's TOcean) GetPortZone(tf->id_) == tf->home_ (the 16-bit id
+  load + whole-slot push, the corpus short-formal form; GetPortZone called DIRECTLY —
+  non-virtual despite QBE, matching uocean's exact member). Branch A (equal; window 0xdab,
+  nils 0x14d/0x14e): 'page'→superview_=home; oldCache=gSub766088; the srus
+  assignment-expression V131 + V114(1,flag-zero-via-ebp); page->Free();
+  **roster = new TNavyRoster** (the plain new-expression is what produces the target's
+  SEH frame + the ctor-throw cleanup state machine; the Func6a73a5-helper spelling emits
+  NO SEH and misses ~50 bytes); location{0xc,0x55}/extent{0x22b,0x1a4};
+  roster->Setup(home,location,extent) (0x5b2f30, ret 0xc); roster->V112(tf) (slot 112,
+  +0x1c0). Branch B (else; window 0x2506, nils 0x171/0x172): roster = (TNavyRoster *)page;
+  the same srus dance with V114(1,0) literal; Func657fd0; 'titl' V116(0xde2,0xc,0),
+  V110(style,0), V114(1,0), GetFrame; CRect copy; CopyRect; InvalidateRect;
+  AddInfoBar(CStr255(gEmptyString), page, 0) and (..., home, 0) (0x658d30, cdecl, by-value
+  CStr255 first, caller EH-saves the temp). Common tail: the gPtr75a60c point, Locate,
+  SetDialogItems('okay','okay'), PoseModally, Close, if (oldCache) gSub766088 = oldCache,
+  Free; return roster (eax=ebp).
+
+### Field/global knowledge added (beyond the consumer view)
+
+- 0x75a608 = gAssetMgr (calibrated: gSimMgr 0x74a538→0x75a5b8, gViewMgr 0x74a5e8→0x75a668,
+  gAssetMgr 0x74a588→0x75a608, one +0x10080 shift).
+- NEW globals named: gSub766088 (the 'srus' subview cache, BSS), gShort75bcd4 (the roster
+  font number), gPtr75a60c (→ {+4: the main view, location_ at 0x24/0x28}), gOcean
+  (0x75ccac), gMgr76070c (the dialog-sound notifier, slot 46).
+- The two __FILE__/mplaynow.exe string rows arrived with this round's members and are
+  exact: ??_C@_0CD@FCLD@... @0x753580 35/35, ??_C@_0N@DKIN@mplaynow.exe @0x7535ac 13/13.
+- REPORTED (not edited in other modules): usimmgr's 0x75a608 naming; TWindow slot 116 is
+  Show(char,char) (ret 8, vtable 0x6f4d20 → 0x4a21c0) — the 1-arg +0x1d0 calls in this TU
+  belong to non-TWindow classes.
+
+### Before → after (the three numbers)
+
+- BEFORE: 6 code members measured, 6 exact; 3 data rows; object 6,818 bytes.
+- AFTER: 13 code members measured, **11 exact outside relocations** (+5: DemoQuitWindow,
+  MakeNewTownDialog, MakeEngineeringDialog, DoMPlayerDialog, MakeGarrisonWindow), 2 open;
+  5 data rows (all equal; the two new strings raw exact); object 15,783 bytes
+  (+8,965). bytes_compared 2,404 code / 81 data; code bytes_equal 1,404; code
+  relocation_bytes 608. Exact count 6 → **11**; nothing regressed; no currently-exact
+  member changed bytes (the round-1 six re-verified equal).
+
+### The two walls (recorded, not ground further this round)
+
+1. **ShowAskIPDialog** — the target allocates the `b = gEmptyString` expression temp via
+   `push ecx` immediately after the SEH setup and BEFORE the register saves; every source
+   spelling tried (implicit conversion temp, explicit CStr255 temp, out-of-line
+   CStr255::operator=, scoped named local) allocates it in the frame block (`sub esp,8`),
+   shifting the function by 3 bytes (29/302 equal, all diffs are the shift). The body
+   shape (ctor/op=/dtor order, state stores, StuffValues dance, register roles) matches.
+   Next lead: find a corpus function whose FIRST statement temp is push-allocated and
+   read its source shape.
+2. **MakeNavyRosterDialog** — structure fully decoded (both branches + common tail); the
+   length matches exactly (960 = 960) with the SEH frame reproduced via the
+   new-expression; the residual (727 diffs, first at 0x0e) is register-level: the target
+   hoists the tf formal load into `eax` between the SEH pushes and `mov fs:0`, pushes
+   ebx/esi/edi/ebp lazily at the first call, folds the V114 zero argument from the
+   roster register in branch A only, spills oldCache to [E-0x54] in branch B and reloads
+   it at 0x676b66, and evaluates the GetPortZone compare with home in esi across the call.
+   Next lead: drive the formal enregistration with an earlier first use of tf in source
+   order.
+
+### Staging (repeated-clobber fix)
+
+The shared D:\Epsilon\Cross staging raced with the live UAssetMgr lane's compile.sh
+(staged decls.h was overwritten mid-round — the first three probe failures were that).
+compile.sh/build.sh now stage to D:\Epsilon\Cross\uvmgmore\ (private), and the unit's
+error paths pass the UVMG_FILE define (uvmg's proven spell-your-own-file pattern):
+#define UVMG_FILE "D:\\Epsilon\\Cross\\UViewMgr.more.cpp" — byte-identical to the
+target's ??_C@_0CD@FCLD@ row (35/35 exact).
+
+### Evidence, builds, drift
+
+- Builds: uvmm-a2 / uvmm-b2 (build.sh, /O2 /Ob2, the canonical flags verified in
+  compile.sh); objects 15,783 bytes each, differing in exactly 1 byte (COFF timestamp @4);
+  sans-timestamp sha256 both 7a02455295853af07c8c…. Copied into build-a/ build-b/.
+- Source digests: UViewMgr.more.cpp 4919dc58de37b984…, decls.h 0dbcd9f89598ff83…, both
+  verified before/after every build; snapshots in /tmp/opencode/uvmgmore/snap-1-round1-final
+  and snap-2-round2-final (md5s recorded).
+- Evidence regenerated: uvmm-{a,b}.json + uvmm-{a,b}-public.json +
+  reports-uvmm-{a,b}/ (18 reports each) + input_audit_uvmm_{private,public}.json —
+  0 byte arrays, 0 hex literals, 0 inline asm, 0 bytes found in reference (pure C++).
+- Drift: hunt_drift.py drift-t1 and drift-t2 — **OK** twice (throwaway tags; canonical
+  dirs untouched).
+- Probe history this round: uvmm-r2-probe1..9 (staging races, mangle fix UAEJF→UAEKF,
+  V116 long→short, the missed Center(1,1,1), the garrison assignment-expression
+  receiver, the NavyRoster new-expression). Scratch: /tmp/opencode/uvmgmore/.
+
+### Continuation (round 3 surface)
+
+13 code members of this unit remain unimplemented (not in members.json yet):
+MakeSuperNavyRoster (~0x676ce0), MakeSuperArmyRoster (0x6773b0), MakeSuperCivRoster
+(0x6777a0), MakeDevelopmentRoster (0x677b90), MakePlanetSeedDialog (0x677f40, const,
+7 formals), MakeSuperPlanetSeedDialog (0x678560, const), MakeCivInfoWindow (~0x6786d0),
+MakeArmyInfoWindow (~0x6787c0), MakeCheaterDialog (~0x6788b0), MakeMissionSnooperDialog
+(~0x6788d0, static), ShowQueryWindow (0x678930 or 0x678990 — disambiguate by the BSS
+zero run 0x766910..0x76691c), PostModalMessage (~0x678c30 — its tail at 0x678c32
+shows SetDialogItems('cncl','cncl') + PoseModally + Close + Free), ConfirmQuit
+(~0x678e30 — after ShowAskIPDialog's real end 0x678e13, NOT 0x678d10). The two open
+members above should be re-attempted with their documented leads.
+
+## Round 3 (2027-01-02, the walls re-attempted + the first continuation member)
+
+Scope: the two walled opens' documented leads, then the continuation map. One new member
+decoded on paper, semantic-audited, implemented and measured (MakeArmyInfoWindow); the
+NavyRoster wall moved substantially; the ShowAskIP wall confirmed with its root cause
+identified from three corpus precedents. No currently-exact member changed bytes.
+
+### The MakeNavyRosterDialog lead WORKED (41/768 → 130/768)
+
+The lead ("drive the formal enregistration with an earlier first use of tf") was right in
+spirit: the target evaluates `tf->home_` BEFORE the GetPortZone call (esi holds it across
+the call, `cmp esi,eax` after). Spelling it as a named local —
+
+    TPortZone *home = tf->home_;
+    if (gOcean->GetPortZone(tf->id_) == home) {
+
+— triggered the whole early shape: `mov eax,fs:0` hoisted above the SEH pushes (proven
+corpus style: resourcemgr's exact GetString does the same), `mov eax,[esp+0x10]` loading tf
+between the SEH pushes and `mov fs:0,esp`, the 16-bit `mov ax,[eax+0x1c]` id load with the
+whole-slot push, esi = home across the call. **The first 27 bytes of the function are now
+exact** (first_difference 0x0e → 0x1b); equal unmasked 41 → 130. The inlined
+`roster->Setup(page->superview_, …)` spelling measured WORSE (80/768) — the named
+`homeView` local for branch A's superview is what the target has (its ebp). Residual (wall,
+updated): built frame `sub esp,0x50` vs target `sub esp,0x48` (8 bytes), roster enregistered
+in edi/zeroed `xor edi,edi` vs the target's `push ebp; xor ebp,ebp` (roster lives in ebp for
+the whole function, `mov eax,ebp` at the return), and the edi/esi save interleave (target
+pushes edi AND esi before the home load; ours only esi). Three probe tags: uvmm-r3-nr1
+(130/768, the keeper), uvmm-r3-nr2 (80/768, reverted).
+
+### ShowAskIPDialog wall CONFIRMED, root cause identified (29/302, unchanged)
+
+Two new probes: the reference-alias spelling (`CStr255 &rb = b; rb = gEmptyString;`,
+27/302 — worse) and the plain implicit `b = gEmptyString;` (27/302 — but NOTE: it fixes the
+address materialization, emitting the target's fresh `lea eax,[esp+0x10]; push eax` where
+the `.operator=` spelling reuses the ctor's returned eax; the `.operator=` form stays best
+overall at 29/302). The `.operator=` spelling is retained. Corpus forensics gathered this
+round (for the next lane):
+
+- resourcemgr's EXACT GetString (`text = gEmptyString`, text a CStr255& formal) constructs
+  the conversion temp **in a dead incoming formal slot** (strListID, dead after the id math)
+  — VC5 borrows dead caller-stack space before anything else;
+- uvmg's EXACT ShowOfferDesk (`text = gEmptyString`, text a local) frame-allocates the temp
+  and **re-derives its address with a fresh lea** — no eax reuse;
+- our EXACT DoIt push-allocates its by-value arg temp (`push ecx` at entry, no SEH);
+- our EXACT DoMPlayerDialog push-allocates by-value arg temps even under SEH.
+
+All four ShowAskIP deltas (frame block `sub esp,8` vs `push ecx`; eax-reuse vs fresh lea;
+cell-store order in the StuffValues dance; the ebx/ebp role swap) are downstream of ONE
+VC5 temp-placement choice that no honest spelling reached in 6 probes across two rounds.
+The image contains 9 OTHER functions with the exact `push ecx`-after-SEH prologue (0x4a03c0,
+0x4a99e0, 0x4dec50, 0x58fa90, 0x5a07b0, 0x5f0400, 0x606650, 0x64b9b0, 0x64c450 — other TUs,
+undecoded) — a future lane could find one whose source shape is known. Probe tags:
+uvmm-r3-p1 (alias), uvmm-r3-p2 (implicit).
+
+### MakeArmyInfoWindow — decoded in full, implemented, 211/228 (NEW member)
+
+`?MakeArmyInfoWindow@TViewMgr@@QAEDFPAJ@Z` @0x678990, 252 bytes, non-virtual
+char(short id, long *list) — the map pinned this address as ShowQueryWindow; the ±drift is
+the file-static functions the map (publics only) does not list (see below). Verdict:
+**CLEARED semantics** (audited on paper before building): GetWindow(0xc1c), nil
+MessageBox/Break(0x753580, 0x4ec); SetModality(1); 'GOLD' subview; V118(id, list) (slot 118,
+0x1d8 — two stack args, the short formal read 32-bit wide and pushed raw, the corpus
+short-formal form); GetTopLeftFor (slot 16) + Locate(point, 0) (slot 61); TWO separate
+`if (gold)` blocks — 'okay' and 'cncl' subviews each get `cursorID_` (TView +0x4e, WORD
+store) = 0x425, each guarded by its own nil test of BOTH the subview and gold; PoseModally
+→ Close → Free → `return result == 0x6f6b6179` (sete). Implemented with a TView-derived
+TGoldList stand-in (p105..p117 + V118(short, long*) — never constructed, no vtable
+emitted). Measured 211/228 unmasked (24 masked), first_difference 0xea,
+**built_stripped 252 vs target_stripped 251**. The open residue is exactly the epilogue:
+the target ends `cmp edi,'okay'; pop edi; pop esi; pop ebx; sete al; add esp,8; ret 8`
+with NO `xor eax,eax`, our build emits the xor (2 bytes) and pops ebx after sete. Four
+return spellings probed (plain return / char local / bool local / ternary — uvmm-r3-aiw4..7,
+all 211/228): VC5 always zero-extends the comparison result. The no-xor shape is shared by
+the neighbouring function's tail at 0x678894 (image-wide byte search found exactly these
+two no-xor instances vs ShowAskIPDialog's xor-present form at 0x678dfc, which is our exact
+member) — the source spelling that produces it remains unreached; next lead: MakeCivInfoWindow's
+body (0x6786d0 region) shares the shape, decode it from its `if (result == 'okay')` branch
+at 0x6786d5 and read its return statement's context.
+
+### Continuation decode notes (round-4 surface)
+
+- **The ±drift explained**: the four tiny BSS zeroers + a `ret 4` stub are file-static
+  functions between the map's publics: 0x6788f0 (13 B: zeroes 0x766908/0x76690c — the
+  gStr766908 pair), 0x678910 (13 B: 0x766938/3c), 0x678930 (23 B: the query-state longs
+  0x766910/14/18/1c — Round 1's xref note), 0x678960 (23 B: 0x766928..34), 0x678ad0
+  (`ret 0x4`, 3 B). Not in members.json: no map names exist for statics.
+- **MakeSuperNavyRoster** (@0x676ce0, `QAEXXZ` void()): allocates a DIFFERENT class than
+  MakeNavyRosterDialog — Func6a73a5(0x90) + ctor ILT 0x407590 + vptr store 0x708a00, whose
+  slot 112 [edx+0x1c0] takes THREE args (superview, &location{0xc,0x55}, &extent{0x22b,0x1a4})
+  — vs TNavyRoster (0xd4 bytes, ctor ILT 0x407658) whose slot 112 is V112(tf), one arg, and
+  whose Setup is called directly at 0x5b2f30. The super-roster then stores 'page' at
+  [ebp+0x1c], runs TWO AddInfoBar(CStr255(gEmptyString), view, 0) dances (edi = the page's
+  superview first, ebp = the roster second), then the common tail (gPtr75a60c point, Locate,
+  gSub766088 save, 'srus' V131(0x2b6b,0x2b6c) + V114(1,0), Func657fd0(style,0,0x10,0x2b6b,
+  gShort75bcd4), 'titl' V116(0xde2,0xc,0)/V110/V114/GetFrame/CopyRect/InvalidateRect…).
+  MakeSuperArmyRoster is at 0x6773d0 (not the map's 0x6773b0 — int3 padding), window 0xdac,
+  Break lines 0x2b0/0x2b1; the family continues at 0x6777d0/0x677bd0 (all QAEXXZ).
+- The earlier-build map offsets for this TU (line 7634–7648 of map_symbols_private.jsonl):
+  SuperNavy 2516880, SuperArmy 2518608, SuperCiv 2519616, Development 2520624,
+  PlanetSeed 2521568 (`QBEKPBDAAVCStr255@@00HDD@Z`), SuperPlanetSeed 2523136
+  (`QBEKAAVCStr255@@@Z`), CivInfo 2523504 (`QAEDPAVTCivUnit@@@Z`), ArmyInfo 2523744
+  (`QAEDFPAJ@Z`), Cheater 2523984 (`QAEXW4CheaterType@@@Z`), MissionSnooper 2524016
+  (`SAXXZ` static), ShowQueryWindow 2524208 (`QAEXXZ` — void(); 0x678990 is NOT it, it is
+  ArmyInfo; re-pin ShowQueryWindow by xref — candidate 0x678aa0..0x678c30), PostModal 2524880,
+  ConfirmQuit 2525104.
+
+### Before → after (the three numbers)
+
+- BEFORE (round 2): 13 code members measured, 11 exact outside relocations, 2 open; 5 data
+  rows; object 15,783 bytes; code bytes_compared 2,404 / bytes_equal 1,404.
+- AFTER (round 3): 14 code members measured, **11 exact outside relocations** (nothing
+  regressed; the round-1/2 eleven re-verified equal), 3 open — ShowAskIPDialog 29/302
+  (wall confirmed), MakeNavyRosterDialog **130/768** (was 41), MakeArmyInfoWindow 211/228
+  (new); 5 data rows all equal; object **16,320 bytes** (+537); code bytes_compared 2,632 /
+  bytes_equal 1,704; data 81/81 equal, 60 relocation bytes. Member lengths (built_stripped
+  vs target_stripped): ArmyInfo 252/251, NavyRoster 929/951 (length column unchanged:
+  built_length_available 952 = 952), ShowAskIP 358/373.
+- Object total 15,783 → 16,320; exact-member count 11 → 11 (the opens' windows improved:
+  NavyRoster +89 equal bytes, ArmyInfo new at 92.5% of unmasked); the NavyRoster first
+  difference moved 0x0e → 0x1b.
+
+### Builds, evidence, drift
+
+- Builds: uvmm-a3 / uvmm-b3 (build.sh, /O2 /Ob2 verified — the eleven exact members'
+  bytes are themselves the flag proof); objects 16,320 bytes each, differing in exactly
+  1 byte (COFF timestamp @4); sans-timestamp sha256 both d0928fb2e9edbb21…; copied into
+  build-a/ build-b/.
+- Source digests (before AND after every build, unchanged through the close-out):
+  UViewMgr.more.cpp 1c9c9412976e3970…, decls.h 9d674f3d2a88ce…, host.cpp a7bb5ab493caf4….
+- Snapshots: snap-0-round2-final, snap-1-before-probe1, snap-2-round3-final (md5s recorded
+  in /tmp/opencode/uvmgmore/).
+- Evidence regenerated per build.sh: uvmm-{a,b}.json + uvmm-{a,b}-public.json +
+  reports-uvmm-{a,b}/ (19 reports each) + input_audit_uvmm_{private,public}.json —
+  0 byte arrays, 0 hex literals, 0 inline asm, 0 bytes found in reference (pure C++).
+- Drift: hunt_drift.py drift-r3-t1 and drift-r3-t2 — **OK** twice (throwaway tags; the
+  canonical -a/-b dirs were only ever written by cp from the uvmm-a3/uvmm-b3 build tags).
+- Probe history this round: uvmm-r3-base, -p1, -p2, -nr1, -nr2, -aiw1..7 (14 builds).
