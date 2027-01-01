@@ -329,3 +329,325 @@ round-1 wall shapes).
 4. CopyPalette 0x4866d0 (50 B), CreateSection 0x486570 (65 B), MakePalette 0x486600 (82 B)
    are now xref-pinned and small — good next-lane targets; DrawTransparent→CDibSection16
    dtor (~0x486530) still needs its own xref pass.
+
+## Round 3
+
+Scope executed: the CopyToMapFile frame-schedule residual, then the next seven members after
+UsePalette in address order (the const Draw pair, DrawThyself, the 8-int Draw, CreateSection,
+MakePalette, CopyPalette), all decoded paper-first and byte-verified. Ten build tags
+(cdib-r3-a0..a2, b0..b4, canonical cdib-a/cdib-b).
+
+### CopyToMapFile: 24/400 → 273/400 (the frame wall was a SOURCE-SHAPE fact, not scheduling)
+
+The Round-2 continuation notes guessed "declare offBits/total as locals in THAT order" — the
+frame map says the opposite. The target's `sub 0x1c` fits exactly hFile@F-0x1C + hMap@F-0x18 +
+view@F-0x14 + header@F-0x10 (4+4+4+16); there are NO size locals. The sizes are inline
+expressions evaluated per use, and VC5's total (`lea edx,[eax+ecx*1+0x36]`) is computed before
+offBits (`add eax,0x36`), so bfSize's expression precedes bfOffBits's. The deferred header
+stores flush at the CreateFile call in statement order, and the statement order that
+reproduces the target's flush ('BM' → bfSize → rsv2-slot → rsv1-slot, with the offBits store
+forced early by the name-load into eax) is:
+
+    header.bfType = 0x4D42;
+    header.bfSize = 54 + numColors_ * 4 + spare20_;
+    header.bfOffBits = 54 + numColors_ * 4;
+    header.bfReserved2 = 0;
+    header.bfReserved1 = 0;
+
+(rsv2 BEFORE rsv1 — byte-driven; semantically identical.) The three memcpy destinations are
+plain, and the third destination is a pointer local (`unsigned char *newbits = view + 54 +
+4n`) that VC5 spills into the dead `name` param slot across the rep movs and reloads for
+`bits_ = newbits` — the target's [F+0x4] round-trip explained without exotic casts. Frame,
+all four copies, all five calls, and the tail store order now match; the +1 linked byte
+(432 vs 431) is the same inlined-ComputeMetrics bitcount-load idiom the ctors carry
+(`xor eax,eax; mov ax,[ebp+0xe]` + `mov ecx,eax` vs `xor ecx,ecx; mov cx,...`). Verdict:
+re-CLEARED (semantics unchanged from Round 2's audit; only spellings moved).
+
+### Seven new members, all EXACT (pins corrected — the Round-2 "xref pins" were gap guesses)
+
+| member | entry | size (built/target) | verdict |
+|---|---|---|---|
+| ?Draw(CDC*,CPoint,CSize) const | 0x485fc0 | 89/89 | **EXACT** 86/86 |
+| ?Draw(CPoint,CDC*,CPoint,CSize) const | 0x486040 | 81/81 | **EXACT** 78/78 |
+| ?DrawThyself(CDC*,const CPoint&) const | 0x4860c0 | 100/100 | **EXACT** 97/97 |
+| ?Draw(CDC*,int×8) | 0x486150 | 75/75 | **EXACT** 72/72 |
+| ?CreateSection(CDC*) | 0x486640 | 42/42 | **EXACT** 42/42 |
+| ?MakePalette() | 0x4866d0 | 145/145 | **EXACT** 129/129 |
+| ?CopyPalette() const | 0x4867a0 | 157/157 | **EXACT** 133/133 |
+
+⚠ **The Round-2 pins "CreateSection 0x486570 (65 B), MakePalette 0x486600 (82 B),
+CopyPalette 0x4866d0 (50 B)" are WRONG.** 0x486570..0x4865ff is pure int3 filler (no
+function); the real layout, re-pinned by content + this round's ILT xrefs: CreateSection
+0x486640 (42 B), MakePalette 0x4866d0 (145 B), CopyPalette 0x4867a0 (157 B), then an int3
+gap, then from 0x486870 the MFC inline COMDATs (??_GCPalette/??1CPalette/CGdiObject family
+per the map order; first one begins `push esi; mov esi,ecx; call ILT`). The ILT thunks:
+0x406fcd→0x485fc0, 0x409a52→0x486040, 0x408d55→0x4860c0, 0x407b3f→0x486150, 0x40a808→
+0x4861c0, 0x404052→0x486640, 0x407473→0x486600, 0x40a137→0x4866d0.
+
+⚠ **The attach members call MakePalette, not CopyPalette.** The ILT at the tail of
+AttachMapFile/AttachMemory/CopyToMapFile resolves to 0x4866d0, which stores
+`CreatePalette(...)` into [this+0x34] — non-const, therefore MakePalette (QAEHXZ, returns 1);
+CopyPalette is the const member at 0x4867a0 that builds a `new CPalette` (inlined ctor:
+vtable ??_7CPalette=0x6f07c8, m_hObject=0) and returns `Attach(CreatePalette(pl))`. Round 2's
+"CopyPalette() (result discarded)" labels are corrected in the source; the three call sites
+now spell MakePalette().
+
+### Semantic audits (all CLEARED on paper, then byte-verified)
+
+- **Draw(CDC*,CPoint,CSize)**: `if (info_ == NULL) return 0; StretchDIBits(
+  dc->GetSafeHdc(), point.x, point.y, size.cx, size.cy, 0, 0, info_->biWidth,
+  abs-ternary(biHeight), bits_, info_, DIB_RGB_COLORS, SRCCOPY); return 1;` — 13 args pushed
+  strictly right-to-left; StretchDIBits IAT = 0x76bde0; GetSafeHdc INLINED (no hdc local).
+- **Draw(CPoint,CDC*,CPoint,CSize)**: same shape with XSrc/YSrc = point, XDest/YDest =
+  point2, and src rect size = dest rect size (cx,cy twice). NOTE: the mangle
+  `QBEHVCPoint@@PAVCDC@@0VCSize@@` is FOUR params (the `0` back-reference = CPoint);
+  decls.h had three — fixed.
+- **DrawThyself**: biHeight loaded once, abs computed TWICE (edi via neg, re-test, eax via
+  neg — no CSE on the ternary, only on the biHeight/biWidth loads), biWidth once.
+- **Draw(CDC*,int×8)**: `return StretchDIBits(hdc, a1..a8, bits_, info_, 0, SRCCOPY);` —
+  pass-through, returns the call's eax; NO info_ null check (unlike the const Draws).
+- **CreateSection**: `if (!info_ || bits_) return NULL; hdc = dc ? dc->GetSafeHdc() :
+  CreateCompatibleDC(NULL); bitmap_ = CreateDIBSection(hdc, info_, DIB_RGB_COLORS,
+  (void**)&bits_, NULL, 0); if (!dc) DeleteDC(hdc); return bitmap_;` — the ppvBits out-param
+  is `&this->bits_` (lea ebp,[esi+0xc]). Imports: CreateCompatibleDC 0x76bdf0,
+  CreateDIBSection 0x76bde8, DeleteDC 0x76bf70.
+- **MakePalette**: `if (numColors_ == 0) return 0; if (spare34_) DeleteObject(spare34_);
+  LOGPALETTE *pl = (LOGPALETTE *)new unsigned char[numColors_*4 + 4]; palVersion=0x300;
+  palNumEntries=numColors_; fill loop; spare34_ = CreatePalette(pl); delete pl; return 1;`
+  spare34_ re-typed HANDLE (it holds an HPALETTE). The RGBQUAD→PALETTEENTRY loop:
+  rgbRed→peRed, rgbGreen→peGreen, rgbBlue→peBlue, peFlags=0.
+- **CopyPalette**: same prefix, then `CPalette *pal = new CPalette;
+  pal->Attach(CreatePalette(pl)); delete pl; return pal;` — when new returns 0 the ctor
+  stores are skipped but Attach is still called with ecx=0 (VC5 emits no guard).
+
+### New mechanisms (banked)
+
+1. **The LOGPALETTE fill loop is src-POINTER + dest-INDEX.** `RGBQUAD *rgb = palette_;
+   for (i = 0; i < numColors_; i++) { pl->palPalEntry[i].peRed = rgb->rgbRed; ... rgb++; }`
+   gives VC5's two-IV shape (dest anchor `lea eax,[ebp+5]` = &palPalEntry[0].peGreen with
+   stores [eax-1],[eax],[eax+1],[eax+2]; src anchor ecx with the +4 bump after the FIRST
+   load; counter esi reloaded against [this+0x24] every iteration). Pointer-on-both-sides
+   anchors at +4 (wrong), index-on-both-sides leaves a scaled recompute (wrong).
+2. **GetSafeHdc is inlined into the call when the target's argument leaves evaluate before
+   dc** (Draw1: abs(biHeight) then dc/hdc; DrawThyself: biHeight+2×abs then dc/hdc) and is a
+   pre-statement local when dc comes first (Draw2, Draw8 — both exact with the local).
+3. **CopyToMapFile header assignment order** (type, size, offBits, rsv2, rsv1) — see above;
+   deferred stores flush in statement order at the call, the forced store flushes when its
+   register is reused (offBits in eax vs the name load).
+4. `new CPalette` inlines to `push 8; call ??2; if (eax) {vtable; m_hObject=0}`.
+
+### Before → after (all three numbers)
+
+| member | round 2 | round 3 | linked length built/target |
+|---|---|---|---|
+| ?CopyToMapFile | 24/400 | **273/400** | 432/431 (+1, metrics idiom) |
+| ?Draw(CDC,CPoint,CSize) | — | **EXACT** | 89/89 |
+| ?Draw(CPoint,CDC,CPoint,CSize) | — | **EXACT** | 81/81 |
+| ?DrawThyself | — | **EXACT** | 100/100 |
+| ?Draw(CDC,int×8) | — | **EXACT** | 75/75 |
+| ?CreateSection | — | **EXACT** | 42/42 |
+| ?MakePalette | — | **EXACT** | 145/145 |
+| ?CopyPalette | — | **EXACT** | 157/157 |
+| 19 previously-exact members | exact | exact, byte-identical (drift OK) | unchanged |
+| Walls: Empty 45/166, GPA 10/113 + 2/110, ctor 254/336, copy-ctor 174/254, AttachMapFile 293/301, AttachMemory 185/193 | unchanged | unchanged | 186/190, 108/112, 108/109, 376/375, 286/285, 352/352, 208/208 |
+
+Object score: **exact_outside_relocations 19/27** (round-2 canonical: 12/20), bytes
+2374/3011 equal; data 21/21 unmasked equal.
+
+### Canonical round
+
+- members.json: 27 code members + 4 data rows (added the 7 new; decls.h fixed: Draw #2 has
+  two CPoints, DrawTransparent has NINE ints, spare34_ is HANDLE, CreateSection carries the
+  (BITMAPINFO*) cast).
+- build-a/CDib.obj md5 b7a5f619b59962c6adca1e3364347d54, build-b
+  afbe44f19a712db994e6a803f7bededc; a/b differ in exactly 1 byte (COFF timestamp, offset 4).
+- Source md5 before AND after both builds: CDib.cpp 81b72676b0ebcdb5874c970cf8e1be7d.
+- Evidence regenerated for a and b: .local/evidence/modules/cdib-{a,b}.json,
+  cdib-{a,b}-public.json, reports-cdib-{a,b}/ (28 per side), input_audit_cdib_{private,
+  public}.json (0 byte arrays, 0 hex literals, 0 number arrays, 0 inline asm; 2 honest
+  string literals = the CDib error texts; host.cpp stand-in bodies recorded as such).
+- Target sha256 re-verified before the evidence runs. Drift: start cdib-r3-drift0 OK,
+  end cdib-r3-drift-end1/end2 OK (throwaway tags; canonical -a/-b untouched by wiping
+  scripts).
+- The host's CopyPalette stand-in was REMOVED (CDib.obj now defines it; the link would
+  duplicate).
+
+### Continuation notes (next lane)
+
+1. **DrawTransparent @0x4861c0 (~864 B, to 0x48651f)** is the big open member in this
+   region. Decode notes: SEH frame (push 0xffffffff, scope-table reloc, fs:0 swap), reads
+   global 0x759890 (an MFC app/state pointer — host will need a stand-in), constructs a
+   client-DC-like object via that global (two ILT calls), CreateCompatibleDC + CreateDIBSection
+   (biSize=0x28, biPlanes=1, biBitCount=0x10 built via `rep stos` + word stores), DeleteObject
+   + DeleteDC paths. The mangle is (CDC*, int×9) — decls.h already corrected. Budget a full
+   lane for it.
+2. **??1CDibSection16 is still unpinned** — it is NOT in 0x485fa0..0x486770 (the 0x486600
+   slot is MakePalette; the map-gap pin was wrong). Find it by xref from wherever
+   CDibSection16 dies (probably among the 0x486870+ MFC COMDATs or past Read).
+3. **0x486600 = MakePalette's neighbor slot**: the function at 0x486600 in the image is
+   NOTHING (int3) — do not re-pin from the round-2 notes. Current verified span:
+   0x486640 CreateSection, 0x4866d0 MakePalette, 0x4867a0 CopyPalette, 0x486870+ MFC
+   inline COMDATs.
+4. **CopyClut / UseClut / InheritPalette / SetSystemPalette / CreateBitmap / Compress** sit
+   between the MFC COMDATs and Read 0x487060 — pin by xref, not gaps (the round-1 warning
+   stands; this round proved again that gap chains lie).
+5. The inlined-ComputeMetrics bitcount idiom (the +1..+2 byte class) now costs
+   CopyToMapFile +1, ctor +1, copy-ctor +1, AttachMapFile/AttachMemory −8 windows; the
+   GetPixelAddress allocation wall is unchanged. Both are recorded walls.
+
+## Round 4
+
+Scope executed: (1) the two 8-byte residuals (AttachMemory 185/193, AttachMapFile 293/301)
+mapped byte-level and probed — wall confirmed, three probes, no byte moved; (2) the next
+address chunk after CopyPalette enumerated and six members decoded paper-first and spelled —
+all six EXACT on the first byte iteration (probe tags cdib-r4-a1..a4; canonical cdib-a/cdib-b).
+
+### The two 8-byte residuals: mapped, probed, walled (scheduling-class)
+
+Byte-level map (linked build-a vs pinned target, artifact bytes excluded). In both members
+the ONLY non-link bytes that differ are the three instructions of the inlined ComputeMetrics
+rowBits multiply — the same idiom class recorded in round 2, now mapped to the byte:
+
+    OURS (both attach members)          TARGET (both attach members)
+    mov cx,[eax+0xe]   66 8b 48 0e      mov ecx,[eax+4]    8b 48 04
+    mov edx,ecx        8b d1            xor edx,edx        33 d2
+    mov ecx,[eax+4]    8b 48 04         mov dx,[eax+0xe]   66 8b 50 0e
+    imul ecx,edx       0f af ca         imul ecx,edx       0f af ca
+
+Identical 9 bytes, identical register assignment (ecx = biWidth = imul destination, because
+rowBits must be in ecx for `test cl,0x1f`), identical operand order — only the evaluation
+order and the zero-extension route differ. The remaining diffs in the linked image are pure
+link-layout artifacts (IAT addresses, string addresses, jump-table bases, ILT calls); the
+object compare's 8 unmasked bytes are exactly this idiom.
+
+The mechanism: our scheduler keeps the zero-extension tracking fact ("ecx holds a
+zero-extended small value") across ComputePaletteSize's inlined switch indirect jump, so
+`mov cx,[+0xe]` (3 bytes, no xor) + a 2-byte copy is available and it takes the source-order
+schedule (9 bytes). The target loses that fact at the jump and the xor-route is then cheaper
+for bitcount-first (10 > 9), so it schedules width-first (9 bytes). A genuine tie under
+tracking; our compiler breaks the tie toward the statement, the target toward the reversed
+route.
+
+Probes (one at a time, object windows read after each):
+1. Operand swap in ComputeMetrics (`biWidth * biBitCount`) — NO byte changed anywhere
+   (bytes_equal 2374 unchanged; standalone ComputeMetrics still 67/67). VC5 canonicalizes
+   commutative multiply operands before scheduling.
+2. Declarations-at-top (`unsigned rowBits; unsigned stride;`) — NO byte changed. The
+   round-2 banked probe is exhausted: /O2 normalizes declaration position.
+3. Routing the ComputePaletteSize argument through a local (`int bitcount =
+   info_->biBitCount;` in AttachMemory) — NO byte changed; the local folds completely.
+
+⇒ WALL (recorded): the inlined-metrics rowBits schedule in the two attach members. It is a
+scheduler tie-break unreachable from source spelling; the standalone ComputeMetrics (67/67
+exact), the ctor/copy-ctor/CopyToMapFile contexts and both attach members' everything-else
+are byte-pinned around it. Do not re-attempt without new scheduling-class knowledge.
+
+### The next chunk: 0x486870..0x486c40 pinned, six members decoded (all EXACT)
+
+Enumeration after CopyPalette (0x4867a0+157 = 0x48683d): int3 0x486840..0x486870, then
+functions with clean int3 boundaries; ILT xrefs prove the two scalers (0x405ecf → 0x4868a0,
+0x408a6c → 0x486940):
+
+| member | entry | size (target) | verdict |
+|---|---|---|---|
+| ??_GCPalette@@UAEPAXI@Z (also ??_E) | 0x486870 | 32 | **EXACT** 24/24 |
+| ??1CPalette@@UAE@XZ | 0x4868a0 | 80 | **EXACT** 52/52 |
+| ??_GCGdiObject@@UAEPAXI@Z (also ??_E) | 0x486910 | 32 | **EXACT** 24/24 |
+| ??1CGdiObject@@UAE@XZ | 0x486940 | 80 | **EXACT** 52/52 |
+| ?CopyClut@CDib@@QBEPAUtagLOGPALETTE@@XZ | 0x4869b0 | 112 | **EXACT** 108/108 |
+| ?UseClut@CDib@@QAEXPAUtagLOGPALETTE@@@Z | 0x486a40 | 80 | **EXACT** 80/80 (also linked-exact, 64/64 stripped) |
+
+These four MFC inline COMDATs arrived in our object with round 3's CopyPalette (the `new
+CPalette` references the CPalette ctor/vtable/EH-cleanup family) — they only needed their
+target pins and a members.json row; the compiled bodies were already byte-right.
+
+Decode notes (all audited on paper, then byte-verified):
+
+- **The scalers** (`??_G*`): `push esi; mov esi,ecx; call ??1X; test byte[esp+8],1; je +9;
+  push esi; call ??3@YAXPAX@Z (operator delete); add esp,4; mov eax,esi; pop esi; ret 4` —
+  the standard VC5 deleting-scalar shape; 24 unmasked bytes each.
+- **The dtors** (both share ONE collapsed body, differing only in the EH scope-table
+  address): /GX frame (push −1, scope-table reloc, fs:0 swap) + a this-box for the cleanup
+  handler, then `mov [esi],??_7CGdiObject; state=0; call CGdiObject::DeleteObject;
+  mov ecx,[esp+8]; mov [esi],??_7CObject; restore fs:0`. **New anchor: ??_7CGdiObject@@6B@ =
+  0x718d84** (proven: its slot 0 is `mov eax,0x718a18; ret` and the record at 0x718a18 reads
+  {name 'CGdiObject', size 8, schema 0xFFFF = DECLARE_DYNAMIC, base 0x7187b8 = classCObject}).
+  **New anchor: CGdiObject::DeleteObject = 0x6b5f32** (proven: `cmp [ecx+4],0` reads
+  m_hObject at +4, dead-path `xor eax,eax; ret`, live path funnels into the only indirect
+  `call [0x76bdf8]`-shaped DeleteObject IAT in the image — 0x76bdf8 known since round 1;
+  58 direct callers, the first two being these dtors).. VC5 collapses the CPalette vtable
+  store in ??1CPalette (dead store — no virtual dispatch reads it), so both dtors store only
+  ??_7CGdiObject and restore ??_7CObject; OUR object collapses identically (verified before
+  pinning the members).
+- **CopyClut** = CopyPalette minus the CPalette wrapper: `if (numColors_ == 0) return NULL;
+  LOGPALETTE *pl = (LOGPALETTE *)new unsigned char[numColors_*4 + 4]; palVersion = 0x300;
+  palNumEntries = numColors_;` + the banked MakePalette fill loop (src pointer + dest anchor
+  lea [reg+5], stores [c−1]=peRed←[edx+2], bump edx first, [c]=peGreen, [c+1]=peBlue,
+  [c+2]=peFlags=0 via the zeroed ebx) — then `return pl;` (NOT deleted; the caller owns it).
+  The allocation is `lea eax,[eax*4+4]` — one scaled lea for numColors_*4+4. 108/108
+  unmasked; the 3 linked diffs are the operator-new rel32.
+- **UseClut** = the reverse fill, all FOUR bytes:
+  `RGBQUAD *rgb = palette_; for (int i = 0; i < numColors_; i++) { rgb->rgbRed =
+  clut->palPalEntry[i].peRed; rgb->rgbGreen = ...peGreen; rgb->rgbBlue = ...peBlue;
+  rgb->rgbReserved = ...peFlags; rgb++; }` — guard is the signed `test numColors_; jle`
+  (palette_ hoisted above it), dest anchor eax = rgb stepping +4, src anchor edx = clut+5
+  with the +4 bump after the FIRST load, counter esi reloaded against [edi+0x24] every
+  iteration — the exact inverse of the banked mechanism. Linked-EXACT (no link-dependent
+  byte in the whole function).
+
+### Pins recorded for the next lane (content + boundaries, not yet decoded)
+
+0x486ab0 InheritPalette (96 B; null-checks its param first; reads the foreign CDibPalette —
+needs that class's layout, owner dibpalette), 0x486b30 SetSystemPalette (160 B; numColors_
+guard then CDC work), 0x486c00 CreateBitmap (64 B; `if (spare20_ == 0) return NULL;` then
+CreateDIBitmap family), 0x486c50 Compress (832 B; opens `mov eax,[0x759470]` — ANOTHER
+app-state global beside gUsePaletteQuiet 0x75946c, host stand-in needed; carries the
+"Driver can't do compression"/"Unable to compress this DIB" literals), 0x487060 Read (SEH
+frame; already pinned round 1). DrawTransparent 0x4861c0 and ??1CDibSection16 remain the
+big open items from round 3's notes.
+
+### Canonical round
+
+- members.json: 33 code members + 4 data rows (added the 6 new; decls.h unchanged —
+  CopyClut/UseClut were already declared).
+- build-a/CDib.obj md5 3cd297c9223de298ba928aae0830b1c5, build-b
+  34b1f80e487192d416f25d7bb2b0fa87; a/b differ in exactly 1 byte (COFF timestamp, offset 4).
+- Source md5 before AND after both builds: CDib.cpp bd6d2867b2102ad4c2326249b27203aa,
+  decls.h 3ceff70ac6e28f9af711228bd3126788, host.cpp 01765ccefa98fd78484235eac4bb2949.
+- Evidence regenerated for a and b: .local/evidence/modules/cdib-{a,b}.json,
+  cdib-{a,b}-public.json, reports-cdib-{a,b}/ (37 per side), input_audit_cdib_{private,
+  public}.json (0 byte arrays, 0 hex literals, 0 number arrays, 0 inline asm; 2 honest
+  string literals = the CDib error texts; host.cpp stand-ins recorded as such).
+- Summary (both sides): 33 functions compared, **exact_outside_relocations 25**, raw_exact 3,
+  missing 0; bytes 2714/3351 equal, relocation_bytes 480; linked 33 compared, 4 exact
+  (GetDimensions, ComputeMetrics, CreateSection, UseClut); data 21/21 unmasked equal.
+- Target sha256 re-verified before the evidence runs. Drift: start cdib-r4-drift0 OK,
+  after the revert cdib-r4-drift-rev1 OK, end cdib-r4-drift-end1/end2 OK (throwaway tags;
+  canonical -a/-b untouched by wiping scripts; the module-local build-a/build-b copies were
+  refreshed from the canonical build BEFORE the end drift — hunt_drift compares against
+  .local/m5/modules/cdib/build-a/, not the /mnt/c build dirs).
+- Built vs target (linked, built_stripped/target_stripped per §5) for the new members:
+  ??_GCPalette 29/29, ??1CPalette 70/70, ??_GCGdiObject 29/29, ??1CGdiObject 70/70,
+  CopyClut 108/108, UseClut 64/64 — all length-exact.
+
+### Before → after
+
+| metric | round 3 | round 4 |
+|---|---|---|
+| exact_outside_relocations | 19/27 | **25/33** |
+| bytes equal / compared | 2374/3011 | **2714/3351** |
+| AttachMemory / AttachMapFile | 185/193, 293/301 | unchanged (wall recorded) |
+| Walls: Empty, GetPixelAddress ×2, ctor, copy-ctor, CopyToMapFile | unchanged | unchanged, byte-identical (drift OK) |
+
+### Continuation notes (next lane)
+
+1. The round-2 continuation note "declarations-at-top" is DEAD (probe 2 above) — remove it
+   from the probe bank for this idiom; the tie-break wall stands as recorded.
+2. CreateBitmap (0x486c00, 64 B) is the cheapest open member: `if (spare20_ == 0) return
+   NULL;` + CreateDIBitmap — decode via the CreateDIBitmap/SelectObject IAT pins first.
+3. Compress needs a host stand-in for the global at 0x759470 before its body can be spelled;
+   identify the global's semantics from the branch that reads it (budget a full lane with
+   Read — the SEH members also bring ??1AFX_EXCEPTION_LINK into the object, matching the
+   earlier-map tail).
+4. InheritPalette is blocked on the foreign CDibPalette layout (dibpalette module, 16/16
+   exact) — coordinate with that module's decls before spelling it here.

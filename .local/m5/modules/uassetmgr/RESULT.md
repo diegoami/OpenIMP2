@@ -233,3 +233,232 @@ listed as members.
    + 3 strings + record + vtable + kRsrcDir + __FILE__). The next census unit after this one,
    by the same ranking, is UMacViewMgr.cpp (TMacViewMgr, 1 record, 32 code publics) or
    MainFrm.cpp (CMainFrame, 1 record, 31).
+
+## Round 2 (2027-01-01)
+
+Scope: the slot-33 open question, the four own virtuals, the remaining .rsrc strings.
+**Nothing new shipped byte-wise beyond round 1** — all four virtuals decoded to complete
+semantics but every byte-exact spelling probe hit a scheduler divergence (below); per the
+round-41 rule the bodies are recorded, not shipped. The shipped source DID change honestly
+(see "Shipped changes"): all 9 round-1 code windows + 6 data rows re-verified exact on the
+rebuilt canonical a/b, and the evidence regenerated.
+
+### 1. The slot-33 question — RESOLVED
+
+`0x75A5B8` is **gSimMgr** (uminister round 14 identified it from its own call sites;
+usimmgr owns TSimMgr). Verified in the pinned image: `??_7TSimMgr@@6B@` @ **0x70E388**
+(136 B = 34 slots); slot 33 (+0x84) holds **0x407ACC** → ILT → `jmp 0x5FB0E0` =
+`?GetString@TSimMgr@@UBEXFFAAVCStr255@@@Z` (29 B; usimmgr members row). So IAssetMgr's
+call is **`gSimMgr->GetString(0xE01, 0, t7)`** — resource-string id 0xE01, index 0, into
+the CString that becomes gWorkspacePath. The TResOwner stand-in is retired: decls.h now
+models TSimMgr as TObject + 23 filler virtuals (slots 10..32) + `GetString` at slot 33
+(+0x84 — the dispatch references no symbol, so the byte stream is identical), plus
+`pad04_[0x58]` + `short field5c_` at +0x5C (the word OpenFilesFor reads as its guard;
+usimmgr's layout owns the real fields). The real callee takes `CStr255&`; this TU passes a
+4-byte CString lvalue, so the declaration here spells `CString&` — byte-verified neutral
+(the constant pushes 0xE01/0 are dword-shaped either way).
+
+The round-1 note's closer address also corrected: ILT 0x401E65 → **0x4ACBC0** in the pinned
+image (a thiscall trampoline: `movsx eax,[esp+4]; mov ecx,[0x75A0F8]; lea ecx,[ecx+eax*8-0x18];
+jmp 0x405F01` — an indexed member of the array at 0x75A0F8). 0x57B720 was the earlier build's
+address; our object only references the ILT slot, so nothing regressed.
+
+### 2. The four own virtuals — decoded; walls recorded
+
+**GetWindow (slot 10, pinned 0x4C9100, true end 0x4C9411 = 785 B; name proven by the
+earlier-map mangle `?GetWindow@TAssetMgr@@UAEPAVTWindow@@F@Z`)** — semantics CLEARED:
+```
+CString tResult = CString(GetDataPath());        // temp+copy+destroy; EH states 0 -> 2
+short j = -1;                                    // or esi,-1
+switch (view) {
+  case 0xbbf:  { CString temp(GetDataPath());
+                 CString s = CString(temp + "Minister.rsrc"  @0x748240);
+                 tResult = s; j = 9; } break;    // EH states 3,4,5 — FIRST in source
+  case 0x942:  { ... straight into tResult ... } // Minister.rsrc again; states 6,7,8
+  case 0x548: case 0xdab: case 0xdac: case 0x2506:
+               { ... "GarrisonBk.rsrc" @0x74822C ... } break;   // SHARED body; states 9,a,b
+  case 0x3a99: { ... "Loiter.rsrc" @0x74814C ... } break;       // states c,d,e
+}
+if (j > -1) {                                    // cmp si,-1 / jle
+    if (f04_[j]) CloseRsrcHelper(f04_[j]);       // ILT 0x401E65 -> 0x4ACBC0
+    f04_[j] = OpenRsrcFile(tResult);             // 1-arg overload 0x6795C0, ILT 0x403B1B
+    strings_[j] = tResult;
+}
+TWindow *win = gViewServer->NewTemplateWindow(view, 0);   // gViewServer 0x759E04, slot +0x28
+if (!win) { ::MessageBox(0, "Nil Pointer" @0x747954, "Failure" @0x747964, 0x30);
+            Break(__FILE__ @0x748204, 0x290); } // Break = 0x499F50 (mcapp TU)
+return win;
+```
+All four case bodies set j = 9 (the arg-slot temp of 0x942's body is the compiler temp of
+`tResult = CString(temp + STR)`). GetDataPath = external mcapp 0x4936A0 (`mov eax,[0x759858];
+ret`; the char* global 0x759858 is mcapp's). Note the target CHAINS the ctor return in the
+0x942 body (`push 0x748240; push eax`) — single-use temps chain; multi-use temps recompute.
+
+**OpenFilesForView (slot 11, pinned 0x4C7D00, 624 B span incl. the jump table @0x4C7EB8)**
+— semantics CLEARED: a pure compare-tree switch; every non-empty case is ONE virtual
+tail-call `OpenFilesFor(C)` through +0x30 (the earlier-map mangle UAEXF names both
+OpenFilesForView and OpenFilesFor; the call graph pins the pairing). Case map
+(value -> C): 0x3b8->1, 0x3c0->1, 0x547->0x20, 0x5e0->1, 0x5eb->1, 0x5f0->1, 0x7D7->5,
+0x7D8->5, 0x7D9->0xC, 0x7DB->8, 0x7DC->0x13, 0x7DE->0x11, 0x7E0->5, 0x7E1->0x6C,
+0x7E2->0x6C, 0x7DA/0x7DD/0x7DF empty (-> default ret), 0x898->4, 0x8FC->0x6D, 0xED8->0x19,
+0x1036->0x6B, 0x1037->0x6B, 0x10CC->0x6B, 0x104F->0x6B, 0x11F8->1, 0x2103->6, 0x2134->0xD,
+0x2260->0xD. Shared bodies (== adjacent in source): {0x3b8,0x5eb}, {0x7D7,0x7D8,0x7E0},
+{0x7E1,0x7E2}, {0x104F,0x10CC}, {0x3c0,0x5e0,0x5f0,0x11F8}. No frame, no SEH.
+
+**OpenFilesFor (slot 12, pinned 0x4C7F70, 3040 B incl. the density table @0x4C8AE0
+(0x6D bytes) + the jump table @0x4C8AA8 (32 entries) + trailing nops)** — semantics CLEARED:
+```
+CString local[14];                    // eh vec-ctor 0x681C60 (ctor 0x403EFE, dtor 0x405B5A,
+                                      // 14 x 4 B) at steady [esp+0xEC..0x123]
+bool flags[14];                       // zeroed as inline stores: DWORD 0x14/0x18/0x1C + WORD 0x20
+for (i = 0..13) { CString t(gRsrcDir); local[i] = t; }     // t at steady 0x10
+switch (set) {                        // dec + density/jump tables; values 1..0x6D
+  case 3:      local[4]=CStr(GetDataPath())+"GWorld.rsrc" @0x7481F4;  flags[4]=1;
+               local[7]=CStr(GetDataPath())+"MapTiles.rsrc" @0x747B84; flags[7]=1;
+  case 1:      local[6]="Startup.rsrc" @0x7481E4;  flags[6]=1;
+  case 0x19:   if (gSimMgr->field5c_) {          // word at 0x75A5B8+0x5C
+                 local[9]="Tactical.rsrc" @0x7481D4; flags[9]=1;
+                 local[6]="TacMaps.rsrc" @0x7481C4;  flags[6]=1;
+                 if (f5c_) { CloseRsrcHelper(f5c_); f5c_=0; f60_=0; f64_=-1; }
+                 f5c_ = OpenRsrcFile("TacSound.rsrc" @0x747C00, 'enu');
+                 f60_ = 0xFB4; f64_ = 0x1387; }
+  case 8:      local[5]="Citymain.rsrc" @0x7481B4; flags[5]=1;
+  case 6: case 0xd:  local[7]="FlagView.rsrc" @0x7481A4; flags[7]=1;
+  case 0xc:    local[6]="Trade.rsrc" @0x748194; flags[6]=1;
+  case 0x11:   local[4]="Transport.rsrc" @0x748180; flags[4]=1;
+  case 0x6d:   local[3]="TechStore.rsrc" @0x74816C; flags[3]=1;
+  case 5: case 0x20: case 0x21: case 0x22:
+               local[7]="FlagView.rsrc"; flags[7]=1;
+               local[12]="Diplo.rsrc" @0x74815C; flags[12]=1;
+  case 0x6b:   local[9]="Loiter.rsrc" @0x74814C; flags[9]=1;
+  case 0x6c:   local[6]="Startup.rsrc"; flags[6]=1;
+               local[7]="Finale.rsrc" @0x74813C; flags[7]=1;
+}
+for (j = 2; j < 14; j++)
+    if (flags[j] && strcmp(local[j], strings_[j]) != 0) {
+        if (f04_[j]) CloseRsrcHelper(f04_[j]);
+        f04_[j] = OpenRsrcFile(local[j]);       // 1-arg overload via ILT 0x403B1B
+        strings_[j] = local[j];
+    }
+```
+(CStr(a) + s means the CString(a) explicit temporary + `CString(temp + s)` fold the target
+emits per block: ctor temp; op+ into a second temp; copy into a third; op=; three dtors.)
+Each block also sets the matching flags[J]; the J indexes local/flags/strings_/f04_
+PARALLEL (flags[2..13] <-> f04_[2..13] <-> strings_[2..13] <-> local[2..13]); the tail
+loop registers: edi=this+8, ebx=this+0x28, esi=&local[2], ebp=&flags[2], 12 iterations,
+counter spilled at steady [esp+0x5C]; strcmp = LIBCMT's locale-aware strcmp 0x682120
+(arg order: strcmp(local, strings_)); the eh vec-dtor 0x681D00 destroys local[14] last.
+Body emission order (= source order, table switch): 3, 1, 0x19, 8, {6,0xd}, 0xc, 0x11,
+0x6d, {5,0x20,0x21,0x22}, 0x6b, 0x6c; EH states 3..0x32 in that order.
+
+**CloseFilesFor (slot 13, pinned 0x4C8E50, true end 0x4C8FD0 = 384 B)** — semantics CLEARED:
+```
+switch (view) {
+  case 0x548: if (f04_[9]) { CloseRsrcHelper(f04_[9]); f04_[9]=0;
+              strings_[9] = <CString temp in the ARG slot, EH state 0>; } break;
+  case 0x942: if (f04_[9]) { ...same fields... temp in loc1 [esp+4], EH state 2 } break;
+  case 0xbbf: if (f04_[4]) { CloseRsrcHelper(f04_[4]); f04_[4]=0;
+              strings_[4] = <temp in loc2 [esp+8], EH state 1> } break;
+  case 0xed8: if (f5c_) { CloseRsrcHelper(f5c_); f5c_=0; f60_=0; f64_=-1; } break;
+}
+```
+Emission order: 548 (fall of the shared jne), 942 (je of the pivot), ed8, bbf. Compare tree:
+cmp 0x942 (pivot), cmp 0x548 (fall/jne shared), then >0x942: cmp 0xbbf, cmp 0xed8.
+
+**The discovered EH-state rule (probe-verified p3/p4/p5/p11): state numbers follow REVERSE
+source order of the protected scopes** — CloseFilesFor's states (548:0, bbF:1, 942:2) imply
+source order (548, bbF, 942); GetWindow's states imply source order (0xbbf, 0x942, shared,
+0x3a99). This rule is reusable for every future switch-with-temps decode in the corpus.
+
+### 3. The four walls (why nothing shipped)
+
+1. **ctor-return chaining vs address recomputation.** Our VC5 SP3 chains a constructor/op+'s
+   returned `this` (eax) into the next use — `push eax`, 1 byte. The target instead
+   rematerializes the temp address — `lea eax/ecx/edx,[esp+N]`, 4 bytes — for every temp
+   whose address is used more than once, AND for several single-use temps we chain.
+   Affected sites: CloseFilesFor bodies 2-3, IAssetMgr's tail (`gWorkspacePath =
+   CString(t7)` — our `push eax` at offset ~0x14D vs the target's `lea edx,[esp+0x30]`;
+   this is INVISIBLE to the shipped 185-byte window but makes the true 445-byte window
+   differ by 3 bytes + cascade), GetWindow bodies, OpenFilesFor blocks. The target mixes:
+   single-use temps chain (GetWindow 0x942's `push eax` after the ctor), multi-use temps
+   recompute; our compiler's switch for each spelling did not reproduce the target's mix
+   in any of 8 form/order variants per function.
+2. **OpenFilesForView's argument materialization.** The target materializes every
+   tail-call constant via `mov eax,C; push eax` (6 B); our VC5 emits `push imm8` (2 B) for
+   EVERY constant spelling probed: literal, (short)C, CL-suffix, (long)C, enum, char
+   literal, const short/int local, ternary — 9 isolated probe_const.cpp builds. The
+   view-expression `OpenFilesFor(view - K)` produces `add eax,-K; push eax` (unfolded).
+   The vtable-load register follows (edx with mov/push, eax with imm8), so the tree bytes
+   diverge everywhere. Either the original constants are expressions of view that fold to
+   mov-imm through a code path we have not found, or the original compile differed in a
+   switch-specific backend path we cannot see from the manifest.
+3. **flags-init store shape.** Target zero-init of `bool flags[14]` = inline
+   DWORD/DWORD/DWORD/WORD stores (the small-memset expansion); our `= {0}` emitted
+   BYTE-granular stores. `memset(flags, 0, 14)` untested in combination with the other
+   constraints (dropped when the bodies diverged for other reasons); note for the next lane.
+4. **IAssetMgr's true extent.** The shipped window (185 B) is exact, but the pinned
+   function runs to 0x4C7C8D = 445 B. Our tail matches through byte ~340 (verified in the
+   p12 experiment: 281/313 with the named-t8 spelling, which reproduces the target's
+   `lea edx,[esp+0x30]` recompute but grows the frame +4 — the named local takes a frame
+   slot where the target's compiler temp takes the dead flag-arg slot). bytes 340..444
+   differ by the chaining + the +4 shift. The shipped evidence stays at the 185 window;
+   built_stripped 441 vs target_stripped 444 recorded here per the §5 rule.
+
+Best probes: CloseFilesFor 148/308 unmasked (p11: A,B,B forms in source order
+548,bbF,942 — body 1 exact, 2-3 chain-diverged); GetWindow 48/597; OpenFilesForView
+50/436; OpenFilesFor 213/2396. Probe tags uamgr-r2-p1..p14 (+ probe_const.cpp builds)
+under /mnt/c/Temp/openimp2/build/; snapshots snap-1..snap-5 under /tmp/opencode/uassetmgr/.
+
+### 4. The remaining .rsrc strings (address/name table; they ship WITH the four virtuals)
+
+Pinned addresses, all referenced by the decoded bodies: Finale 0x74813C, Loiter 0x74814C,
+Diplo 0x74815C, TechStore 0x74816C, Transport 0x748180, Trade 0x748194, FlagView 0x7481A4,
+Citymain 0x7481B4, TacMaps 0x7481C4, Tactical 0x7481D4, Startup 0x7481E4, GWorld 0x7481F4,
+`D:\Epsilon\Cross\UAssetMgr.cpp` (__FILE__) 0x748204, GarrisonBk 0x74822C, Minister
+0x748240, TacSound 0x747C00 (separate pool region), "Nil Pointer" 0x747954 / "Failure"
+0x747964 (McAppStream-owned in the earlier map — our object emits copies, link dedups,
+not member rows). Mangled names from the earlier map (content-hash stable): ??_C@_0M@IFNG@
+(Finale), _0M@GJOF@ (Loiter), _0L@GMOI@ (Diplo), _0P@CABJ@ (TechStore), _0P@BKPI@
+(Transport), _0L@NIPM@ (Trade), _0O@KJMM@ (FlagView), _0O@PJJD@ (Citymain), _0O@PLPO@
+(TacSound), _0N@DMAI@ (TacMaps), _0O@DAC@ (Tactical), _0N@DKDF@ (Startup), _0O@LMHD@
+(MapTiles), _0M@DINJ@ (GWorld), _0BP@LIJN@ (__FILE__), _0BA@DJAC@ (GarrisonBk), _0O@HOFP@
+(Minister). These enter the object only when the four bodies ship — deferred with them.
+
+### 5. Shipped changes (byte-neutral, verified)
+
+- decls.h: TResOwner -> TSimMgr (the honest model, above); gResOwner -> gSimMgr;
+  LoadResources -> GetString; + TViewServer model (NewTemplateWindow slot 10) +
+  gViewServer; + `const char *GetDataPath()` and `void Break(const char *, int)` externs;
+  + the ILT correction note. f04_..f1e_ -> `short f04_[14]` (required by the decoded
+  OpenFilesFor/GetWindow tails, which index the shorts in parallel with strings_; the ctor
+  writes f04_[0..13] individually — window re-verified 179/179).
+- UAssetMgr.cpp: IAssetMgr spells `gSimMgr->GetString(0xE01, 0, t7)` — byte-verified
+  identical (the whole 185-byte window + the clean 0..340 prefix of the expanded window).
+- host.cpp: TSimMgr (TObject + 23 fillers + GetString) and TViewServer stubs; GetDataPath/
+  Break stubs; the four virtual bodies remain host stubs (their decoded text lives in this
+  file's round-2 section, not in the shipped TU).
+- Canonical a/b rebuilt (tags uamgr-r2-a/uamgr-r2-b; a/b objects differ in exactly 1 byte
+  = COFF timestamp), artifacts copied into build-a/build-b, evidence regenerated:
+  **9/9 functions exact_outside_relocations, 550/550 bytes, 6 data objects 61/61 bytes,
+  module identity digest unchanged (315d589e...)**, input audit clean (0 byte arrays,
+  0 hex literals, 0 inline asm, 0 reference sequences; 6 string literals, 5 in reference —
+  the honest spellings). Drift OK twice (drift-uamgr-r2-x1/x2, throwaway tags; the script
+  wiped only the scratch dirs); source hashes recorded before/after every build and stable
+  across the drift checks (md5s in /tmp/opencode/uassetmgr/).
+
+### 6. Continuation notes (next lane on this module)
+
+1. The single unlock for ALL FOUR virtuals is the two scheduler divergences (walls 1-2).
+   Cheapest next attempt: for wall 2, probe `OpenFilesFor(view - K)`-per-case against the
+   FULL 30-case switch (the isolated single-case probe kept the sub unfolded; the full
+   tree may fold differently), and probe whether the constants were written as view-derived
+   expressions in the original. For wall 1, try: named temps whose address is taken once
+   (`CString temp(gRsrcDir); CString &r = temp; strings_[9] = r;`), the reference-alias
+   trick (§8), and the /Ob1 vs /Ob2 delta on one body — the target's mix (single-use chain,
+   multi-use recompute) may fall out of an inlining depth change.
+2. The strings table above is ready to add to members.json (16 data rows with pinned
+   addresses + earlier-map mangles) as soon as the bodies ship.
+3. The 0x414xxx-region xrefs to gRsrcDir (round-1 note 5) remain unexplained; the mcapp
+   TU's 0x4936A0 getter returns 0x759858, NOT 0x75940C — two distinct globals.
+4. OpenFilesFor's `strcmp` is LIBCMT's locale-aware strcmp (0x682120, checks the locale
+   global 0x768EB4) — the host's plain CRT strcmp links to the same CRT symbol, fine.

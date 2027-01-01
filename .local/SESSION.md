@@ -4198,6 +4198,38 @@ gObj75a608's dialog-fetch role. Refinement for umpv's model: Method4bf7c0's 3rd 
 SHORT (16-bit load at DoIt) — reported, not applied. Continuation: the 20 dialog factories
 (RESULT.md has the map), then the co-link questions in RESULT.md §6.
 
+**UAnimator.cpp bootstrapped (2027-01-01, fourth bootstrap lane; status: round-1 ship list
+COMPLETE — 31/31 code members exact + 21/21 data rows exact on the FIRST byte-compare, zero
+byte probes).** Unit chosen: `D:\Epsilon\Cross\UAnimator.cpp` — the TAnimation-family TU (77
+earlier-map code publics), taken after UMacViewMgr (active scratch 21:43–22:07) and UTacViews
+(claim marker 22:13) were ruled out by the coordination rule. Module: `.local/m5/modules/uanimator/`
+(same conventions as the previous bootstraps; staging D:\Epsilon\Cross, canonical uanimator-a/b,
+evidence `uanm-{a,b}.json` + public summaries + reports + input audit — pure C++, 0 byte
+arrays/0 copied bytes). Decode map: the seven DYNCREATE records (const @@B, schema 0xFFFF) —
+TAnimation @0x6f6c88 (size 44, base classTObject), TCivAnimation @0x6f6ca0 (52),
+TOneTimeAnimation @0x6f6cd0 (48), TFocusAnimation @0x6f6ce8 (48), TTransFocusAnimation
+@0x6f6d00 (56), TScriptedAnimation @0x6f6d18 (88), TAnimator @0x6f6d30 (48, base
+classTEventHandler @0x6f4458); the census's "7th record" slot @0x6f6cb8 is actually a
+6-pointer script-string table (correction reported). **Exact (31 code):** CreateObject ×7
+(four shapes: trivial new+vptr for TAnimation/TCiv/OneTime; vptr-then-body-byte for Focus;
+init-list-byte→vptr→body-zeros for TransFocus; all-init-list for Scripted; full-SEH for
+Animator), GetRuntimeClass ×7, ??_G scalers ×7, ??1 ×7 (all the 7-byte collapsed implicit
+dtor — no user dtor anywhere), ??0TScriptedAnimation (29 B), ??0TAnimator (29 B),
+GetView (3 B, view_ at +0x04). Data: 7 records + 7 vtables (14/14/14/16/17/15/39 slots —
+slot-exact; TAnimator overrides WriteTo 5/ReadFrom 6/Free 7/DoIdle 19, adds Install 38;
+TEventHandler's 28 own slots 10..37 = mcappcommand's block verbatim) + 7 class-name strings
+(mangles byte-identical to the earlier map). New VC5 mechanisms learned: the DYNCREATE
+CreateObject SEH trigger is "the inlined ctor makes calls" (six call-free ctors → bare new
+shape, one cross-TU base call → full fs:0 frame); inlined base-ctor body stores precede the
+derived vptr (base vptr store dead-store-eliminated); ≥3 zero stores ⇒ xor ecx,ecx +
+cmp-null-check vs test for a single store; IMPLEMENT_DYNCREATE's GetRuntimeClass is each
+class's key function ⇒ the TU emits all seven vtables from the macros alone. Continuation:
+~39 members pinned in RESULT.md §7 (vtable-pinned/csv/delta flags), TStream API needed for
+WriteTo/ReadFrom, the 823 B Execute script interpreter, ??_7Picture UNPLACED in the pinned
+image (the 0x6f6dc8 gap is zeros), `D:\Epsilon\QuickDraw.h` does NOT exist in the pinned
+image (whole-image scan), kAniBufferSize/__FILE__/FrogPicture/script strings arrive with
+their referencing members.
+
 ### tcommand.h rollout trial (2027-01-01, subagent lane — experiment 4's named follow-up)
 
 tcommand.h adopted into the three FULL-model consumer modules, each measured independently
