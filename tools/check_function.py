@@ -42,9 +42,12 @@ def read_range(path, start, end):
 
 def symbol_address(nm, build, symbol):
     """Return the address of a text symbol from an nm-style listing, or None."""
-    result = subprocess.run([nm, "--numeric-sort", str(build)], capture_output=True, text=True, check=False)
+    try:
+        result = subprocess.run([nm, "--numeric-sort", str(build)], capture_output=True, text=True, check=False)
+    except OSError:
+        return None
     if result.returncode:
-        raise ValueError("The symbol listing command failed.")
+        return None
     # C symbols carry a leading underscore on 32-bit Windows; try both spellings.
     pattern = re.compile(r"^([0-9a-fA-F]+)\s+([TtWw])\s+(?:%s|%s)$" % (re.escape(symbol), re.escape("_" + symbol)), re.M)
     found = pattern.search(result.stdout)
@@ -52,15 +55,21 @@ def symbol_address(nm, build, symbol):
 
 
 def symbol_span(nm, build, symbol):
-    """Return (start, end) of a text symbol, ending at the next text symbol's address."""
-    result = subprocess.run([nm, "--numeric-sort", str(build)], capture_output=True, text=True, check=False)
-    if result.returncode:
-        raise ValueError("The symbol listing command failed.")
-    addresses = sorted({int(match.group(1), 16) for match in
-                        re.finditer(r"^([0-9a-fA-F]+)\s+[TtWw]\s+\S+$", result.stdout, re.M)})
+    """Return (start, end) of a text symbol, ending at the next text symbol's address.
+
+    Returns (None, None) when the symbol cannot be resolved (no nm, no symbol).
+    """
     start = symbol_address(nm, build, symbol)
     if start is None:
-        raise LookupError("Symbol not found in the build.")
+        return None, None
+    try:
+        result = subprocess.run([nm, "--numeric-sort", str(build)], capture_output=True, text=True, check=False)
+    except OSError:
+        return None, None
+    if result.returncode:
+        return None, None
+    addresses = sorted({int(match.group(1), 16) for match in
+                        re.finditer(r"^([0-9a-fA-F]+)\s+[TtWw]\s+\S+$", result.stdout, re.M)})
     following = [address for address in addresses if address > start]
     return start, following[0] if following else start + 1
 
@@ -107,8 +116,12 @@ def check(target, start, end, build, symbol=None, nm=None, build_range=None, mas
     if build_range:
         built_start, built_end = (int(part, 16) for part in build_range.split(":"))
     else:
+        if not symbol:
+            raise ValueError("No way to locate the function in the build: need a symbol or a build range.")
         # The symbol's true extent (to the next text symbol), never the target's length.
         built_start, built_end = symbol_span(nm, build, symbol)
+        if built_start is None:
+            raise LookupError("Symbol not found in the build.")
     built_bytes, built_image = read_range(build, built_start, max(built_end, built_start + 1))
     report = compare(target_bytes, built_bytes, masks)
     report.update({

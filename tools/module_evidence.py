@@ -179,10 +179,15 @@ def compare_module(target, members, object_file=None, build=None, addresses=None
                 # Pass the symbol so the linked read covers the symbol's TRUE extent
                 # (to the next text symbol); the address+target-length window clipped
                 # built_stripped for functions longer than the target (review F8
-                # follow-up, ucb round 53 tool report, 2027-01-01).
+                # follow-up, ucb round 53 tool report, 2027-01-01). When the symbol
+                # cannot be resolved through nm, fall back to the address window.
                 symbol_name = next((name for name in names
                                     if nm and check_function.symbol_address(nm, build, name) is not None), None)
-                report, _, _ = check_function.check(target, start, start + length, build, symbol_name, nm, None)
+                if symbol_name:
+                    report, _, _ = check_function.check(target, start, start + length, build, symbol_name, nm, None)
+                else:
+                    report, _, _ = check_function.check(target, start, start + length, build, None, None,
+                                                        "%x:%x" % (address, address + length))
                 row["linked"] = {key: report[key] for key in LINKED_KEYS}
                 row["linked"].update({"address": "%08x" % address, "report": report, "padded_length": padded,
                                       "exact_with_padding": report["exact"], "equal_padded_bytes": report["equal_bytes"]})
