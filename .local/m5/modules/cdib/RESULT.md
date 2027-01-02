@@ -1247,3 +1247,216 @@ Semantic audits (all CLEARED on paper, then byte-verified):
    the division adjacent.
 6. **Workspace discipline: never run two `dis_range.py` invocations concurrently** (shared
    `_chunk.bin`); a cross-contaminated dump cost this round one wasted decode pass.
+
+## Round 8
+
+Scope executed: the 0x752fd8 owner question (the owner question from Round 7's continuation),
+CopyPixels 0x487790 decoded and spelled, CreateOutline 0x488320 decoded IN FULL and spelled,
+the five $E stubs at 0x488b80+/0x488ce0 decoded and pinned EXACT. Two new members added
+(spelled + measured + walled), five new EXACT members. Nine probe builds
+(cdib-r8-a0..a2 = CopyPixels v0–v2, cdib-r8-a3..a6 = statics + tail reorder,
+cdib-r8-co0..co4 = CreateOutline, cdib-r8-probe-inline = the standalone inliner probe);
+canonical cdib-a / cdib-b.
+
+### The 0x752fd8 answer (the Round-7 owner question, resolved)
+
+**The table is a literal-initialized static of ANOTHER TU — no writer exists anywhere in the
+image. It is NOT a decoded-table candidate, and CopyPixels' source must only reference it.**
+
+- **Width correction:** the table is 256 × **WORD** (512 bytes, 0x752fd8–0x7531d7, zero-fill
+  after), read as `mov ax, word ptr [reg*2 + 0x752fd8]` — the r6/r7 "256 dwords to 0x7533d4"
+  was wrong about width and extent.
+- **No writer:** zero PE base relocations point into the range; ~100 immediate references
+  across ~10 code regions (DrawTransparent 0x486492, CopyPixels 0x487c2b + 0x487d02,
+  0x52b728/0x52b8bf, 0x5b6xxx ×many, 0x5b7xxx, 0x5b9xxx, 0x623c48, 0x6244d9, 0x624a41,
+  0x6254e2, 0x625ad6, 0x6261a2, 0x6266d5, wblitmask Fill 0x67b626) — every sampled site is a
+  READ. Decisive: the values are IN the .data file bytes (0x752fd8 < .data raw end 0x759400);
+  runtime-initialized data would be zero in the file. The tail entries are the 555 primaries
+  (0x7c00 blue, 0x03e0 green, 0x001f red, **0x7c1f the key**, 0x7fff white) — a literal
+  8-bit→16bpp palette table shipped with the build.
+- **Not ours:** 0x752fd8 is outside every CDib.obj data range (ours: 0x7470xx/0x7471xx,
+  0x759448 _init_CDib, the five 0x7594xx statics below). No earlier-map public covers it.
+- **Handling:** `extern unsigned short gDib8to16[256];` in decls.h; a zero stand-in
+  definition in host.cpp whose values are deliberately NOT reproduced (transcribing the
+  512-byte data blob is forbidden by the input rules; CDib.obj's bytes hold only a masked
+  relocation, so the member bytes are unaffected). The input audit stays clean.
+
+### CopyPixels — decoded in full, spelled, WALL (37/1421)
+
+?CopyPixels@CDib@@QBEXPAV1@HHHHHHK@Z @0x487790, content 0x487790–0x487d25 = **1429 bytes**
+(the r6 "≈1419" was approximate). The decode settles the parameter roles **inverted from
+what the names suggest**: `this` = SOURCE at (x, y), `dib` = DEST at (xSrc, ySrc). The rect
+clip runs when the DEST origin is negative: `if (xSrc < 0) { x -= xSrc; width += xSrc;
+xSrc = 0; }` and the y pair; then `if (width == 0) return; if (height == 0) return;`.
+
+- Callee pins (ILT-resolved): StorageWidth **0x403d91**, GetPixelAddress **const** overload
+  **0x404dd1** (called TWICE — the common prefix AND again inside the 16→16 block), PixelPitch
+  **0x405e66**. The const GPA on a non-const param (PAV1) ⇒ the original read `dib` through a
+  const view; the cast spelling here is free.
+- Source-pointer prefix: flip bool (`info_->biHeight >= 0`, setge form), row =
+  abs-ternary − y − 1, **one StorageWidth() call** (hoisted), then the ×2 form for 16bpp
+  (`bits_ + (row*sw + x)*2`, one lea) vs two adds otherwise. pdest = dib.GetPixelAddress(xSrc,
+  ySrc); dbc/sbc held as **unsigned short** (si/cx); dib->info_ spilled to a slot (reloaded in
+  the last block).
+- Dispatch: fast path (`sbc == dbc && key == -1`) — width×2, ±2×StorageWidth() per arm
+  (both arms call), else PixelPitch(); memcpy rows inline (rep movsd+movsb), `height` walked
+  in its arg slot. 8→8 keyed (byte compare `cmp al, byte ptr [esp+0x38]` = `(unsigned
+  char)key`). 16→16 keyed (hard-coded `0x7c1f` on `pix & 0x7fff`, no rop test) — this block
+  re-derives EVERYTHING (srcSkip, row, sw, addresses, its own GPA call); the flag dbc16
+  stored to a slot at its check. 8→16 plain (rop == -1, `*d++ = gDib8to16[*psrc++]`) and
+  8→16 keyed (`key & 0xff` per row, table store only on mismatch); unsupported combos funnel
+  to the shared epilogue via the sbc8/dbc16 slot flags. Slot reuse: fast srcAdv → arg2 slot;
+  16→16 srcSkip → arg8 slot (the key is dead there — 0x7c1f is hardcoded).
+- **WALL (recorded): the helper-call auto-inline divergence.** Our C2 inlines
+  StorageWidth/PixelPitch at EVERY site (probe-verified: four minimal replica shapes —
+  hoisted call, ±2× ternary arms, ±1× ternary arms, single call — all inline-expanded), while
+  the target's TU CALLS them at ~20 sites and inline-expands only the six flip arms of the
+  last three blocks (plus the constant-pruned keyed-destSkip pair). Same compiler binary; the
+  decision inputs sit in the original TU's exact IL context and are not reachable from the
+  spellings probed (v0/v1/a1/a2 + the standalone probe TU). The first divergent site (the
+  entry `int sw = StorageWidth()`) cascades through the whole function's allocation. Do not
+  re-attempt without new scheduling-class knowledge; the spelled source is the continuation
+  front (its full decode is recorded above and in the source comment).
+
+### CreateOutline — decoded IN FULL, spelled, WALL (69/911)
+
+?CreateOutline@CDib@@QAEPAUtagPOINT@@H@Z @0x488320, content 0x488320–0x4886b7 = **919
+bytes** (the r7 "span 1168" was the gap-inflated estimate). Semantic audit complete
+(CLEARED on paper, then byte-compared); two paths × three passes each; both paths share the
+epilogue shape `pts[count] = pts[1]; return pts;` — **the terminator copies pts[1], not
+pts[0]** (r7's note corrected; the bytes read [ecx+8]/[ecx+0xc]).
+
+- **1bpp path** (`info_->biBitCount == 1`, inline arm): stride = `(w + 31) / 32 * 4`
+  (signed-div idiom, lea+cdq/and form), nb = `(w + 7) / 8` (signed div, mov+add-fixup form at
+  this site); pass 1 walks `p += stride*8` with `y += 8`, counting rows with any nonzero byte
+  (the count lives in the DEAD flag arg slot — slot reuse, ours reproduces it);
+  `pts = (POINT *)new unsigned char[(hitrows+1)*16]` (??2 0x6a73a5); `pts[0].x = hitrows*2+1`
+  (y never written); count = 1; pass 2 forward-scan per sampled row → the leftmost-edge point
+  (`x = i*8 + 8 − bitlen`, bitlen via `inc dl; shr al` loop; `y = abs(h) − y − 1`);
+  pass 3 `for (y -= 8; y >= 0; y -= 8)` DESCENDING scan → the rightmost-edge point
+  (`x = bitlen + i*8`, bitlen via `shl cl` loop; rowbase walked down by stride*8).
+- **Non-1bpp path** (the game's format): sw inline (immediate compares), S5 = sw (pixels),
+  S4 = rowbytes = 2*sw; `key = flag`, or `bits_[0]` (xor edx/mov dl zero-ext) when
+  flag == −1; pass 1 counts hit **bytes** (ONE BYTE per 16bpp pixel — the target's own
+  read width), `y += 2` while the row pointer advances ONE rowbytes (consecutive rows,
+  doubled counter — the target's arithmetic, reproduced); pass 2 records the leftmost points
+  (`out->x = i`, the pixel index) with the row pointer **initialized from rowbytes itself**
+  (the target's S2 init is the literal rowbytes — faithfully spelled `(unsigned char
+  *)rowbytes`; the bytes are ground truth); pass 3 descending with
+  rowbase = bits_ + y*sw walked down by rowbytes.
+- **WALL (recorded): the entry/allocation cascade.** Frame `sub esp,0x18` (ours) vs
+  `sub esp,0x1c` (target: seven slots), height→ebp (ours) vs ebx (target), the target spills
+  bits_ to a slot while ours keeps esi walking, the SIB addressing forms swap
+  ([esi+ecx] vs [ecx+esi]), the count-init and nb-div sites schedule differently. Two
+  declaration-order probes (including the target's own order: width, height, y, stride,
+  count, p, rowadv) did not move the extent (896 vs 919). Allocation-class; the full decode
+  is recorded above and in the source comment — the next lane starts from the spelled source.
+
+### The five $E stubs — all EXACT (five new exact members)
+
+| member | entry | zeroes | body | verdict |
+|---|---|---|---|---|
+| _$E121 | 0x488b80 | 0x759428, 0x75942c | 13 B `xor eax; mov moffs,eax ×2; ret` | **EXACT** 5/5 |
+| _$E124 | 0x488ba0 | 0x759460, 0x759464 | 13 B, same shape | **EXACT** 5/5 |
+| _$E127 | 0x488bc0 | 0x759430–0x75943c | 23 B, ×4 stores | **EXACT** 7/7 |
+| _$E130 | 0x488bf0 | 0x759450–0x75945c | 23 B, ×4 stores | **EXACT** 7/7 |
+| _$E133 | 0x488ce0 | 0x759420 (one dword) | 30 B `push ecx; xor al; 4 byte stores to [esp]; mov eax,[esp]; mov moffs,eax; pop; ret` | **EXACT** 26/26 |
+
+New mechanisms (banked):
+
+1. **The int-member pair/quad structs with ctor zero-stores reproduce the moffs thunks
+   byte-for-byte** (`struct { int a, b; Ctor(){a=0;b=0;} }` statics). Thunk ORDER = static
+   declaration order; our TU emits _$E121/124/127/130/133 in the same A,B,C,D,E order as the
+   target.
+2. **The 30-byte stack-temp thunk requires copy-init from a by-value FUNCTION RETURN**
+   (`static S g_x = IDibZeroBytes();` with `S IDibZeroBytes() { S z; return z; }`). A user
+   copy-ctor does NOT defeat VC5's copy elision (probe cdib-r8-a4: still direct-to-static
+   byte stores); the function-return temp does (probe cdib-r8-a5: byte-exact).
+3. **Zero-fill-tail statics have no stable map anchor** — the five .data ranges
+   (0x759420/428/430/450/460, all zero in-file) are recorded here as pins, NOT added as
+   members.json data rows this round: statics are absent from host.map, and the only
+   candidate anchor (gUsePaletteQuiet, a HOST stand-in) does not share the linker placement
+   the target's tail shows. Tail ORDER also differs (ours A,B,C,D,E; target
+   E,A,C,[gap 8],_init_CDib,D,B) — tune the static declaration order before adding rows.
+4. **The linked "before" walks are filler-sensitive**: a stray 1-byte `ret` region before
+   main's incremental-link stub threw _$E133's walk by one (pin = `_main` index 2), and the
+   ComputePaletteSize switch TABLE in .text masquerades as a function boundary — walk pins
+   must be verified against the linked bytes (all five verified this round).
+
+### The inlined-metrics wall family — one more data point
+
+The 0x752fd8/xref pass and the inliner probe sharpen the round-4/5 wall picture: VC5's C2
+auto-inlines the 30-byte StorageWidth at SOME sites of the original TU (CopyPixels' six flip
+arms, FlipVertically, MapColorsToPalette, GetPixelAddress's body) and CALLS it at ~20 others
+in the SAME function — the decision is per-site and context-driven. Our C2 currently inlines
+everywhere for this TU; when a NEW member shows a call-site pattern (like LoadResource's
+clean inlined-metrics), compile first — the wall is per-context, not universal.
+
+### Canonical round
+
+- members.json: **63 rows = 57 code + 6 data** (added CopyPixels 1429, CreateOutline 919,
+  _$E121 13, _$E124 13, _$E127 23, _$E130 23, _$E133 30). decls.h: CopyPixels' signature
+  corrected to the real mangle (six ints: x, y, width, height, xSrc, ySrc + unsigned long
+  key), `extern unsigned short gDib8to16[256]` added with the round-8 xref note. host.cpp:
+  the zero stand-in `unsigned short gDib8to16[256]` added (values deliberately not
+  reproduced — recorded in the host comment and the input audit).
+- Tail definition order now mirrors the target's address order
+  (…FlipVertically, GetPageSize, MakeRegionPresent, Preload, [four statics],
+  GetHeight, StorageWidth, PixelPitch, [the bytes static]) so the object chunk order and
+  the linked walk pins line up.
+- build-a/CDib.obj md5 **0ba9560dab7aa053256742049eb56d7b**, build-b
+  **57eb666bb717eaee5bb2896a0cda7904**; a/b differ in exactly 1 byte (COFF timestamp,
+  offset 4). Module-local build-a/build-b refreshed from the canonical build BEFORE the end
+  drift (the first end-drift run DRIFTED against the stale r7 copy — the refresh is part of
+  the canonical procedure; noted again here).
+- Source md5s before AND after both builds: CDib.cpp 98705977a33f8064d92ab07c8086514b,
+  decls.h 3c380180614912426ccc23f5e5de8313, host.cpp 6a43773c64dec86472d115829f39502f.
+- Target sha256 re-verified before each evidence run
+  (63346490c488d2a4ef528e3c0884d823e60ac59f602fa82657b39aa040253279).
+- Evidence regenerated for a and b: cdib-{a,b}.json, cdib-{a,b}-public.json,
+  reports-cdib-{a,b}/ (63 per side), input_audit_cdib_{private,public}.json (0 byte arrays,
+  0 number arrays, 0 hex strings, 0 inline asm, 0 markers; 8 string literals all present in
+  the reference; the one empty body is host.cpp's Break stand-in, recorded as such).
+- Drift: start cdib-r8-drift0 OK; end cdib-r8-drift-end1/end2 OK (throwaway tags; canonical
+  -a/-b dirs untouched by wiping scripts). Snapshots snap-r8-1..6 under /tmp/opencode/cdib/
+  taken before each edit stage; no revert was needed this round.
+- Built vs target (linked, built_stripped/target_stripped per §5): CopyPixels 1888/1429,
+  CreateOutline 896/919, the five thunks 16/16, 16/16, 32/32, 32/32, 32/32 chunk extents
+  (content 13/13, 13/13, 23/23, 23/23, 30/30 — all length-exact).
+
+### Before → after (the three numbers)
+
+| metric | round 7 | round 8 |
+|---|---|---|
+| exact_outside_relocations | 33/50 | **38/57** (+5: the $E stubs; CopyPixels + CreateOutline added as spelled/walled) |
+| bytes equal / compared | 4792/6504 | **4877/8886** |
+| data rows | 29/29 | 29/29 (unchanged; the five $E statics' ranges recorded as pins, not rows — see above) |
+| linked-exact | 7 code + 4 data | 7 code + 4 data (unchanged) |
+| gaps | 4/5 exact, 101 bytes | unchanged |
+| Walls: Empty, GetPixelAddress ×2, ctor(CSize,int), copy-ctor, AttachMapFile, AttachMemory, CopyToMapFile, Compress, Read, Write, PixelPitch, Preload, MakeRegionPresent, DetectEdges, MapColorsToPalette, FlipVertically | unchanged | unchanged (byte-identical, drift OK); **NEW: CopyPixels (helper-call auto-inline divergence), CreateOutline (entry/allocation cascade)** |
+
+### Continuation notes (next lane)
+
+1. **CreateOutline is the closest large win** (69/911): the decode is complete and the
+   source is spelled; the divergences are inventoried in the source comment and the diff —
+   entry frame 0x18-vs-0x1c (which values get slots: the target spills bits_ to S0 and
+   allocates seven), height→ebx, the SIB base/index forms, the count-init site, the nb-div
+   mov+add form. Cheapest next probes: a bits_ pointer local declared before pass 1
+   (forcing the S0-style spill), and declaring the 1bpp pass-2 offset as an INT walked
+   against a bits_ re-read (matching `mov edx,[esp+0x10]; add edx,ebx`).
+2. **CopyPixels** (37/1421): the decode is complete; the wall is the auto-inline of
+   StorageWidth/PixelPitch. If a future round finds the TU-level lever (why the original's
+   C2 kept ~20 calls), the spelled source converges immediately — everything else in it
+   (the slot reuse, the unsigned-short bitcounts, the bool-flag forms, the three re-derivation
+   blocks) already matches the target's shapes on paper.
+3. **The $E statics' data rows**: after tuning the static declaration order to the target's
+   zero-tail order (E, A, C, [gap], _init_CDib, D, B), add the five zero ranges as data rows
+   IF a stable anchor appears; otherwise they stay recorded pins.
+4. **DrawTransparent (0x4861c0, ~864 B) + ??1CDibSection16 (0x486600) +
+   ??1AFX_EXCEPTION_LINK (0x487360)** remain the last unopened lane (round-3/6/7 notes).
+   NOTE: ??1AFX_EXCEPTION_LINK already ARRIVES in our object (the Read/Write TRY/CATCH
+   machinery emits it — sec111 in the round-8 chunk list), so the earlier "not emitted by
+   ours" note is outdated for the COMDAT's presence; only its members.json pin is missing.
+5. The two new walls join the recorded family — do not re-attempt without new
+   scheduling-class knowledge. The function-return copy-init trick (banked mechanism 2) is
+   the cracker for any future stack-temp thunk.

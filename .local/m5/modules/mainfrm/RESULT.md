@@ -237,3 +237,157 @@ not ours to claim). Pinned open members, cheapest first:
 11. **Co-link**: this module DEFINES CMainFrame and TGetOnTheScreenCommand; no other
     module's decls may declare them (C3 class). The canonical tobject.h/tcommand.h are
     copied verbatim into src/ — keep them byte-identical when re-basing.
+
+## Round 2 (2027-01-02) — 18 of the 20 message-map/vtable handlers decoded; 17 EXACT + 1 near
+
+Scope executed: the continuation map's 20 pinned handlers, cheapest-first. All 20 entries of
+`?_messageEntries` are now pinned by their own ILT resolves (0x401000..0x40a000 thunks) — every
+ID→handler assignment the bootstrap had marked INFERRED is CONFIRMED by the earlier-build map's
+public names in `.local/evidence/map_symbols_private.jsonl` (64 MainFrm.obj rows; seg1 VA =
+offset + 0x405B60 for the head of the TU; relative order pins the rest): 0x8009→OnAdvanceCommand
+(0x498190), 0x800c→OnAmbitDeal (0x4981c0), 0x800d→OnAmbitWarp (0x4985a0), 0x8013→OnConductDiplomacy
+(0x4985c0), 0x64→OnTestPal (0x497fe0), 0x464→OnMcAppCommandMessage (0x497fc0), 0x2420→OnAdvanceMessage
+(0x498930), 0xbc0→OnShowScreenMessage (0x498970). The map also fixes the ACCESS: every afx_msg
+handler is PROTECTED (IAE*), so the `//{{AFX_MSG` block moved under `protected:`. Every mangle in
+decls.h now matches the map, with two documented exceptions (WinHelpA and SetBackgroundFillColor, below).
+
+### Round-2 member table (new rows; verdicts after the semantic audits)
+
+| member | target entry | built_stripped/target_stripped | verdict | state |
+|---|---|---|---|---|
+| `?OnCreate@CMainFrame@@IAEHPAUtagCREATESTRUCTA@@@Z` | 0x497ca0 | 30/30 | CLEARED (`fc0_=0;` then `CFrameWnd::OnCreate(lpcs) == -1 ? -1 : 0` — the target's inc/neg/sbb/neg/dec tail is the branchless ternary answering **−1/0**, NOT the 1/0 the first spelling guessed; caught by the byte compare, FIXED by the ternary) | **exact** 28/28 |
+| `?PreCreateWindow@CMainFrame@@UAEHAAUtagCREATESTRUCTA@@@Z` | 0x497f80 | 37/37 | CLEARED (`style = WS_POPUP\|WS_CLIPCHILDREN; hMenu = 0; x = -1000; y = -1000;` then the base call; the −1000 constant hoisted once, x before y) | **exact** 44/44 |
+| `?OnQueryNewPalette@CMainFrame@@IAEHXZ` | 0x498000 | 224/223 | CLEARED semantically; residual = /GX collation (below) | **near** 123/172, first diff @83 |
+| `?OnPaletteChanged@CMainFrame@@IAEXPAVCWnd@@@Z` | 0x498120 | 43/43 | CLEARED (`!= this` → `!::IsChild(m_hWnd, pFocusWnd->GetSafeHwnd())` → `OnQueryNewPalette()`; USER32!IsChild IAT 0x76c564) | **exact** 36/36 |
+| `?SetPalette@CMainFrame@@QAEPAVCPalette@@PAV2@@Z` | 0x498160 | 27/27 | CLEARED (swap +0xc0, re-realize, answer the old) | **exact** 24/24 |
+| `?OnAdvanceCommand@CMainFrame@@IAEXXZ` | 0x498190 | 29/29 | CLEARED (`fc0_ = gX759890->GamePalette(); OnQueryNewPalette();`) | **exact** 17/17 |
+| `?OnAmbitWarp@CMainFrame@@IAEXXZ` | 0x4985a0 | 14/14 | CLEARED (`gViewMgr->v23(0);` — vtable slot 23, one pushed arg) | **exact** 10/10 |
+| `?OnMcAppCommandMessage@CMainFrame@@IAEJIJ@Z` | 0x497fc0 | 15/15 | CLEARED (`gAmbitApplication->Advance(); return 0;` — 0x492c90 = ?Advance@CAmbitApplication@@QAEXXZ, a map public) | **exact** 8/8 |
+| `?OnTestPal@CMainFrame@@IAEXXZ` | 0x497fe0 | 11/11 | CLEARED (`gAmbitApplication->Advance();` — the tail jmp is VC5's TCO) | **exact** 8/8 |
+| `?OnAdvanceMessage@CMainFrame@@IAEJIJ@Z` | 0x498930 | 38/38 | CLEARED (`gViewMgr->v18(wParam, gSimMgr->GetPlayerCountry()); return 0;` — slot 18 [vt+0x48]; the short return passes RAW in eax, no movsx) | **exact** 22/22 |
+| `?OnShowScreenMessage@CMainFrame@@IAEJIJ@Z` | 0x498970 | 13/13 | CLEARED (`((TCommand *)lParam)->Process(); return 0;` — slot 10; the command Frees itself inside Process) | **exact** 14/14 |
+| `?OnEraseBkgnd@CMainFrame@@IAEHPAVCDC@@@Z` | 0x4989d0 | 98/98 | CLEARED (`if (!gRunInWindow) return TRUE; gX759890->GamePalette()->SelectThyself(pDC, 0); ::GetClientRect(m_hWnd,&rect); pDC->FillSolidRect(&rect, fc4_); return TRUE;` — the arg pushes for SelectThyself hoisted above the GamePalette call, exactly as the target schedules) | **exact** 74/74 |
+| `?OnPaint@CMainFrame@@IAEXXZ` | 0x498a60 | 26/26 | CLEARED (bare `CPaintDC dc(this);` — BeginPaint/EndPaint ctor/dtor stay out-of-line in nafxcw 0x6b5d88/0x6b5dfa) | **exact** 18/18 |
+| `?OnChar@CMainFrame@@IAEXIII@Z` | 0x498a90 | 7/7 | CLEARED (`Default();` — CWnd::Default, 0x6a90c3; the three args stay on the stack, ret 0xc) | **exact** 4/4 |
+| `?WinHelpA@CMainFrame@@UAEXKI@Z` | 0x498ab0 | 34/34 | CLEARED with a SYMBOL-NAME DELTA: the game's MFC headers named the CWnd virtual **WinHelpA** (nafxcw's vtable COMDATs reference `?WinHelpA@CWnd@@UAEXKI@Z`); this tree's afxwin.h names it WinHelp, so our override spells `WinHelp` and lands in the same slot 29 with identical bytes. Body: `if (Sub491bd0()) ::SendMessage(((CMainFrame *)Sub491bd0())->m_hWnd, WM_KEYDOWN, VK_F1, 0);` — F1 forwarded as a keydown (0x100/0x70/0) | **exact** 22/22 |
+| `?OnActivate@CMainFrame@@IAEXIPAVCWnd@@H@Z` | 0x498af0 | 21/21 | CLEARED (pass-through `CFrameWnd::OnActivate(nState, pWndOther, bMinimized)` 0x6c03b6) | **exact** 17/17 |
+| `?OnActivateApp@CMainFrame@@IAEXHPAUHTASK__@@@Z` | 0x498b20 | 35/35 | CLEARED (`Default();` then `if (gAmbitApplication != 0 && !gRunInWindow) gAmbitApplication->Sub4942d0(bActive);`) | **exact** 19/19 |
+| `?SetBackgroundFillColor@CMainFrame@@QAEXXZ` | 0x498d30 | 18/18 | CLEARED — SIGNATURE CORRECTED AGAINST THE PINNED BYTES: the earlier-build map row `?SetBackgroundFillColor@@QAEKK@Z` (DWORD(DWORD)) belongs to an older signature; the pinned body takes NO stack argument (both callers — the unnamed windowed/full-screen helpers at 0x4975aa/0x4975bb — push nothing, the body ends in a plain `ret`). `fbc_ = 0; ShowWindow(SW_RESTORE);` (CWnd::ShowWindow 0x6ac53e, SW_RESTORE=9; the push scheduled between the store and the call) | **exact** 14/14 |
+
+Round-1 members: all 11 remain **exact** after the round's edits (fc0_ retyped TCommand*→CPalette*;
+the delete in the dtor is byte-identical for any CObject-derived static type — both vtable layouts
+carry the deleting dtor at slot 1). Data rows: 6/6 clean (447/447 unmasked bytes; the 20 pfn
+dwords and the 63+12 vtable slots stay relocation-masked).
+
+### The three numbers (canonical mainfrm-a; b identical)
+
+- OBJECT TOTAL: 29 code + 6 data rows measured, missing 0.
+- EXACT-MEMBER COUNT: **28 of 29 code members exact outside relocations** (round 1: 11/11; +17).
+- BYTES: 940/989 code bytes equal outside masks (344 relocation bytes), 447/447 data bytes.
+- Lengths (§5, built_stripped vs target_stripped): every member length-exact EXCEPT
+  `?OnQueryNewPalette` 224/223 (one trailing nop before the int3 pad).
+
+### OnQueryNewPalette — the one member not closed
+
+Semantics CLEARED (the body is right; the shape is one /GX collation away): null-check fc0_;
+`CClientDC dc(this)` (ctor 0x6b5c20 = GetDC+Attach, dtor 0x6b5c92 = ReleaseDC — the EH-bearing
+MFC inline stays out-of-line ✓); `msg = CWnd::GetCurrentMessage()` (0x6a908e); the force-background
+flag = `msg->message == WM_PALETTECHANGED` (0x311 read at MSG+4); `SelectPalette(fc0_, flag)`
+(0x6b4f07 → gdi32!SelectPalette via [this+4] = m_hDC); `::RealizePalette(dc's m_hDC)`
+(gdi32!RealizePalette IAT 0x76bf6c — a BARE m_hDC read, no GetSafeHdc null-test, reproduced with
+the CDCX derived-view accessor because the game's own MFC headers exposed the protected member);
+re-select the old palette with TRUE; `if (!nRealized) return FALSE; ::InvalidateRect(m_hWnd, NULL, TRUE);
+return TRUE`. Residual: the target hoists the /GX state-flip (`mov [esp+0x28],-1`) and the dtor's
+this-LEA above the `test/jne`, our build repeats them in each arm — 49 differing bytes, all in
+that 20-byte tail; four source shapes tried (`==0` early-return 123/172, `!=0` block 116/172 and
+reorders the front, single-exit rejoin 30/172 region, ppal-local variants), the early-return form
+is the best and keeps the front exact. Do not re-attempt blind; the lever is VC5's unwind collation,
+probably the function's scope-table shape (in .rdata, uncompared).
+
+### The 0x759880 global — NAMED (scope item 2)
+
+`?gRunInWindow@@3_NA`, Epsilon.obj .data (map row), VA 0x759880 — a **bool** (the `_N` mangle; the
+handlers read it with the byte test `A0/84`, a `BOOL` spelling produces the wrong 32-bit read —
+caught and fixed). SizeClient is therefore UNBLOCKED for its next decode: the flag selects the
+windowed path (GetWindowLong GWL_STYLE/GWL_EXSTYLE, AdjustWindowRectEx, SetWindowPos(0,0,0,w,h,
+SWP_NOMOVE|SWP_NOZORDER|SWP_NOACTIVATE), GetWindowPlacement/SetWindowPlacement with
+showCmd==SW_SHOWMAXIMIZED(3) guarded on the flag) — body mapped, not yet spelled this round.
+
+### Other identities this round pinned (for the continuation)
+
+- 0x492bf0 `?PostAdvance@CAmbitApplication@@QAEXXZ`, 0x492c20 `?PostQuit@@...` (WM_QUIT via
+  AfxGetThread()->GetMainWnd()), 0x492c70 CAmbitApplication::OnAdvanceCommand (tail-jmps to
+  Advance), 0x492c90 `?Advance@CAmbitApplication@@QAEXXZ` (Begin/EndWaitCursor + vcall on
+  0x75a5b8's vtable slot 0x4c), 0x492d30 `?RestoreWaitCursor@@...` — the earlier-build map's
+  Epsilon VAs are PINNED-IMAGE ACCURATE in this neighborhood.
+- 0x491bd0 — unnamed Epsilon helper `AfxGetThread() ? AfxGetThread()->GetMainWnd() : 0`
+  (stand-in `Sub491bd0`). 0x4942d0 — unnamed CAmbitApplication member, 16 B, compares +0xcc
+  against 0x320 (800), called with bActive from OnActivateApp (stand-in `Sub4942d0`).
+- 0x759890 = the CResourceMgr instance (unnamed in the map; sits between `theApp` and
+  `gRunInWindow`); `?GamePalette@CResourceMgr@@QAEPAVCDibPalette@@XZ` @0x4ae740 is the lazy
+  m_palette loader (resourcemgr r-pin). 0x75a5b8 = gSimMgr, 0x75a668 = gViewMgr
+  (usimmgr/umulticountry r-pins), 0x760648 = gCountries, 0x7606a0 = gGreatPowers,
+  0x760710 = gPowerIndex (udiplomacymgr r-pins).
+- The dialog handlers' machinery is fully named: 0x489040 `??0CWarpToPhaseDialog@@QAE@PAVCWnd@@@Z`
+  and 0x4892e0 `??0CConductDiplomacyDialog@@QAE@PAVCWnd@@@Z` (cheatdialogs r-pins; their vtable
+  0x6f0ab8); the locals call CSplitDialog::Preheat 0x4b61e0 / DoModal 0x4b62d0 (== 1 = IDOK) /
+  WashUp 0x4b6390; `CSliderCtrl::SetRange(0, 6, FALSE)` via 0x680b2a on a slider member at dialog
+  +0x74 (TBM_SETRANGE/TBM_SETRANGEMAX 0x407/0x408); the long SendMessage series uses USER32
+  SendMessageA (IAT 0x76c5dc) with msg 0x180 (the string-list register: lParam = the ten
+  view-name literals 0x7476b8..0x747768) and 0x19a/0x186/0x188/0x199/0x182/0x405/0x400; OnAmbitDeal's
+  tail and OnAdvanceMessage both reach gViewMgr slot 18 (two args).
+- OnConductDiplomacy's loop: gCountries[0..5] with "Great Power %2d, %s" (0x7477c0) then
+  gGreatPowers[0..21] with "Minor Nation %2d, %s" (0x7477a4) — CString empty-ctors 0x6a73f2,
+  CString::Format 0x6a1816, ~CString 0x6a753d; the nation-name getter 0x4fef90 is UNNAMED
+  (thiscall (CString&) on the country object, answers gEmptyString 0x75940c for null) — stand-in
+  needed. Its assert: `if (dword_759a98 == 0) Break("D:\\Epsilon\\MainFrm.cpp", 0x1bc)` —
+  0x499f50 = the cdib r5 `Break(file,line)` ✓ named; 0x759a98 still unnamed (stand-in).
+- 0x403af8/0x4074eb/0x404ff2/0x40a81c = the four ILTs behind the dialog locals (ctor/Preheat/
+  DoModal/WashUp). 0x6be946/0x680abb/0x6a8453 = the dialogs' three stack dtor-family calls.
+- UNCLAIMED keyless/static regions of this TU (same treatment as the round-1 0x497960 trio):
+  0x498b60..0x498d30 (~460 B: the windowed/full-screen toggle family incl. the gRunInWindow
+  toggle and two SizeClient(800,600) callers) and 0x498990..0x4989d0 (a 40-B +0xc4 setter with
+  InvalidateRect). Not in the earlier-build map's publics; invisible to the evidence machinery.
+
+### Continuation (next lane)
+
+1. **OnAmbitDeal @0x4981c0 (774 B)** and **OnConductDiplomacy @0x4985c0 (693 B)** — every callee
+   named (above); spell as dialog-local + SendMessage sequence. The unknowns to stand in: the
+   nation-name getter 0x4fef90, dword 0x759a98, the dialog classes' member views (slider at +0x74,
+   m_hWnd read via [esp+0xc0]/[esp+0xb0] homes). EH states 0..8 choreography per body.
+2. **GetOnTheScreen @0x499070 (430 B)** — the ten `??_C@` literals (their map rows exist: seg3
+   0x35d0..0x3680), "Minor Nation %2d, %s"/"Great Power %2d, %s", ostrstream; pairs with
+   OnShowScreenMessage (done).
+3. **ShowAssertDialog ×2 @0x499290/0x4993c0** (`@@YAXPADJ0@Z`/`@@YAXPADJJ@Z`) — ASSERTION/
+   " !@"/"0x"/"Error code was: " literals + ostream COMDATs; carry the TU's
+   `D:\Epsilon\MainFrm.cpp` literal (map row seg3 0x36a0 ✓ this TU emits it via these).
+4. **SizeClient @0x497cd0 (464 B)** — unblocked (gRunInWindow named); mapped, not spelled.
+5. **RegisterAmbitClass @ (map-ordered between SizeClient and PreCreateWindow)** — the two unnamed
+   fragments 0x497ea0..0x497f02 and 0x497f02..0x497f80; the free `@@YAPBDXZ` (returns const char*).
+6. OnQueryNewPalette's /GX collation residual (above).
+
+### Evidence, builds, drift
+
+- Target sha256 verified before every read/evidence run:
+  `63346490c488d2a4ef528e3c0884d823e60ac59f602fa82657b39aa040253279`.
+- Canonical builds `mainfrm-a` / `mainfrm-b` (/O2 /Ob2 via build.sh; sources staged to
+  D:\Epsilon). Build md5s: MainFrm.obj a=f91cbf0835428937b3becb9d82356542,
+  b=b33605d35452743720ba07e22d2e8480 — the two objects differ in exactly 1 byte (COFF timestamp,
+  offset 5). Object sha256s a=ed6d1748…, b=2064e29a…; host.exe sha256 a=a243cb46…, b=6a79dc4f…
+  (identities above). Canonical outputs copied into the module's build-a//build-b (the drift
+  script compares against build-a; the first drift run reported DRIFT against the STALE round-1
+  object before the copy — operational note for the next lane).
+- Source md5s identical before and after both builds: MainFrm.cpp db0942a786dc4c595e428e5a243205cf,
+  decls.h d479793c4f05e9348ef69424af70250f, host.cpp 8844b198bef461510a0fc926be8f9de5,
+  tcommand.h/tobject.h unchanged (70a6b98b…, be00ccb6…).
+- Evidence regenerated for both builds: `.local/evidence/modules/mainfrm-{a,b}.json` (+ -public,
+  reports-mainfrm-{a,b}/ 35 rows each), members.json grown 17→35 rows.
+- Input audit regenerated: 0 byte arrays, 0 hex literals, 0 number arrays, 0 inline asm, 0 bytes
+  found in reference, 0 placeholder markers; host.cpp's 30 empty + 8 constant-return stand-in
+  bodies recorded as such; strings 3 (the host record names/diagnostic; 1 in reference).
+- Drift: `hunt_drift.py … MainFrm.obj mfr-r2-drift-end1/end2` — **OK, OK** (throwaway tags;
+  canonical -a/-b never wiped). Start-of-round drift also OK.
+- Probe history: mfr-r2-b1 (the scratch tag for the decode loop; ~8 rebuilds as the spellings
+  converged — OnCreate ternary, gRunInWindow bool, SetBackgroundFillColor signature, the
+  OnQueryNewPalette shapes). Scratch: /tmp/opencode/mainfrm/ (snap-r2-1-prebatch1,
+  snap-r2-2-precanonical snapshots; r2dump/r2span/r2identify/r2diff probe scripts).
