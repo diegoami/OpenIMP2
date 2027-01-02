@@ -1159,3 +1159,22 @@ Round evidence: `/tmp/opencode/umpv-ev6/`, `/tmp/opencode/umpv-ev7/`,
 `/tmp/opencode/umpv_r6_field66_probes.json`,
 `/tmp/opencode/umpv_r7_shape_probes.json`,
 `/tmp/opencode/umpv_r8_o1_probes.json`.
+
+
+## tcommand.h adoption
+
+- Replaced the local `TEvent` + empty `class TCommand : public TEvent {}` stand-ins in
+  `src/decls.h` with `#include "tcommand.h"` (canonical header md5 `70a6b98ba625ea89085ca06434ed8507`,
+  0x18 `TCommand`). Added local link stand-in `void TEvent::Process() {}` to `src/host.cpp`. `src/UMultiplayerViews.cpp` untouched.
+- **`_$E` remap:** all 4 `_$E` labels shifted +1 (`_$E165→_$E166`, `_$E168→_$E169`, `_$E171→_$E172`, `_$E174→_$E175`); `members.json` updated.
+- Before → after (build-a / build-b identical modulo COFF timestamp): object **31/32**
+  exact outside relocations (**5060/5256** B, 1 raw exact, 1276 reloc B),
+  linked **1/32** exact (**20** B; **1/32** padded, **32** B),
+  gaps **1/1** exact (16 B, 0 layout diffs),
+  data **12/17** exact outside relocs (7 raw exact, 187/187 B, 2412 reloc B);
+  0 object-field diffs, 0 summary diffs, and 0 length changes vs fresh pre-adoption baseline. Host-link address jitter shifted ±1 byte coincidences on non-exact linked rows (0 exact-linked or unmasked-data regressions).
+- Input audit regenerated (`source_files=4`, `source_lines=2947`, `binary_inputs=2`, 0 byte arrays, 0 hex literals, 0 inline asm, 0 reference sequences/bytes; `strings=12/13` in reference — only `#include "tcommand.h"` new; `empty_bodies` +2 from `TEvent::Process()`). Drift check `hunt_drift.py` OK ×2. Canonical evidence regenerated
+  (`umpv-{a,b}.json`, `-public.json`, `reports-umpv-{a,b}/`, `input_audit_umpv_{private,public}.json`).
+- Canonical digests (`umpv-{a,b}-public.json`): `identity.module` `fee595477e4ec6a8266c0026709926d30e664b78f2aba6c79c4d297925d755e6` (unchanged);
+  `build-a` object `46a93c076cec6f9247d2636f91fded1b32bb4bd932b47da8f353dd6be9ab6d3f`, exe `da2707b344f534a9ad1745965c1a771da4a5130c4c95476cb71ffb8e8bb683ca`;
+  `build-b` object `6f4f3934d27f94b70afcce0edb65e21bcf15d281ec74937b325ed128d822fa3a`, exe `828ab4f8887898ad48c47ac8f94df8b2f148b9b2636492a3ed782c8db3b95363`.

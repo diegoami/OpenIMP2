@@ -1163,3 +1163,22 @@ Not integrated: private partial candidate. If consumed by the private ledger as 
 overhead is **+2 bytes (built content 802 vs target 800)**, not the "+1" recorded in
 Rounds 42/43 — same vacuous built_length_available root cause. The MakeGroupAvailable
 semantics correction and the 153/665 window stand.
+
+
+## tcommand.h adoption
+
+- Replaced the local `TEvent` + empty `class TCommand : public TEvent {}` stand-ins in
+  `src/decls.h` with `#include "tcommand.h"` (canonical header md5 `70a6b98ba625ea89085ca06434ed8507`,
+  0x18 `TCommand`). Added local link stand-in `void TEvent::Process() {}` to `src/host.cpp`. `src/UControlGroup.cpp` untouched.
+- **`_$E` remap:** all 11 `_$E` labels shifted +1 (`_$E180→_$E181`, `_$E183→_$E184`, `_$E186→_$E187`, `_$E189→_$E190`, `_$E192→_$E193`, `_$E195→_$E196`, `_$E198→_$E199`, `_$E201→_$E202`, `_$E204→_$E205`, `_$E207→_$E208`, `_$E210→_$E211`); `members.json` updated.
+- Before → after (build-a / build-b identical modulo COFF timestamp): object **98/123**
+  exact outside relocations (**9565/18914** B, 13 raw exact, 2360 reloc B),
+  linked **13/123** exact (**537** B; **13/123** padded, **624** B),
+  gaps **6/6** exact (144 B, 7 layout diffs),
+  data **21/31** exact outside relocs (11 raw exact, 308/308 B, 4684 reloc B);
+  0 object-field diffs, 0 summary diffs, and 0 length changes vs fresh pre-adoption baseline. Host-link address jitter shifted ±1 byte coincidences on non-exact linked rows (0 exact-linked or unmasked-data regressions).
+- Input audit regenerated (`source_files=4`, `source_lines=5352`, `binary_inputs=2`, 0 byte arrays, 0 hex literals, 0 inline asm, 0 reference sequences/bytes; `strings=16/17` in reference — only `#include "tcommand.h"` new; `empty_bodies` +2 from `TEvent::Process()`). Drift check `hunt_drift.py` OK ×2. Canonical evidence regenerated
+  (`ucgr-{a,b}.json`, `-public.json`, `reports-ucgr-{a,b}/`, `input_audit_ucgr_{private,public}.json`).
+- Canonical digests (`ucgr-{a,b}-public.json`): `identity.module` `7d62fcfb59e7e312698d421597395f679e0488bfd6d2184e6306a676428e4d08` (unchanged);
+  `build-a` object `fc99343b68705dd80f0ecbe0c723fdf9d2a6bbb65b4e36f21c312c48f5bd6588`, exe `5f6d7f9f52dcbffc70e035ca13a3477d3a89a3e29e545ff6f88dd61691079f78`;
+  `build-b` object `85db0c8536ca5719c6211a6ed17ec71625c1eb8f0deb3d0bbdb83c61312ddfad`, exe `5de9ab52a698c426358df66a6e9a82a1e56407d9b692e6abec95fa1a34790e87`.

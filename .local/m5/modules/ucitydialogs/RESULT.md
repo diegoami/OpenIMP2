@@ -1371,3 +1371,22 @@ The round that followed the last verified state was killed mid-experiment by the
 compiles only `UCityDialogs.cpp` — and the Round 39 canonical evidence and input
 audit were regenerated with it in place, so renaming it now would churn that record.
 Do not edit it, and do not copy spellings from it: it holds pre-round-27 forms.
+
+
+## tcommand.h adoption
+
+- Replaced the local `TEvent` + empty `class TCommand : public TEvent {}` stand-ins in
+  `src/decls.h` with `#include "tcommand.h"` (canonical header md5 `70a6b98ba625ea89085ca06434ed8507`,
+  0x18 `TCommand`). Added local link stand-in `void TEvent::Process() {}` to `src/host.cpp`. `src/UCityDialogs.cpp` untouched.
+- **`_$E` remap:** all 13 `_$E` labels shifted +1 (`_$E154→_$E155`, `_$E157→_$E158`, `_$E160→_$E161`, `_$E163→_$E164`, `_$E166→_$E167`, `_$E169→_$E170`, `_$E172→_$E173`, `_$E175→_$E176`, `_$E178→_$E179`, `_$E181→_$E182`, `_$E184→_$E185`, `_$E187→_$E188`, `_$E190→_$E191`); `members.json` updated.
+- Before → after (build-a / build-b identical modulo COFF timestamp): object **45/53**
+  exact outside relocations (**5489/16920** B, 3 raw exact, 2188 reloc B),
+  linked **3/53** exact (**36** B; **3/53** padded, **80** B),
+  gaps **1/1** exact (16 B, 2 layout diffs),
+  data **21/27** exact outside relocs (18 raw exact, 577/577 B, 1460 reloc B);
+  0 object-field diffs, 0 summary diffs, and 0 length changes vs fresh pre-adoption baseline. Stored `ucdl-a.json` was already post-`70da921` (2027-01-01); 0 object diffs, 0 summary diffs, 0 length changes. 0 linked or data content diffs vs fresh pre-adoption baseline (only pointer-masked vtable raw coincidences).
+- Input audit regenerated (`source_files=5`, `source_lines=4881`, `binary_inputs=2`, 0 byte arrays, 0 hex literals, 0 inline asm, 0 reference sequences/bytes; `strings=14/15` in reference — only `#include "tcommand.h"` new; `empty_bodies` +2 from `TEvent::Process()`). Drift check `hunt_drift.py` OK ×2. Canonical evidence regenerated
+  (`ucdl-{a,b}.json`, `-public.json`, `reports-ucdl-{a,b}/`, `input_audit_ucdl_{private,public}.json`).
+- Canonical digests (`ucdl-{a,b}-public.json`): `identity.module` `8dd6fcbc43c68e8ab806f22e22fb40b4c2317448ca4649483341818980d487f6` (unchanged);
+  `build-a` object `8ea54fb992d0ec1fd88206f4eaf08e82c397675f58efd552bb1287fbafea4446`, exe `60d3beb38696f1127242cd2790fb5211efdfb6b1e9ae3813f9bb1d3861e1f3b1`;
+  `build-b` object `20933e6c57537a583a3bd2febce7f55b18528e01ca072d045b2199035b7f46c1`, exe `f103b236d57ffcc249133e60af952c867510216a938f6a2c69b51f671f7107f7`.

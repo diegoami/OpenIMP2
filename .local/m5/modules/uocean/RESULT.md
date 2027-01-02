@@ -2204,3 +2204,22 @@ OccupyBy did not close (walled W-OB1), so the one-more-member rule does not trig
 - Call inventory (accepted state): target 11 calls (getter ×3, slot-0x60 ×3, slot-0x54 ×2, H_553dc0 ×2, H_598960 ×1) vs candidate 11, position-for-position ✓ — the r27 call-count alignment is preserved by the duplicated-tail spelling (two SFI call sites, each unconditional in its block, as in the target).
 - §5 length claims: OccupyBy object extent **~407 code bytes vs `target_stripped` 410** — NOT length-exact (3 short: the merged promotion −3, the widened param compare +2, the deferred tile extension −1); the linked row's 407 is the honest nm-resolved extent, not the address-window fallback.
 - Round scope: one member decoded in full, moved 13 → 138 (+125), one new wall (W-OB1) recorded after four measured-and-reverted probes. The two-member cap does not trigger (no closure); the round stops here per the one-round discipline.
+
+
+## tcommand.h adoption
+
+- Replaced the local `TEvent` + empty `class TCommand : public TEvent {}` stand-ins in
+  `src/decls.h` with `#include "tcommand.h"` (canonical header md5 `70a6b98ba625ea89085ca06434ed8507`,
+  0x18 `TCommand`). Added `TEvent`/`TCommand` runtime-class stubs (`DECLARE_DYNCREATE` in `tcommand.h`) and `void TEvent::Process() {}` to `src/host.cpp` (host-link only; `TEvent::classTEvent` base pointer set to 0 matching sibling records). `src/UOcean.cpp` untouched.
+- **`_$E` remap:** all 12 `_$E` labels shifted +1 (`_$E157→_$E158`, `_$E160→_$E161`, `_$E163→_$E164`, `_$E168→_$E169`, `_$E171→_$E172`, `_$E174→_$E175`, `_$E177→_$E178`, `_$E180→_$E181`, `_$E183→_$E184`, `_$E186→_$E187`, `_$E189→_$E190`, `_$E192→_$E193`); `members.json` updated.
+- Before → after (build-a / build-b identical modulo COFF timestamp): object **109/139**
+  exact outside relocations (**9628/17725** B, 21 raw exact, 2738 reloc B),
+  linked **21/139** exact (**475** B; **21/139** padded, **688** B),
+  gaps **18/18** exact (336 B, 3 layout diffs),
+  data **9/16** exact outside relocs (6 raw exact, 95/95 B, 292 reloc B);
+  0 object-field diffs, 0 summary diffs, and 0 length changes vs fresh pre-adoption baseline. Host-link address jitter shifted ±1 byte coincidences on non-exact linked rows (0 exact-linked or unmasked-data regressions).
+- Input audit regenerated (`source_files=4`, `source_lines=4569`, `binary_inputs=1`, 0 byte arrays, 0 hex literals, 0 inline asm, 0 reference sequences/bytes; `strings=10/11` in reference — only `#include "tcommand.h"` new; `empty_bodies` +2 from `TEvent::Process()`). Drift check `hunt_drift.py` OK ×2. Canonical evidence regenerated
+  (`uocn-{a,b}.json`, `-public.json`, `reports-uocn-{a,b}/`, `input_audit_uocn_{private,public}.json`).
+- Canonical digests (`uocn-{a,b}-public.json`): `identity.module` `376d40c1dad858203a658c5d37f3269fd198a96ceed33476249d885c7b811b92` (unchanged);
+  `build-a` object `07525c597fe232cf569572d6a1dad3b75b3dad7e632b0d1ed313571d7ad609ac`, exe `72f8f4d7db5f80ab19ce8dfb28087f65e6f1f61e54f3833354064763f54e1854`;
+  `build-b` object `280981744d474fb03a57d142d371cec48fbd1b451eeb1765a76d66f7b32bc61f`, exe `8d29657de2192b656de299d9043027346b0755b1c29ce6533bc988649939302b`.

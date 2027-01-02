@@ -752,3 +752,22 @@ that matters is `this`-vs-`items_` and `s1`-vs-`s2`, and no named local copy cha
 **Conclusion:** both residuals remain; the source on disk is unchanged and the module is
 still 73/75. The two walls stand, now with the slot rule completed and the `this`-vs-`items_`
 rotation identified as PWN's first divergence.
+
+
+## tcommand.h adoption
+
+- Replaced the local `TEvent` + empty `class TCommand : public TEvent {}` stand-ins in
+  `src/decls.h` with `#include "tcommand.h"` (canonical header md5 `70a6b98ba625ea89085ca06434ed8507`,
+  0x18 `TCommand`). Added `TEvent`/`TCommand` runtime-class stubs (`DECLARE_DYNCREATE` in `tcommand.h`) and `void TEvent::Process() {}` to `src/host.cpp` (host-link only; `TEvent::classTEvent` base pointer set to 0 matching sibling records). `src/UNewspaper.cpp` untouched.
+- **`_$E` remap:** all 12 `_$E` labels shifted +1 (`_$E153→_$E154`, `_$E156→_$E157`, `_$E159→_$E160`, `_$E162→_$E163`, `_$E165→_$E166`, `_$E168→_$E169`, `_$E171→_$E172`, `_$E174→_$E175`, `_$E177→_$E178`, `_$E180→_$E181`, `_$E183→_$E184`, `_$E186→_$E187`); `members.json` updated.
+- Before → after (build-a / build-b identical modulo COFF timestamp): object **73/75**
+  exact outside relocations (**14036/15802** B, 9 raw exact, 4860 reloc B),
+  linked **9/75** exact (**155** B; **9/75** padded, **256** B),
+  gaps **6/6** exact (96 B, 3 layout diffs),
+  data **5/8** exact outside relocs (3 raw exact, 80/80 B, 156 reloc B);
+  0 object-field diffs, 0 summary diffs, and 0 length changes vs fresh pre-adoption baseline. (Note: pre-adoption Dec 30 stored `unws-a.json` predated the 2027-01-01 `check_function.py` relocation-mask update; all 75 code rows match the fresh pre-adoption baseline identically.) Host-link address jitter shifted ±1 byte coincidences on non-exact linked rows (0 exact-linked or unmasked-data regressions).
+- Input audit regenerated (`source_files=4`, `source_lines=3189`, `binary_inputs=2`, 0 byte arrays, 0 hex literals, 0 inline asm, 0 reference sequences/bytes; `strings=14/15` in reference — only `#include "tcommand.h"` new; `empty_bodies` +2 from `TEvent::Process()`). Drift check `hunt_drift.py` OK ×2. Canonical evidence regenerated
+  (`unws-{a,b}.json`, `-public.json`, `reports-unws-{a,b}/`, `input_audit_unws_{private,public}.json`).
+- Canonical digests (`unws-{a,b}-public.json`): `identity.module` `8d7468aae7ed782b8a4ad805ba7e1c1dddc428bfb13dfff91fcd1134b38f7702` (unchanged);
+  `build-a` object `e53f7200b8d1069f793cd7436e957100717adf2fd9eda3564cbac3e91020c27d`, exe `f8c71673e9421ca6c236c31939a9084eea7e6c56504eb086931b9a5936c3efc6`;
+  `build-b` object `8ded13cfb15bc9b5471d2340806bd497b40241e71de5b0a5bb0380895402ee19`, exe `8626a81e4ac17691cd0ae991c5b9092532742b7e1ddb1de75d4cdf363112635b`.

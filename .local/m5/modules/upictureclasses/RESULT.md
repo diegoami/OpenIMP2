@@ -269,3 +269,22 @@ are fully pointer-masked (0 unmasked bytes) with the reconstructed slot layouts 
 tool's `exact_outside_masks: false` result, as in earlier modules; and the only residuals
 are the expected host-link-dependent pointer/call differences in the 46 non-raw-exact
 linked functions.
+
+
+## tcommand.h adoption
+
+- Replaced the local `TEvent` + empty `class TCommand : public TEvent {}` stand-ins in
+  `src/decls.h` with `#include "tcommand.h"` (canonical header md5 `70a6b98ba625ea89085ca06434ed8507`,
+  0x18 `TCommand`). Added local link stand-in `void TEvent::Process() {}` to `src/host.cpp`. `src/UPictureClasses.cpp` untouched.
+- **`_$E` remap:** none (`members.json` has 0 `_$E` rows; untouched).
+- Before → after (build-a / build-b identical modulo COFF timestamp): object **49/49**
+  exact outside relocations (**2498/2498** B, 3 raw exact, 656 reloc B),
+  linked **3/49** exact (**85** B; **3/49** padded, **112** B),
+  gaps **3/3** exact (48 B, 0 layout diffs),
+  data **12/18** exact outside relocs (6 raw exact, 176/176 B, 2892 reloc B);
+  0 object-field diffs, 0 summary diffs, and 0 length changes vs fresh pre-adoption baseline. Host-link address jitter shifted ±1 byte coincidences on non-exact linked rows (0 exact-linked or unmasked-data regressions).
+- Input audit regenerated (`source_files=4`, `source_lines=2094`, `binary_inputs=0`, 0 byte arrays, 0 hex literals, 0 inline asm, 0 reference sequences/bytes; `strings=5/6` in reference — only `#include "tcommand.h"` new; `empty_bodies` +2 from `TEvent::Process()`). Drift check `hunt_drift.py` OK ×2. Canonical evidence regenerated
+  (`upcl-{a,b}.json`, `-public.json`, `reports-upcl-{a,b}/`, `input_audit_upcl_{private,public}.json`).
+- Canonical digests (`upcl-{a,b}-public.json`): `identity.module` `7a9735b09918481175e73c321dae55fdfa5ccead99580aab28bdfe4b64620b4a` (unchanged);
+  `build-a` object `3045e36bb80f829ba8a99fb73036fc41661320838e6e77848d5c5b2f4b08d45a`, exe `ac11615ce084fa814c90991eca2ea89ba4d0d30d8b5720caa665d91221971adb`;
+  `build-b` object `f14010d38e4d236d7233a6c628024db61f1e03cf482d3e3562a150f75d4191dc`, exe `981bf4bdf81749b3afe95a8d0fd97ff4da6cebfbc59a053da9d196eb3152b3a8`.
