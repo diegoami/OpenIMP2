@@ -831,3 +831,419 @@ CreateSection, UseClut, **InheritPalette**) + 2 data rows; a/b differ in exactly
 4. Read/Write bring the TRY/CATCH machinery into the object; the AFX_EXCEPTION_LINK ctor
    comes from nafxcw (no object emission) — verified: no new COMDATs appeared beyond the
    expected.
+
+## Round 6
+
+Scope executed: the round-5 "cheap pins" — which the target's actual layout moved — plus the
+opens that proved cheap. Seven members decoded paper-first and byte-verified across seven
+probe builds (cdib-r6-a0..a6); canonical cdib-a / cdib-b.
+
+### The round-5 region note was wrong twice; here is the real map
+
+The round-5 continuation note priced the region from the earlier-build map's GAP numbers
+("CopyPixels (~80), LoadResource (144), ..."). Reality (all pinned this round by ILT xrefs,
+call-site scans and the earlier-map gap chain):
+
+- **0x48770e–0x487ea0 contains only**: DetachMapFile (0x487740, 49 B), CopyPixels
+  (0x487790, body to 0x487d22 ≈ 1419 B — the "(earlier 80)" was the gap, not the body),
+  then a 368-byte int3 gap to 0x487e9f. PixelPitch/MakeRegionPresent/Preload are NOT there.
+- **The real tail** (this build): LoadResource 0x487fd0, DetectEdges 0x488140,
+  CreateOutline 0x488320, MapColorsToPalette 0x4887b0, FlipVertically 0x4888f0,
+  GetPageSize 0x488a20, MakeRegionPresent 0x488a50, Preload 0x488ae0, TU `$E` stubs
+  0x488b80–0x488c06 (zero-init CSize/CRect-like static aggregates of this TU — the
+  `_init_CDib`-at-0x759448 precedent), GetHeight 0x488c20, StorageWidth 0x488c40,
+  PixelPitch 0x488c70, one more `$E` stub 0x488ce0. Gap chain vs the earlier map:
+  FlipVertically→GetPageSize→MakeRegionPresent→Preload = 304/48/144 bytes — EXACT matches.
+- **??1CDibSection16 = 0x486600** (round 3's "the image is NOTHING (int3)" is WRONG — a
+  real 33-byte function sits there: `if ([this+0x28]) DeleteObject([this+0x28]);
+  [this+0x28]=0; [this+0x2c]=0;` — no vtable stores, no base-dtor call, so CDibSection16 is
+  a STANDALONE class in CDib.cpp, its +0x28 the CreateDIBSection HBITMAP). The
+  ??1CDibSection16→CreateSection gap = 64 bytes = 0x486600→0x486640, matching the earlier
+  map exactly. Still blocked on the class layout (the DrawTransparent lane).
+- **??1AFX_EXCEPTION_LINK = 0x487360**: a 5-byte COMDAT (`jmp AfxTryCleanup`, nafxcw
+  0x6a8289) that the target's CDib.obj emits and ours does not (our Read/Write inline the
+  dtor call). It arrives with the first member that references it out-of-line (DrawTransparent's
+  SEH). Not in members.json.
+- **Dead ILT thunks are normal here**: DetachMapFile, MapColorsToPalette, GetPageSize and
+  MakeRegionPresent have thunks with ZERO call sites in the whole image — VC5 emits an ILT
+  entry per external symbol regardless. Their pins rest on the exact gap chain, not callers.
+
+### Naming evidence (recorded because the map's `i` rows mislead)
+
+`?StorageWidth@CDib@@QBEHXZ` and `?PixelPitch@CDib@@QBEHXZ` are CDib.obj rows in the
+earlier map (local/`i` class), and the build's tail pair (0x488c40, 0x488c70) sits exactly
+48 bytes apart like StorageWidth→PixelPitch (48) there. Semantics seal it:
+StorageWidth = the padded row width (`sixteen ? (w+1)&~1 : (w+3)&~3` — GetPixelAddress's
+own width term, called by DrawTransparent ×2, CopyPixels ×12 and ~38 external sites in
+0x5b5xxx/0x5f0xxx/0x625xxx TUs); PixelPitch = ±StorageWidth by height sign (the signed row
+stride, used only by CopyPixels). `?BytePitch@CDib@@QBEHXZ` appears ONLY as an
+`i UTacViews.obj` row — a CDib member DEFINED in another TU (like BytePitch, out-of-TU
+definitions exist in this codebase), not our tail. The 13-byte abs(biHeight) helper
+(0x488c20, called once by DrawTransparent at 0x486411 for `row = H - y - 1`) has NO earlier-map
+row — it was inlined away there — and is spelled here as private `GetHeight` (PROVISIONAL
+name; only the bytes are pinned, flagged in decls.h).
+
+### The volatile discovery (banked mechanism 1)
+
+The earlier map's `?MakeRegionPresent@@YAXPCEH@Z` is NOT const: VC5 mangles const with `B`
+(AttachMapFile's `PBD` = const char*), so `PC` = **volatile** — the signature is
+`void MakeRegionPresent(volatile unsigned char *p, int flag)`. That volatility is load-bearing:
+the target's page-touch loop performs a DEAD look-back load (`mov dl,[edx]; mov dl,[eax]`
+into the same byte) and VC5 only keeps it because the reads are volatile. Same mechanism in
+Preload: spelled with plain `bits_`, our compiler **deleted the entire loop** (dead loads,
+no stores); with a `volatile unsigned char *vb` local the loop returns byte-for-byte.
+The input audit stays clean — volatility is a type, not a byte trick.
+
+### The seven members (all length-exact per §5: built_stripped == target)
+
+| member | entry | object window | verdict |
+|---|---|---|---|
+| ?DetachMapFile@CDib@@AAEXXZ | 0x487740 | **41/41 EXACT** (2 relocs; linked firstdiff 17 = IAT bytes only) | CLEARED, exact |
+| ?GetHeight@CDib@@ABEHXZ (provisional name) | 0x488c20 | **13/13 EXACT, linked-EXACT** | CLEARED, exact |
+| ?StorageWidth@CDib@@QBEHXZ | 0x488c40 | **30/30 EXACT, linked-EXACT** | CLEARED, exact |
+| ?PixelPitch@CDib@@QBEHXZ | 0x488c70 | **72/75** | CLEARED semantics; new tie wall (below) |
+| ?Preload@CDib@@QAEXXZ | 0x488ae0 | **83/92** | CLEARED semantics; new tie wall (below) |
+| ?GetPageSize@@YAKXZ | 0x488a20 | **17/17 EXACT** (1 reloc; free __cdecl fn) | CLEARED, exact |
+| ?MakeRegionPresent@@YAXPCEH@Z | 0x488a50 | **67/89** | CLEARED semantics; new tie wall (below) |
+
+Semantic audits (all CLEARED on paper, then byte-verified):
+
+- **DetachMapFile** (49 B): `if (spare28_) { UnmapViewOfFile(spare30_);
+  CloseHandle(spare2c_); CloseHandle(spare28_); spare28_ = 0; }` — Empty's mapped-file
+  release WITHOUT the zero sweep (only spare28_ zeroed; spare2c_/spare30_ left stale). The
+  CloseHandle IAT loads once into edi inside the branch and is called twice via `call edi`
+  — the Empty-ebx factoring, with the load lazily inside the branch (what Empty's wall
+  needs! see continuation notes).
+- **GetHeight** (13 B): `return info_->biHeight > 0 ? info_->biHeight : -info_->biHeight;`
+  — test/jg/neg, no CSE (DrawThyself idiom).
+- **StorageWidth** (30 B): the bool-flag shape (`xor ecx; sete cl; test cl,cl; je`) with
+  info_ loaded once into eax and the width load (`mov eax,[eax+4]`) sitting between the cmp
+  and the sete, overwriting info_.
+- **PixelPitch** (75 B): `bool flip = biHeight >= 0;` (setge cl) with the sixteen test
+  RECOMPUTED in each arm (no CSE, DrawThyself class), neg only in the flip arm, the flip
+  arm inline and the non-flip arm at the je target.
+- **GetPageSize** (21 B): `SYSTEM_INFO info; GetSystemInfo(&info); return
+  info.dwPageSize;` — sub 0x24 frame, IAT 0x76c220 = GetSystemInfo (resolved via the
+  .idata walk; earlier rounds' IAT-delta map did not cover it). `YAK` = __cdecl.
+- **MakeRegionPresent** (109 B) / **Preload** (112 B): shared shape — TU statics
+  `pageSize_` (0x747028) and `pageSize16_` (0x74702c) each initialized to the source's own
+  −666 sentinel; the lazy-init block (GetSystemInfo; cache dwPageSize and dwPageSize*16) is
+  INLINED IN BOTH (two copies, spelled inline here too); then
+  `off = (pageSize + base − 1 & ~(pageSize − 1)) − base + pageSize16` and a do-while that
+  touches each page with the dead 16-page look-back volatile load. Preload's base = bits_
+  (+0xc), size = spare20_ (+0x20), read into ebx/ebp as the FIRST statements.
+
+### New mechanisms (banked)
+
+1. **The merged-`int w` local cracks the bool-flag register.** StorageWidth spelled with
+   direct returns put the flag in AL (info_ stayed in ecx); spelling `bool sixteen = ...;
+   int w; if (sixteen) w = ...; else w = ...; return w;` put the flag in CL and moved the
+   width load between cmp and sete — EXACT. (PixelPitch's arms and Preload/MRP loops
+   already use the merged-local form.)
+2. **Entry member loads = first statements.** Preload's `volatile unsigned char *vb =
+   bits_; unsigned size = spare20_;` as the first two statements reproduce the target's
+   interleaved prologue (push ebx; mov ebx,[ecx+0xc]; push ebp; mov ebp,[ecx+0x20]; …)
+   and free ecx by entry — with the reads AFTER the init block, ours copied `this` to ebx
+   instead and the whole loop regressed to anchor form.
+3. **The back-offset local restores the base-form loop.** `unsigned back = off -
+   pageSize16; c = p[back]; c = p[off];` in MakeRegionPresent gives the target's
+   recompute-per-iteration loop (16 bytes, cost-equal); without it ours strength-reduces
+   to an anchor-advance loop (18 bytes).
+4. **VC5 mangles volatile as `PC`, const as `PB`** — check a PCE param against PBD
+   precedents before trusting a transcription.
+5. **Dead ILT thunks exist** (no callers in the image); a thunk is not evidence of callers.
+
+### Walls (new records — all allocation/scheduling ties, semantics exact)
+
+1. **PixelPitch 72/75**: the flip arm's sixteen flag lands in DL in the target
+   (`33 d2 / 0f 94 c2 / 84 d2`) and in CL in ours (`33 c9 / 0f 94 c1 / 84 c9`) — 3 bytes;
+   the non-flip arm, the flag layout, the neg placement and everything else are exact.
+   GetPixelAddress allocation-wall class.
+2. **Preload 83/92**: the init-block store schedule — ours flushes the `pageSize_` store
+   before the ×4 shl (`89 35 …; c1 e7 04`), the target computes the shl first then stores
+   both (`c1 e7 04; 89 35 …; 89 3d…`) — 5 bytes; three statement orders probed (locals
+   first, ps16-first, statics-direct) and all canonicalize to ours; plus one lea modrm byte
+   (`8d 44 1e` [esi+ebx] vs `8d 44 33` [ebx+esi]). Everything else byte-exact including the
+   whole loop and epilogue.
+3. **MakeRegionPresent 67/89**: the esi/edi pair assignment is globally swapped — the
+   entry sentinel read lands in esi BEFORE `push edi` in ours and in edi after all three
+   pushes in the target, and the same swap shows in the loop (`2b d6`/`03 c7` vs
+   `2b d7`/`03 c6`) and the init dance (ours shls the copy, the target shls the load
+   register in place) — plus the loop's cost-equal back-form (`lea edx,[eax+ecx]` vs
+   `mov edx,eax`, both 16-byte loops). The `back`-local spelling bought the loop form (+9);
+   the pair assignment itself is not reachable from the spellings probed.
+
+### Before → after (the three numbers)
+
+| metric | round 5 | round 6 |
+|---|---|---|
+| exact_outside_relocations | 28/39 | **32/46** (4 new exact members; 7 members added) |
+| bytes equal / compared | 3956/5027 | **4279/5384** |
+| data rows | 21/21 | **29/29** (added pageSize_ + pageSize16_, each 4 B, −666) |
+| linked-exact | 5 code + 2 data | **7 code (incl. GetHeight, StorageWidth linked-EXACT) + 4 data** |
+| gaps | — | 4/5 exact, 101 bytes |
+| Walls: Empty, GetPixelAddress ×2, ctor(CSize,int), copy-ctor, AttachMapFile, AttachMemory, CopyToMapFile, Compress, Read, Write | unchanged | unchanged, byte-identical (windows re-verified from the fresh evidence: 45/166, 10/113, 2/110, 254/336, 174/254, 293/301, 185/193, 273/400, 696/704, 183/464, 67/212) |
+
+### Canonical round
+
+- members.json: 46 code members + 6 data rows (added the 7 new code members and the two
+  −666 TU statics). decls.h: private `GetHeight()` added (provisional name flagged);
+  MakeRegionPresent corrected to `volatile unsigned char *p` (mangle PBEH → PCEH,
+  matching the earlier map). host.cpp unchanged.
+- build-a/CDib.obj md5 c65055402623e93a1ebad3b4665ef040, build-b
+  5c4d7f74aabb56ab3d2311dfb7958a61; a/b differ in exactly 1 byte (COFF timestamp, cmp
+  offset 5).
+- Source md5s before AND after both builds: CDib.cpp 5131ad11dfaf4bd5eebf7d2eab1f0d3d,
+  decls.h 413cd7c6daf0bd7ff80a3d3e0ce1dc55, host.cpp a05d890b86e41845c1e3409b68d82871.
+- Target sha256 re-verified before and after the evidence runs
+  (63346490c488d2a4ef528e3c0884d823e60ac59f602fa82657b39aa040253279).
+- Evidence regenerated for a and b: cdib-{a,b}.json, cdib-{a,b}-public.json,
+  reports-cdib-{a,b}/ (52 per side), input_audit_cdib_{private,public}.json (0 byte
+  arrays, 0 hex literals, 0 number arrays, 0 inline asm; 8 string literals all present in
+  the reference; the one empty body is host.cpp's Break stand-in, recorded as such).
+- Drift: start cdib-r6-drift0 OK, end cdib-r6-drift-end1/end2 OK (throwaway tags; the
+  module-local build-a/build-b were refreshed from the canonical build before the end
+  drift). Probe tags cdib-r6-a0..a6 under /mnt/c/Temp/openimp2/build/.
+- Built vs target (linked, built_stripped/target_stripped per §5) for the new members:
+  DetachMapFile 49/49, GetHeight 13/13, StorageWidth 30/30, PixelPitch 75/75, Preload
+  112/112, GetPageSize 21/21, MakeRegionPresent 109/109 — all length-exact.
+
+### Continuation notes (next lane)
+
+1. **CopyPixels (0x487790, ~1419 B) is a full lane**, not a cheap pin. Structural decode
+   (from this round, for the next lane): rect clip (`if (xSrc<0) {x−=xSrc; width+=xSrc;
+   xSrc=0;}` and the y pair), width/height zero guards, this=SOURCE (address computed
+   inline from x,y with the flip row math and StorageWidth/PixelPitch), dib=DEST (its
+   address via dib.GetPixelAddress(xSrc,ySrc) CONST overload — the param is `const`/gets
+   the const GPA through ILT 0x404dd1), row advances = ±PixelPitch-shaped
+   (flip?−:+(sixteen?2×StorageWidth:StorageWidth2) — note the non-16 case calls 0x405e66
+   → PixelPitch, the 16 case doubles StorageWidth), fast path when bitCounts equal AND
+   rop==−1 (rep movsd+movsb per row), else per-pixel paths: 16→16 key check `(pix &
+   0x7fff) == 0x7c1f` (a HARD-CODED transparent color, rop only used for the −1 test and
+   the byte key & 0xff), 8→8 key skip, 8→16 via a 256-entry table at **0x752fd8** (.data —
+   needs a data row + host stand-in or a data member row). Budget a full lane; the table
+   may be written by a static initializer ($E) of this TU — check the 0x488b80 stub group.
+2. **DrawTransparent (0x4861c0, ~864 B) + ??1CDibSection16 (0x486600 — PINNED THIS ROUND,
+   33 B) are one lane**: the standalone CDibSection16 class's layout is only visible
+   through DrawTransparent (SEH frame, global 0x759890, CreateCompatibleDC +
+   CreateDIBSection, calls GetHeight 0x486411 and StorageWidth 0x486356/0x486421). When it
+   lands it brings ??1AFX_EXCEPTION_LINK (0x487360, the 5-byte jmp COMDAT).
+3. **Empty's wall may crack with DetachMapFile's shape**: Empty's residual is exactly the
+   hoisted ebx CloseHandle load; DetachMapFile (exact) loads edi INSIDE the branch and
+   calls `call edi` twice. Compare the two TU contexts — the difference may be that
+   DetachMapFile's branch is the whole function (no post-branch code to span). Worth one
+   probe round before calling Empty permanent.
+4. LoadResource (0x487fd0, FindResourceA/LoadResource/GlobalFree IATs at 0x76c230/34/38)
+   and DetectEdges (0x488140) are the next mid-size members; CreateOutline (0x488320),
+   MapColorsToPalette (0x4887b0), FlipVertically (0x4888f0) after them. All have external
+   call sites (0x49325f/0x4932c5/0x489f5f+0x4aba5b/0x549f7a) that pin their names.
+5. The 3 new tie walls join the recorded tie family — do not re-attempt without new
+   scheduling-class knowledge. The merged-`int w` mechanism (1) and the entry-loads
+   mechanism (2) are the new crackers to try FIRST on any new member with bool flags.
+
+## Round 7
+
+Scope executed: the REAL tail after Round 6's map correction — LoadResource (0x487fd0),
+DetectEdges (0x488140), MapColorsToPalette (0x4887b0), FlipVertically (0x4888f0) — decoded
+paper-first and byte-iterated across five probe builds (cdib-r7-a0..a4); canonical cdib-a /
+cdib-b. CopyPixels (0x487790) and CreateOutline (0x488320) were NOT ground this round —
+budget went to the tail; both carry full continuation notes below.
+
+⚠ **Workspace lesson: `dis_range.py` writes a FIXED `_chunk.bin` — two parallel
+invocations clobber each other and a dump can silently contain the OTHER address's bytes.**
+Round 7 initially "decoded" FlipVertically as a byte-clone of DetectEdges because of this.
+Run disassemblies sequentially (or give the chunk a unique name) and re-verify any dump that
+shares a workspace with another job.
+
+### LoadResource — EXACT (232/232, the 33rd exact member)
+
+| member | entry | object window | verdict |
+|---|---|---|---|
+| ?LoadResource@CDib@@QAEHPBDPAUHINSTANCE__@@@Z | 0x487fd0 | **232/232 EXACT** (13 relocs; built_stripped 284 == target 284) | CLEARED, exact |
+| ?DetectEdges@CDib@@QAEHXZ | 0x488140 | 75/368 | CLEARED semantics; wall (below) |
+| ?MapColorsToPalette@CDib@@QAEHPAVCPalette@@@Z | 0x4887b0 | 100/300 | CLEARED semantics; wall (below) |
+| ?FlipVertically@CDib@@QAEXXZ | 0x4888f0 | 106/220 | CLEARED semantics; wall (below) |
+
+Semantic audits (all CLEARED on paper, then byte-verified):
+
+- **LoadResource** (222-byte body + its own ComputePaletteSize switch/index tables at
+  0x4880b0/0x4880cc, content extent 284): `HRSRC hrsrc = FindResourceA(instance, name,
+  RT_BITMAP /* push 2 */); if (hrsrc == NULL) return 0; HGLOBAL hGlb =
+  LoadResource(instance, hrsrc); Empty(); spare14_ = 0; spare18_ = 0; info_ =
+  (BITMAPINFOHEADER *)hGlb; ComputePaletteSize(info_->biBitCount); ComputeMetrics(); bits_ =
+  (unsigned char *)(palette_ + numColors_); MakePalette(); return 1;` — **NO error literals,
+  NO 'BM' check, NO GlobalFree/GlobalLock** (the round-1 continuation-note guess is dead:
+  FindResourceA failure returns 0 silently; the RT_BITMAP resource is used pre-locked,
+  info_ pointing straight at the resource memory). The IATs are FindResourceA 0x76c230 /
+  LoadResource 0x76c234 (verified by the .idata walk). The entry shape is the attach-member
+  family (name into eax as the first statement, `mov esi,ecx` between the pushes, Empty
+  called with the LoadResource return saved to edi first, `xor eax,eax` hoisted right after
+  Empty for the `mov ax,[edi+0xe]` bitcount route, stores +14/+18/+10, then the inlined
+  ComputePaletteSize with the guard `if (info_ && biClrUsed)` AFTER the argument read — the
+  argument dereference happens unguarded, faulting on info_==0 exactly like the source), and
+  the tail is AttachMapFile's (palette_ = info_+1, `lea edx,[eax+ecx*4]`, MakePalette,
+  `pop edi; mov eax,1; pop esi; ret 8`). **The inlined ComputeMetrics here reproduced
+  BYTE-FOR-BYTE** (`mov eax,[edi+4]; xor edx,edx; mov dx,[edi+0xe]; imul eax,edx` — the
+  xor-route width-first form that is the recorded attach-member wall): so the
+  round-4/5 wall is CONTEXT-SPECIFIC to the attach members' schedules, not universal —
+  a fresh inlining site can compile clean.
+- **DetectEdges** (376 B): 1-bpp only (`if (info_->biBitCount != 1) return 0;`); stride =
+  `(info_->biWidth + 31) / 32 * 4` as the SIGNED-division idiom (`add 0x1f; cdq; and
+  edx,0x1f; add; sar 5; shl 2` — the EXPRESSION form, not the ComputeMetrics statement
+  form); `int size = stride * abs-ternary(biHeight)`; `buf = new unsigned char[size]` (??2);
+  `memset(buf, 0, spare20_)` — the count is the MEMBER, not size (original overrun risk
+  reproduced); then per byte x over the whole image, into the zeroed output: `if (x - stride
+  >= 0) buf[x] |= bits[x-stride] & ~bits[x];` (up), `if (x + stride < size) buf[x] |=
+  bits[x+stride] & ~bits[x];` (down), `buf[x] |= (bits[x] << 1) & ~bits[x];`,
+  `if (x / stride == (x - 1) / stride) buf[x] |= (bits[x-1] << 7) & ~bits[x];`,
+  `buf[x] |= (bits[x] >> 1) & ~bits[x];`,
+  `if (x / stride == (x + 1) / stride) buf[x] |= (bits[x+1] >> 7) & ~bits[x];` — six
+  fresh `~bits[x]` derivations per iteration (no CSE on the NOT, DrawThyself class), the
+  row-check divisions as REAL `cdq/idiv` against the stride in ebp, `delete buf; return 1`.
+  Target register plan: stride→ebp, size→ebx/L0, buf→L2 (esi = buf − bits_ anchor),
+  bits_→edx/L1, x→edi, walking p→ecx (`inc ecx`), `1 - bits_` precomputed→L4, `x + 1`→L5.
+- **MapColorsToPalette** (308 B): frame `sub 0x504` = this(4) + `unsigned char map[256]` +
+  `PALETTEENTRY pe[256]`; loop 1 fills `map[i] = (unsigned char)GetNearestPaletteIndex(
+  palette->m_hObject, RGB(rgb->rgbRed, rgb->rgbGreen, rgb->rgbBlue))` — the hPal member read
+  INSIDE the loop ([ebp+4] per iteration, no local, no GetSafeHandle ternary), the IAT value
+  hoisted into ebx at entry, palette_ walked by esi, i in edi, map[i] as `[esp+edi+0x14]`;
+  then the ONE-statement fix `map[0xfd] = 0xfd;`; then StorageWidth inlined (the flag/sete
+  discipline) × abs-ternary(biHeight) = size; `for (int k = size; k != 0; k--) *p++ =
+  map[*p];` (the target's `xor edx,edx; mov dl,[ecx]; inc ecx; dec eax; mov dl,
+  [esp+edx+0x14]; mov [ecx-1],dl; jne`); `GetPaletteEntries(palette->m_hObject, 0, 256,
+  pe)`; loop 3 writes back THREE bytes of each RGBQUAD (rgbReserved left as-is):
+  `dst->rgbRed = pe[j].peRed; dst->rgbGreen = pe[j].peGreen; dst->rgbBlue = pe[j].peBlue;`
+  with dst walking +4 and the src anchored at &pe[0].peGreen ([ecx-1] peRed first, ecx += 4,
+  [ecx-4] peGreen, [ecx-3] peBlue — the MakePalette fill-loop mechanism inverted, minus the
+  fourth store); tail `info_->biClrUsed = 256; return 1`. IATs verified: GetPaletteEntries
+  0x76be08, GetNearestPaletteIndex 0x76be0c.
+- **FlipVertically** (228 B): `unsigned short bitcount = info_->biBitCount;` (held 16-bit in
+  si with on-use zero-extension — the `/8` compiles as `and 0xffff; shr 3`, NOT the signed
+  cltd form; `int bitcount` gives the cltd form and was rejected); `unsigned rowbytes =
+  StorageWidth() * bytespp` (bytespp as a named local — without it the zero-ext and the shr
+  separate and the fold lands 8 bytes late); `rowbuf = malloc(rowbytes)` — CRT malloc/free
+  DIRECT (`call 0x682050`/`0x681fe0`, not operator new — verified against the target's
+  MakePalette which uses ??2 0x6a73a5 for `new unsigned char[]`); `bottom = bits_; top =
+  bits_ + abs-ternary(biHeight) * rowbytes - rowbytes;` (the abs-ternary written TWICE —
+  neg on the ebp copy for top, re-derivation from the raw height in eax for the count);
+  `for (i = |height|/2; i != 0; i--)` with three inline-rep-movs `memcpy(rowbuf, bottom, ·);
+  memcpy(bottom, top, ·); memcpy(top, rowbuf, ·); bottom += rowbytes; top -= rowbytes;`;
+  `free(rowbuf)`. Frame `sub 0xc` + 4 pushes, no ebp; rowbuf in L1, bits_/bottom in L0,
+  counter in L2, top in ebp, rowbytes in ebx.
+
+### Walls (new records — all allocation/scheduling ties, semantics exact)
+
+1. **DetectEdges 75/368**: entry this→EDI (push edi) vs target this→ESI (push esi) — a
+   3-modrm-byte swap — plus the frame-slot shift it causes: ours reloads bits_ from its slot
+   in the loop preheader while the target holds edx=bits_ from the memset; ours recomputes
+   `1 - bits_` per iteration from slot L3 while the target keeps L4; the buf slot lands one
+   slot off. Everything else — the six-term loop, the js/jge skips, the cdq/idiv row checks,
+   the shl/shr 7 neighbor-byte folds, the delete — matches.
+2. **MapColorsToPalette 100/300**: (a) loop 1's RGB component load order — target blue
+   ([esi]) FIRST then green then red (rightmost-| term first); ours green first (6 bytes);
+   (b) the width lands in EAX in the target (8-bit `and al,0xfe` fold, flag consumed by the
+   test first) and in ECX in ours (32-bit `and ecx,-2`), which cascades: size→EAX (target)
+   vs size→ECX (ours), the loop-2 entry dec/inc dance (`mov edx,eax; dec eax; test edx;
+   je; inc eax` — 6 bytes, the FlipVertically entry dance again) present only in the
+   target, and the loop-2 pointer/counter registers swapped (target pointer ECX / counter
+   EAX; ours pointer EAX / counter ECX); (c) loop 3 (the pe write-back) is byte-right.
+3. **FlipVertically 106/220**: the entry info_→ESI/bc→CX (ours) vs info_→ECX/bc→SI (target)
+   register swap, the missing 6-byte loop-entry `mov ecx,eax; dec eax; test ecx,ecx; je;
+   inc eax` dance (the `for (i = count; i != 0; i--)` shape ours compiles to a plain
+   test-and-jmp; the do-while spelling was probed — cdib-r7-a3 — and REGRESSED 106→102,
+   reverted), and the three rep-movs pairs' reload interleaving. Prologue, malloc/free,
+   abs-ternary pair, and row-pointer arithmetic all match.
+
+### New facts for the module map (pins, not decodes)
+
+- **CreateOutline 0x488320 (body ~0x488320–0x488720, span 1168)**: TWO bit-depth paths.
+  Entry `cmp ax,1; jne 0x488521`; the 1-bpp path: stride `(w+31)/32*4`, scan rows with
+  **y += 8 and bits += stride*8 per iteration** (a sampled-row scan — the BYTES say so),
+  inner byte loop bound `w / 8` (SIGNED div, not (w+7)/8), counting hit-rows into [esp+0x30];
+  then `pts = new unsigned char[(count+1) * 16]`, `pts[0].x = count*2+1` (y NEVER written),
+  write cursor at pts+8; the SECOND pass walks y DOWNWARD (`sub ebp,8; js done`) scanning
+  each sampled row's bytes DESCENDING for the rightmost non-zero byte, computing the x via a
+  bit-length loop (`dl=0; while (al) { dl++; al >>= 1; }` top pass / `shl cl,1` bottom pass),
+  recording `(xb*8 + 8 - bitlen, |h| - y - 1)` per hit; the 16-bpp path (0x488521+):
+  StorageWidth inline, `flag == -1 ⇒ key = bits_[0] & 0xff` else key = flag (the flag param
+  IS the color key), per row `for (xb = 0; xb < biWidth; xb++) if (row[xb] != key) hit` —
+  ONE BYTE per 16-bpp pixel, **y += 2 with the row pointer advancing ONE rowbytes per
+  iteration** (consecutive rows, doubled counter — the bytes say so), hit records
+  `(xb, |h| - y - 1)`; both paths end with `pts[numOut] = pts[0]` as the terminator and
+  return pts. The (count+1)*16 allocation holds 8-byte POINT entries — HALF the allocation
+  written. Not decoded to source this round; budget a full lane (it is the schedule-heaviest
+  member of the TU).
+- **CopyPixels 0x487790 (~1419 B)**: untouched this round — the Round-6 structural decode
+  stands as the lane front. NEW: its 8→16 table at **0x752fd8 is REAL NONZERO .data**
+  (16-byte head `00 00 00 02 00 42 00 40 10 00 10 40 10 02 18 63`, 256 dwords to
+  0x7533d4) and NO $E initializer of this TU writes it (the four stubs at 0x488b80+ zero
+  only 0x759428–0x759464) — the table is either a `static … = {…}` literal initializer or
+  owned by another TU; **an owner ruling is needed before spelling a 256-entry literal
+  table here** (AGENTS.md §4: the ubrv decoded-table exception covers instruction-derived
+  values; a .data blob does not).
+- **The $E stub group 0x488b80–0x488c06** (plus one at 0x488bf0+ and 0x488ce0): four tiny
+  dynamic-initializer thunks, each `xor eax,eax; mov ds:ADDR,eax; …; ret` zeroing 2–4
+  consecutive .data dwords (0x759428/42c; 0x759460/464; 0x759430–43c; …) — static aggregates
+  whose constructors store zeros (the CSize(0,0)/CRect(0,0,0,0) inline-ctor precedent).
+  They are code members of the target's CDib.obj, not yet in members.json — cheap next-lane
+  rows once their .data ranges get data rows.
+- LoadResource's compile PROVES the inlined-metrics wall is not universal (see audit) —
+  when a NEW inlining site shows the xor-route width-first form, do not assume the wall;
+  compile first.
+
+### Before → after (the three numbers)
+
+| metric | round 6 | round 7 |
+|---|---|---|
+| exact_outside_relocations | 32/46 | **33/50** (LoadResource exact; 4 members added) |
+| bytes equal / compared | 4279/5384 | **4792/6504** |
+| data rows | 29/29 | 29/29 (unchanged) |
+| linked-exact | 7 code + 4 data | 7 code + 4 data (unchanged) |
+| gaps | 4/5 exact, 101 bytes | unchanged |
+| Walls: Empty, GetPixelAddress ×2, ctor(CSize,int), copy-ctor, AttachMapFile, AttachMemory, CopyToMapFile, Compress, Read, Write, PixelPitch, Preload, MakeRegionPresent | unchanged | unchanged (byte-identical; all 13 previously-divergent windows re-measured unchanged) |
+
+### Canonical round
+
+- members.json: 50 code members + 6 data rows (added LoadResource 284, DetectEdges 376,
+  MapColorsToPalette 308, FlipVertically 228 — sizes are the CONTENT extents to the target's
+  int3 padding, tables included). decls.h unchanged (all four members were declared in
+  earlier rounds; the four mangles verified against the earlier map rows).
+- build-a/CDib.obj md5 a5cc5f7c68bcba6c8b9948b3535b4175, build-b
+  fc7542e6fed51db55a61907043a61eb6; a/b differ in exactly 1 byte (COFF timestamp, cmp
+  offset 5).
+- Source md5s before AND after both builds: CDib.cpp 8db41abd6e5feb8acc033125166b21c6,
+  decls.h 413cd7c6daf0bd7ff80a3d3e0ce1dc55, host.cpp a05d890b86e41845c1e3409b68d82871.
+- Target sha256 re-verified before and after the evidence runs
+  (63346490c488d2a4ef528e3c0884d823e60ac59f602fa82657b39aa040253279).
+- Evidence regenerated for a and b: cdib-{a,b}.json, cdib-{a,b}-public.json,
+  reports-cdib-{a,b}/ (56 per side = 50 code + 6 data), input_audit_cdib_{private,public}.json
+  (0 byte
+  arrays, 0 hex literals, 0 number arrays, 0 inline asm; 8 string literals all present in
+  the reference; the one empty body is host.cpp's Break stand-in, recorded as such).
+- Drift: start cdib-r7-drift0 OK, end cdib-r7-drift-end1/end2 OK (throwaway tags; the
+  module-local build-a/build-b were refreshed from the canonical build before the end
+  drift). Probe tags cdib-r7-a0..a4 under /mnt/c/Temp/openimp2/build/.
+- Built vs target (linked, built_stripped/target_stripped per §5) for the new members:
+  LoadResource **284/284**, DetectEdges 359/376, MapColorsToPalette 243/245, FlipVertically
+  222/228.
+
+### Continuation notes (next lane)
+
+1. **CreateOutline is the next full lane** (notes above). The two-path structure is pinned;
+   the schedule risk is the six-term-style scan loops and the bit-length helpers. Cheapest
+   entry: the 16-bpp path first (the game's format), flag==-1 key from bits_[0].
+2. **CopyPixels** (0x487790, ~1419 B) is still the biggest member and still open; the
+   Round-6 structural decode + this round's 0x752fd8 data-table finding are the front.
+   ASK THE OWNER about the 256-entry table before spelling it.
+3. **The $E stubs** (0x488b80 group + 0x488ce0) are cheap exact-member candidates: add their
+   .data ranges as data rows (alongside pageSize_/pageSize16_) and the thunks as code rows.
+   They are 13-byte `xor eax; mov ds:ADDR,eax` (×2–4) `ret` bodies.
+4. **DrawTransparent (0x4861c0, ~864 B) + ??1CDibSection16 (0x486600) + ??1AFX_EXCEPTION_LINK
+   (0x487360)** remain one lane (round-3/6 notes).
+5. The three new tie walls join the recorded family — do not re-attempt without new
+   scheduling-class knowledge. The `unsigned short` local trick (16-bit holding register +
+   on-use zero-ext giving `shr` divisions) is the new cracker for any member dividing a
+   WORD-typed field; the `bytespp`-as-named-local form is required to keep the zero-ext and
+   the division adjacent.
+6. **Workspace discipline: never run two `dis_range.py` invocations concurrently** (shared
+   `_chunk.bin`); a cross-contaminated dump cost this round one wasted decode pass.

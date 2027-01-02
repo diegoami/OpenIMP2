@@ -525,3 +525,177 @@ at 0x6786d5 and read its return statement's context.
 - Drift: hunt_drift.py drift-r3-t1 and drift-r3-t2 — **OK** twice (throwaway tags; the
   canonical -a/-b dirs were only ever written by cp from the uvmm-a3/uvmm-b3 build tags).
 - Probe history this round: uvmm-r3-base, -p1, -p2, -nr1, -nr2, -aiw1..7 (14 builds).
+
+## Round 4 (2027-01-02, the two Super-roster factories decoded + the packer wall found)
+
+Scope: MakeSuperNavyRoster (0x676ce0) and MakeSuperArmyRoster (0x6773d0) decoded IN FULL on
+paper first, semantic-audited (both CLEARED), implemented and measured; the NavyRoster
+residual probed (one keeper); the ArmyInfo tail probed (wall confirmed). No exact member
+changed bytes. A tooling note: the two opening disassembly dumps raced on the shared
+slice.bin scratch file and the first SuperNavy dump held SuperArmy's bytes at SuperNavy
+addresses — re-dumped sequentially with distinct files before anything was decoded from
+them; all addresses below are from the verified dumps.
+
+### The roster-view family (decoded from the target, not from the map)
+
+Four classes share one base ctor: **0x5c4c70** (push esi; call its own base via ILT; vptr
+**0x7099c8**; zero +0x80/+0x84; short +0x66 = -1; short +0x68 = +1; ret). TNavyRoster's ctor
+**0x5b2e90** calls it, zeroes +0x88..+0xa0, stores vptr **0x707ed0**. The two NEW members news
+two more shells of the same base:
+
+| class | size | vptr | ctor shape at the new site |
+|---|---|---|---|
+| TSuperNavyRoster (declared stand-in) | 0x90 | 0x708a00 | base call → **vptr → body stores** (f88_, f8c_ = 0 from ebx) |
+| TSuperArmyRoster | 0x8c | 0x6f78d8 | base call → **short f88_ = -1 → vptr** |
+
+**The inlined-ctor store-order rule GENERALIZED (corpus rule): init-list stores precede the
+vptr store; ctor BODY stores follow it.** SuperNavy's target shows vptr-f88-f8c INSIDE the
+new-expression's null guard (body stores = construction work); SuperArmy's shows the -1
+store BEFORE the vptr (an `f88_(-1)` initializer). Round 1's colink4/cdib rule was the
+init-list half of this.
+
+Other decode facts (all verified against the dumps):
+- **0x6a73a5 IS operator new itself** (malloc call + new-handler check at 0x7187d8): the
+  plain `new` source spelling reproduces `push size; call; add esp,4; spill; cmp; state=0;
+  je; call ctor` exactly. SuperNavy allocates 0x90, SuperArmy 0x8c — the shells' sizeof
+  CONFIRMS the member decode (base 0x88 + 2×4 vs base + 1×2).
+- The V112 slot-112 override of both shells takes THREE stack args (superview, &location
+  {0xc,0x55}, &extent{0x22b,0x1a4}) — targets 0x5badf0 / 0x4c53f0, both forwarding to a
+  shared helper (ILT 0x409863) with (0, ptr, 5, 5, ptr, ptr, 0). Our stand-in declares
+  `V112(TView *, const SimpleVPoint &, const SimpleVPoint &)` on the shared base
+  TSuperRosterBase (: TSlots112, +0x1c = id_ — the TEventHandler::id_ position; +0x64/+0x66/
+  +0x68 shorts; +0x80/+0x84 longs; sizeof 0x88 so the shells' members land at +0x88).
+- **The arg temporaries are UNNAMED**: the target builds extent FIRST, then location
+  (right-to-left evaluation of `V112(superview, SimpleVPoint(0xc,0x55),
+  SimpleVPoint(0x22b,0x1a4))`), stores them POST-push (`movl $0x22b,[esp+0x20]` with the
+  three arg pushes already made), and reuses the dead new-expression EH-spill cell for the
+  extent. NavyRosterDialog's target does the SAME (spill cell == extent cell) — the round-2
+  named-local spelling there was wrong in the same way (fixed this round, below).
+- The 'page' fourcc store is `roster->id_ = 0x70616765` (+0x1c); the target schedules it
+  INTO the first AddInfoBar dance (between its three pushes and `mov ecx,esp`); ours emits
+  it after the whole dance — a documented residual.
+- The AddInfoBar dance (twice, view = superview then roster): `push 0; push view; push
+  ecx`(junk = the by-value temp slot) → temp ctor (ILT) → AddInfoBar (ILT 0x40515a →
+  0x658d30) → `add esp,0xc`; the temp's address EH-spilled to a dead cell each time.
+- The common tail: gPtr75a60c point (Locate's flag=0 arg pushed FIRST, then &point — slot
+  61), oldCache = gSub766088 into the extent cell, the 'srus' dance (V131(0x2b6b,0x2b6c),
+  V114(1,0)), Func657fd0 with the four RGBColor byte-zeros interleaved after its pushes,
+  'titl' V116(0xde2, **0xc** navy / **0xb** army, 0), V110(style,0), V114(1,0), GetFrame,
+  the 4-mov CRect copy, ::CopyRect, InvalidateRect(&moved,1), SetModality(1),
+  SetDialogItems('okay','okay'), PoseModally (discarded), **f88/f8c hoisted before Close**
+  (navy reads both longs; army reads the short 16-bit), Close, `gSub766088 = oldCache`
+  UNCONDITIONAL, Free.
+- **The super-navy epilogue is three-way** (audited: branch polarity, 16-bit loads, widths):
+  `if (f8c) { if (*(short*)(f8c+8)==0) mgr->M60bc90(*(void**)(f8c+0x18)); else {
+  mgr->M60bb70(0); mgr->M60afb0(3); mgr->V123(*(short*)(f8c+0x30)); } } else if (f88)
+  mgr->M60bc90(f88);` — the mgr re-derived per call (`[reg+0x130]` reload each time, this
+  reloaded from its frame slot into esi inside the branches).
+- **The super-army epilogue**: `if (f88 != -1) { mgr->M60afb0(1);
+  gMgr75bfd8->M4bdd90(f88); mgr->V123(*(short *)((char *)gPtr7606f4 + 0x5c + f88 * 212)); }`
+  — the ×53 lea/shl/sub chain proves the source's `* 212` (212 = 4·53, scaled at the memory
+  operand); M4bdd90 (0x4bdd90, on the manager at global 0x75bfd8) stores the id at +0x144
+  and compares -1. New globals: gMgr75bfd8 (0x75bfd8), gPtr7606f4 (0x7606f4).
+- **TArmyRosterMgr gains the vtable**: its vtable runs to slot 123 (the call is `[vt+0x1ec]`)
+  — our first stand-in derived TSlots124 and put V123 at slot 124 (caught by measurement);
+  the class now derives TSlots123 with V123 at 123 (0x1ec), plus M60afb0 (0x60afb0, short
+  formal), M60bb70 (0x60bb70), M60bc90 (0x60bc90) — the latter two call M60afb0(2) inside.
+  count_ (0x9a) / rosters_ (0xb4) offsets unchanged; MakeGarrisonWindow stayed exact.
+- MakeSuperNavyRoster: window 0x2506, Breaks 0x1c9/0x1cb; MakeSuperArmyRoster: window
+  0xdac, Breaks 0x2b0/0x2b1. Both QAEXXZ non-virtual (bare `ret`; this spilled to the
+  frame).
+
+### Before → after (the three numbers)
+
+- BEFORE (round 3): 14 code members measured, 11 exact, 3 open; object 16,320 bytes; code
+  bytes_compared 2,632 / bytes_equal 1,704 (object mode).
+- AFTER (round 4): 16 code members measured, **11 exact outside relocations** (the round-1/2/3
+  eleven re-verified equal — no regression), 5 open — ShowAskIPDialog 29/302 (untouched,
+  wall stands), MakeNavyRosterDialog **132/768** (was 130; the unnamed-temp spelling), 
+  MakeArmyInfoWindow 211/228 (unchanged; wall confirmed), **MakeSuperNavyRoster 169/693**
+  (new), **MakeSuperArmyRoster 167/655** (new); 5 data rows all equal (81/81, 60 reloc
+  bytes); object **28,145 bytes** (+11,825); object code bytes_compared 3,980 /
+  bytes_equal 2,042; relocation_bytes 920. Member lengths (built_stripped vs
+  target_stripped): SuperNavy 840/837, SuperArmy 802/799, NavyRoster 932/951 (was 929),
+  ArmyInfo 253/251. Object total 16,320 → 28,145; exact count 11 → 11.
+- Linked diagnostic (host.exe): NavyRoster 157 equal, ArmyInfo 217, SuperNavy 194,
+  SuperArmy 191.
+
+### The slot-packing wall (NEW — the main wall this round; affects all three roster factories)
+
+The target's VC5 packs the arg temporaries over DEAD cells: the Setup/V112 extent temp
+lands ON the new-expression's EH-spill cell (state=-1 already stored → spill dead), the
+location temp right above it, and the later CRect copy packs over the dead location cells.
+Our builds allocate SEQUENTIALLY (extent at spill+4, copy in fresh slots) — every [esp+X]
+displacement below the new-expression shifts by +4, the frame grows 0x50→0x5c (navy) /
+0x48→0x50 (roster), and the SEH-state store's encoding degrades from disp8 to disp32
+(0x80 > 0x7f — the +3 length deltas). Probes this round: named locals (p1), unnamed
+temporaries (p2 — fixes the store ENCODINGS to the target's post-push form and the ctor
+order, +10/+11 equal bytes), slot fix + per-call mgr (p3 — the keeper). The remaining cell
+choices survived five further spelling ideas; no honest spelling reaches the packer. Next
+lead: find a corpus function whose source is known that news an object under SEH and then
+passes struct args by reference — read its spelling; or accept that VC5's temp-over-spill
+reuse needs the exact statement sequence of the original file.
+
+### NavyRoster: 130 → 132 (keeper)
+
+`roster->Setup(homeView, SimpleVPoint(0xc, 0x55), SimpleVPoint(0x22b, 0x1a4));` (unnamed
+temps) replaces the named locals — the store encodings now match the target's post-push
+form. The frame/register residuals (0x48 vs our 0x50; roster in ebp; save interleave) are
+the packer wall above. Probe tags: uvmm-r4-nr1 (132, keeper); the round-3 keeper's other
+findings stand.
+
+### ArmyInfo tail: wall CONFIRMED (211/228, unchanged)
+
+Five more return spellings probed or rejected this round; the operand swap measured
+identical (211/36, uvmm-r4-a1, reverted). The distinguishing fact found: **the no-xor
+`sete al` tail correlates with NON-VIRTUAL char returns in this TU** — MakeArmyInfoWindow
+(QAEDFPAJ) and the function at 0x6787b0 (identified this round: ret 4, char(unsigned long)
+= ConfirmQuit per the map's mangle list; same PoseModally→edi, Close, Free, cmp edi,'okay',
+pop edi/esi/ebx, sete al tail) have NO xor; the virtual char returns MakeNewTownDialog
+(UAEDF — exact, WITH xor, verified this round) and ShowAskIPDialog (UAED, xor at 0x678dfc)
+have it. Total 9 probes across rounds. The xor costs 2 bytes and holds the ebx pop after
+sete; a future lane could look for a corpus Q-mangled char-returning member whose source is
+known. The neighbouring function at 0x6785e0 (see continuation) has a DIFFERENT tail shape
+(branch on the comparison with a char local stored 1/0, returning edi) — not the lead it
+looked like.
+
+### Staging, builds, evidence, drift
+
+- Builds: uvmm-a4 / uvmm-b4 (build.sh, /O2 /Ob2 — the eleven exact members are themselves
+  the flag proof); objects 28,145 bytes each, differing in exactly 1 byte (COFF timestamp
+  @5); sans-timestamp sha256 both d4980b213198443f…. Copied into build-a/ build-b/.
+- Source digests (before AND after the canonical build): UViewMgr.more.cpp 153febf80d653f33…,
+  decls.h 1a00f3ba4f5be7dc…, host.cpp 2e20c40184afb098….
+- Snapshots: snap-0-round3-final (md5s matched the recorded round-3 digests), snap-1-before-supers,
+  snap-2-supers-temps, snap-3-slot123-mgr, snap-4-navy-temps, snap-5-round4-final.
+- Evidence regenerated: uvmm-{a,b}.json + uvmm-{a,b}-public.json + reports-uvmm-{a,b}/
+  (21 files each) — a == b throughout; input_audit_uvmm_{private,public}.json — 0 byte
+  arrays, 0 hex literals, 0 inline asm, 0 bytes copied from the reference (the string
+  literals "Nil Pointer"/"Failure"/"mplaynow.exe" are the game's own, found in the
+  reference); members.json/members.py gained the two Super rows (0x676ce0/837,
+  0x6773d0/799).
+- Drift: hunt_drift.py drift-r4-t1 and drift-r4-t2 — **OK** twice.
+- Probe history this round: uvmm-r4-p1 (first supers build — the AddInfoBar TView* cast fix),
+  uvmm-r4-p2, uvmm-r4-p3, uvmm-r4-a1, uvmm-r4-nr1 (5 builds + the canonical 2).
+
+### Continuation (round 5 surface)
+
+- The four remaining family members pinned by content so far: MakeSuperCivRoster 0x6777c0,
+  MakeDevelopmentRoster 0x677bc0 (both QAEXXZ; the round-3 addresses 0x6777d0/0x677bd0 were
+  +0x10 off), MakePlanetSeedDialog 0x677f70 (QBEKPBDAAVCStr255@@00HDD@Z, const, 7 formals;
+  the 0x677f70..0x678490 stretch packs it and its neighbours with no ≥3-byte gaps — decode,
+  never pad-scan, inside it), MakeSuperPlanetSeedDialog 0x678560 (QBEKAAVCStr255@@@Z,
+  const; likely inside the same packed stretch). One more member verified by extent:
+  0x6785e0..0x67874f (SEH, frame 0x10, ONE stack arg, tail = branch on `edi == 'okay'` with
+  a char local stored 1/0, returns edi in eax) — NOT CivInfo per the map's mangle
+  (QAEDPAVTCivUnit@@ would be ret 8); identify by xref before claiming a name.
+- ConfirmQuit re-pinned: the map's 0x678d10 drifts; the real body is at 0x6787b0 (256 B,
+  GetWindow(0xbc4), no SEH, `sub 0x8`, this in ebx, the no-xor sete tail). The new window id
+  0xbc4 joins the decode map (0xdac garrison/super-army, 0x2506 super-navy).
+- The packer wall (above) is the lead for NavyRoster/SuperNavy/SuperArmy/ArmyInfo-sized
+  gains; a packer-cracking spelling would move hundreds of bytes at once.
+- The ±drift table for this TU (map-offset+0x410560 → real): SuperNavy 0x676cf0→0x676ce0
+  (-0x10), SuperArmy 0x6773b0→0x6773d0 (+0x20), ArmyInfo 0x6787c0→0x678990 (+0x1d0),
+  ConfirmQuit 0x678d10→0x6787b0 (-0x560) — the map's tail publics are strongly permuted;
+  pin EVERYTHING by content, never by offset.
+

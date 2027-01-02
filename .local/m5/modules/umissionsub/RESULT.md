@@ -202,3 +202,320 @@ CreateObject call sites are already proven.
    Snapshot of the final round-1 src: /tmp/opencode/umss/snapshot-umss-r1-final/ (md5s
    in md5s-final.txt; module dir src md5s: UMissionSubs.cpp 8fadda77..., decls.h
    32ab1118..., host.cpp 4337ca52...).
+
+## Round 2 (2027-01-02): the seven out-of-line ctors — decoded, exact
+
+**Result: 57/57 listed code members byte-exact outside relocations (2039/2039 unmasked
+code bytes, was 50/1473), 35/35 data rows still clean (613/613), canonical builds
+umss-a/umss-b, A==B per member over all 92 rows (0 mismatches). The seven round-1
+stand-in ctors are now real decodes with full-window equality and
+`built_stripped == target_stripped` (the §5 length rule).**
+
+### The ctor table (all verdicts CLEARED — every store audited from the pinned bytes)
+
+| member | target | size | spelling that reproduces it | verdict |
+|---|---|---|---|---|
+| `??0TEscortMission@@QAE@PAVTZone@@@Z` | 0x57B450 | 58 B (50 unmasked eq) | `: TNavyMission(zone) {}` — the base late-inlines (edi/eax two-group split not needed here; plain `call ??0TMission` + `+18=zone` + zero groups + TEscort vptr last) | CLEARED |
+| `??0TBeachheadMission@@QAE@PAVTZone@@PAVTInvadeMission@@@Z` | 0x57BB70 | 65 B (57 eq) | `: TControlSeaZoneMission(zone), field40_((long)invade) {}` — TCSZ(TZone) is the inline chain into TNavyMission(zone); +40 store lands after the zero groups, before the vptr | CLEARED |
+| `??0TBlockadePortMission@@QAE@PAVTZone@@@Z` | 0x57C990 | 142 B (126 eq) | `: TControlSeaZoneMission(PrepareBlockadeZone(zone)), field40_((long)zone)` — see mechanisms 3-5 below | CLEARED |
+| `??0TArmyMission@@QAE@F@Z` | 0x57E380 | 193 B (133 eq) | body: `field18_ = id;` (BODY store, not init-list — that puts the vptr store BEFORE it, as pinned); `field1C_ = new TList;` + source-level nil check `MessageBoxA(NULL,"Nil Pointer","Failure",0x30)` + `Break(__FILE__, 3346)`; `pad20_[4]` zero loop (decl type changed `char[16]`→`int[4]`) | CLEARED |
+| `??0TAttackProvinceMission@@QAE@FF@Z` | 0x5802D0 | 40 B (32 eq) | `: TArmyMission(-1), field30_(a), field32_(b) {}` — push −1; call ILT ??0TArmyMission (auto_inline guard keeps it out-of-line); word stores +30/+32 | CLEARED |
+| `??0TFauxAttackMission@@QAE@XZ` | 0x581A60 | 32 B (24 eq) | `{}` — the empty body IS the decode: implicit TAttackProvinceMission() inline = `push −1; call ??0TArmyMission` + two word −1 immediates + TFaux vptr | CLEARED |
+| `??0TInvadeMission@@QAE@PAVTZone@@F@Z` | 0x583450 | 180 B (144 eq) | `: TAttackProvinceMission(flag, -1), field34_(0) { if (zone) field34_ = (long)new TBeachheadMission(zone, this); }` — the beachhead ctor late-inlines inside the `new` (0x44-byte block, bh->field40_ = this, bh vptr stored, no failure message); SEH frame automatic | CLEARED |
+
+### Mechanisms this round adds to the corpus
+
+1. **Base-ctor-argument hoisting (the observable-order argument).** ??0TBlockade grows
+   the zone's docking array BEFORE the ??0TMission call. A body statement cannot run
+   before the base ctor; only the base ctor's ARGUMENT expression can. The grow lives
+   in a static single-use helper passed to `TControlSeaZoneMission(...)`; /Ob2 fully
+   inlines it → the pinned byte order (grow → arr[0] load hoisted → ??0TMission →
+   stores). Same reasoning rules out ever spelling the grow as a body statement.
+2. **The named local across realloc (cdib's banked "named local" mechanism).** The
+   fallback path reloads `[zone+0x2c]` into ecx as the realloc arg. Spelling the
+   result into the field before testing (`zone->field2c_ = realloc(...); if
+   (!zone->field2c_) realloc(zone->field2c_, 4)`) makes the second call receive NULL
+   (the field already holds the failed result) — WRONG BYTES (push ebx/0 vs push ecx).
+   `void *p = realloc(zone->field2c_, 8); if (p == 0) { ... realloc(zone->field2c_, 4) }`
+   keeps the field unmodified on the fail path → the reload. Verdict: FIX.
+3. **Unsigned `<= 0` spellings.** The pinned branches are `cmp [mem],0; ja` (ja, not
+   jne) — the source compared `field30_ <= 0` / `field34_ <= 0` on UNSIGNED fields;
+   `== 0` emits jne and mismatches. TZone's model fields are declared `unsigned long`.
+4. **if/else layout: fail-path-first.** With `if (p != 0) {success} else {fail}` VC5
+   lays out success-inline/fail-at-end (`je` over success). The pinned layout is
+   `jne` to success-at-end with fail inline — produced by `if (p == 0) {fail} else
+   {success}`. Byte-identical logic, opposite branch layout; polarity of the spelled
+   condition decides which branch VC5 sinks. Verdict: FIX.
+5. **vptr-before-first-member-store.** ??0TArmyMission stores the vptr between the EH
+   state store and `field18_`. Spelling `field18_(id)` in the init list lets VC5 emit
+   the member store first; moving the store into the BODY puts the vptr store before
+   it. (TEscort/TBeachhead/TBlockade keep their vptrs LAST — no EH frame; the placement
+   is the compiler's, given the right source shape.)
+6. **The TList construction expansion (??0TArmyMission's `new TList`).** Exactly:
+   `push 0x20; call operator new`; `[eax] = ??_7TObject` (TObject inline ctor); the
+   TSortedList vptr store ELIMINATED as dead; `push 0xa; lea ecx,[eax+4]; call
+   ??0CListStub` (EXTERNAL — CListStub's ctor is declared, defined in the host);
+   `[eax] = ??_7TList`. The corpus TSortedList model (`TSortedList() : list_(10) {}`,
+   CListStub `char pad_[0x1c]`, TList size 0x20) reproduces it byte-for-byte.
+7. **The nil-pointer abort path arrives with its literals.** `MessageBoxA(NULL, "Nil
+   Pointer", "Failure", MB_ICONEXCLAMATION)` (stdcall IAT call, no esp adjust) +
+   `Break(__FILE__, 3346)` (cdecl, ILT 0x405222 → 0x499f50 — the same reporter cdib
+   uses). __FILE__ = "D:\Epsilon\Cross\UMissionSubs.cpp" via the staging change:
+   compile.sh/build.sh now stage at `D:\Epsilon\Cross\` (the D: wineprefix mapping),
+   and the `push 0xd12` line number is the corpus literal-number practice (cdib's
+   Break(__FILE__, 264) precedent — not line padding). The TU literal
+   `??_C@_0CC@NOBD@D?3?2Epsilon?2Cross?2UMissionSubs?4cp@` (round-1 honest omission)
+   is NOW EMITTED, with the same NOBD content hash the earlier map recorded; the
+   input audit lists it in-reference. The "Nil Pointer"/"Failure" literals are extra
+   unlisted COMDATs (the target's copies live in another TU at 0x747954/0x747964).
+
+### Round-2 numbers
+
+- OBJECT TOTAL: 2039 unmasked code bytes (was 1473) + 613 data bytes (unchanged).
+- EXACT-MEMBER COUNT: 57 code (was 50) + 35 data rows; every listed member compares
+  full-window (eq == compared; no member carries a residual window).
+- Member windows: all 57 `equal_unmasked_bytes == compared_unmasked_bytes`; the seven
+  new members' `built_stripped == target_stripped`: 57/57, 64/64, 141/141, 192/192,
+  39/39, 32/32, 179/179.
+- Builds: umss-a (obj md5 86db53fd25d6f42e137e1ba4b3830bea) and umss-b
+  (fb2ffaead996cf34eab6dffe8db0c0cc — COFF timestamp differs; all 92 member rows
+  A==B identical). host.exe 357888 B, host.map 318542 B both builds.
+- Evidence regenerated: `.local/evidence/modules/umss-{a,b}.json` +
+  `umss-{a,b}-public.json` (tool module_evidence.py 1, pad 16, object+linked).
+- Scratch iterations: t1 (TBeachhead long-cast fix), t2 (TArmy body-store +
+  TBlockade named-local/`<= 0`), t3 = 57/57. Snapshots: snap-1-start (round-1
+  final), snap-2-ctors-exact.
+- Drift: start OK (round-1 state). End: two consecutive runs IDENTICAL ("1040 code
+  bytes differ, 30001 total, sizes 60881/54530") — deterministic; the delta vs the
+  round-1 reference is exactly this round's accepted change (the canonical gate is
+  the a/b evidence above).
+- Input audit (input-audit-r2.json): number_arrays 0, byte_arrays 0, inline_asm 0,
+  placeholder markers 0; string literals: "Nil Pointer" in-reference; no copied bytes.
+- Source hashes: UMissionSubs.cpp cdac62f3…, decls.h 0973a519…, host.cpp a96d3424…
+  (identical before umss-a and after umss-b).
+
+### Identifications made this round (pinned, NOT decoded — round-3 targets)
+
+The trivial-virtual one-liner clusters between the macro members (bytes read, slots
+not yet mapped — cheap mass wins once the owned vtables are slot-mapped):
+- TEscort span: 0x57B310 (`mov eax,ecx; ret`), 0x57B330 (`mov al,1; ret`),
+  0x57B350 (`xor al,al; ret`), 0x57B370 (`mov al,1; ret`), 0x57B4A0
+  (`field1C_=field18_; field11_=0; ret` — 11 B).
+- TBeachhead span: 0x57B9F0/0x57BA10/0x57BA30/0x57BA50/0x57BA70/0x57BA90
+  (`xor al,al`/`mov al,1` 3-B pair pattern), 0x57BBE0 (49 B float calc, dereferences
+  field40_ — field40_ is a POINTER-sized field in real use), 0x57C100
+  (`mov eax,[ecx+0x40]; ret` — the field40_ getter).
+- TBlockade span: 0x57C870/0x57C890/0x57C8B0 (3-B returns), 0x57CBD0
+  (`mov byte [ecx+8],3; ret`), plus 0x57CA90 (36 B: ILT 0x4046B5 call, virtual slot
+  19 on the arg, ILT 0x401FA5, store to field40_).
+- TAttack span: 0x5801E0 (`mov ax,[ecx+0x30]; ret` — a short field30_ getter),
+  0x580200/0x580220/0x580240 (3-B returns).
+- TFaux span: 0x5819B0 (3 B), 0x5819D0 (`fld ds:0x705200; ret 8` — constant float,
+  8-B args), 0x581B80 (`field11_=0; jmp [vt+0x3c]` — tail-call into slot 15),
+  0x581C30 (`field18_=-1; return 0`), 0x581C50 (`ret`), 0x581C70 (12 B:
+  `field30_==-1 ? NULL : this` idiom — sbb/and), 0x581DD0 (30 B: global 0x75C8B0
+  setter), 0x581E00 (`xor al,al; ret 0xc` — the Matches-shaped 3-stack-arg false).
+- TInvade span: 0x583280 (`mov eax,[ecx+0x34]; ret`), 0x5832A0/0x5833A0/0x5833C0
+  (3-B returns), 0x5832C0/0x5832F0/0x583320 (forwarders to field34_'s vtable slots
+  0xC4/0xB8/0xC0), 0x583350 (57 B: kArmyPerAttributeCost dot product — bounds
+  `cmp eax,0x74c9d8` — + virtual slot 0xA0 on field34_ + fmul ds:0x705204; the
+  GetMissionCost-shaped member round 1 cited as the kArmyPerAttributeCost consumer).
+- The heavy tail: TInvade's remaining ~50 functions live 0x584F40..0x588200 (the
+  earlier map's TInvade span continues there; per-function pinning by the pinned
+  size runs, never one constant delta).
+- ??0TNavyMission(TZone*) pinned at 0x574DC0 in UMISION's TU (stack arg at +4,
+  TMission base body INLINED — same-TU visibility; no ??0TMission call). The pinned
+  ??_7TNavyMission = 0x705080 (CreateObject store at 0x57681F); its only other store
+  is 0x574DE7 = the umission-side ctor. Our TU's standalone ??0TNavyMission/
+  ??0TNavyMission(TZone) COMDATs are extra unlisted copies (benign, round-1 class).
+- ??0TInvadeMission's inline beachhead explains the 0x583B51 beachhead-vptr store in
+  the 677-B function at 0x58393B..0x583BFB (a TInvade heavy member constructing a
+  TBeachheadMission with ebx — identify via the owned vtables next round).
+
+### Walls
+
+None this round — all seven targets closed. The remaining ~190 heavy members are
+untouched (scope: the ctors first, then budget); the TCSZ/TNavy span functions keep
+their documented per-span re-pin rule.
+
+## Round 3 (2027-01-02): the trivial-virtual sweep — 50 members closed
+
+**Result: 107/107 listed code members byte-exact outside relocations (2410/2410
+unmasked code bytes, was 57/2039), all 107 with `built_stripped == target_stripped`
+(§5 length rule), 35/35 data rows still clean (613/613, identical to round 2's
+summary), canonical builds umss-a/umss-b, A==B per member over all 142 rows
+(0 mismatches). Fifty new members: the trivial-virtual one-liners of TEscort,
+TBeachhead, TBlockade, TScattered, TExplore, TAttackProvince, TFauxAttack and
+TInvadeMission, plus the TInvade field34_ delegates and
+TInvadeMission::IndustrialCostOfNeeds (61 B, the kArmyPerAttributeCost dot product).**
+
+### Recovered state (the round-1 scratch had been cleaned)
+
+The earlier-build map (270 UMissionSubs publics) was rebuilt from the durable copy at
+`.local/evidence/map_symbols_private.jsonl` (object == UMissionSubs.obj): its `rva_base`
+column IS the earlier-build VA and `offset` is the map-file byte position. Every round-1
+span delta re-verified: TNavy 0x56E880+0x7F50=0x5767D0 ✓, TCSZ +0x8600 (earlier create
+0x5709E0) ✓, TEscort +0x8530, TBeachhead +0x8530, TBlockade +0x8560 (earlier 0x574250),
+TScattered/TExplore/TArmy +0x8590, TAttack +0x87C0 (earlier 0x5779A0), TFaux +0x86F0
+(earlier 0x579240), TDefend +0x8730, TInvade +0x87A0 (earlier 0x57AA40). The 12 create
+anchors land on the pinned members.json entries exactly. Within-span member addresses
+were then confirmed independently by the pinned vtables (slot → ILT → function) and the
+ghidra size runs — never by the raw delta alone.
+
+### The definitive vtable slot map (read from umission's built object relocations)
+
+[0] GetRuntimeClass, [1] the deleting dtor (??_E; VC5's object aliases it with ??_G —
+the pinned image's slot-1 target IS the 30-byte ??_G body), [2] CObject::Serialize,
+[3] CObject::AssertValid, [4] CObject::Dump (this release MFC carries both), [5]
+WriteTo, [6] ReadFrom, [7] Free, [8] Clone, [9] ShallowClone, [10..54] the TMission
+virtuals exactly as decls.h numbers them, [55..68] the TNavy additions. Slot 57 —
+spelled `v57` in the corpus placeholder — is **PickAmassingZone**
+(`UAEPAVTZone@@XZ`); decls.h renamed it this round (host stand-in renamed too; the
+`return 0` body is never compared).
+
+### The 50 new members (all verdicts CLEARED — every body decoded from the pinned bytes)
+
+| member | target | B | body the target pins |
+|---|---|---|---|
+| ?Reassess@TEscortMission | 0x57B310 | 3 | `mov eax,ecx; ret` — return this |
+| ?IsANoBrainer@TEscortMission | 0x57B330 | 3 | mov al,1; ret |
+| ?IsDefensiveSeaZoneMission@TEscortMission | 0x57B350 | 3 | xor al,al; ret |
+| ?IsPlaceForExtraUnits@TEscortMission | 0x57B370 | 3 | mov al,1; ret |
+| ?Initialize@TEscortMission | 0x57B4A0 | 11 | mov eax,[ecx+18h]; mov byte [ecx+11h],0; mov [ecx+1ch],eax — the named-local schedule (load hoists, field11_ store between, dependent store last) |
+| ?PickAmassingZone@TEscortMission | 0x57B7F0 | 4 | mov eax,[ecx+18h]; ret — return field18_ |
+| ?IsANoBrainer@TBeachheadMission | 0x57B9F0 | 3 | xor al,al; ret |
+| ?IsDefensiveSeaZoneMission@TBeachheadMission | 0x57BA10 | 3 | xor al,al; ret |
+| ?IsAllOrNothingMission@TBeachheadMission | 0x57BA30 | 3 | mov al,1; ret |
+| ?DontEquipDueToPeace@TBeachheadMission | 0x57BA50 | 3 | xor al,al; ret |
+| ?IsWarshipRequired@TBeachheadMission | 0x57BA70 | 3 | xor al,al; ret |
+| ?DislikeOverequipage@TBeachheadMission | 0x57BA90 | 3 | mov al,1; ret |
+| ?GetArmyMission@TBeachheadMission | 0x57C100 | 4 | mov eax,[ecx+40h]; ret — returns field40_ (the invade back-pointer) |
+| ?IsANoBrainer@TBlockadePortMission | 0x57C870 | 3 | xor al,al; ret |
+| ?IsDefensiveSeaZoneMission@TBlockadePortMission | 0x57C890 | 3 | xor al,al; ret |
+| ?IsWarshipRequired@TBlockadePortMission | 0x57C8B0 | 3 | mov al,1; ret |
+| ?CalculatePriority@TBlockadePortMission | 0x57CBD0 | 5 | mov byte [ecx+8],3; ret — field8_ = 3 |
+| ?Initialize@TScatteredShipsMission | 0x57DA00 | 13 | A1 mov eax,[kScatterImportance]; field11_ store; fieldC_ store — constant-first schedule |
+| ?Plan@TScatteredShipsMission | 0x57DA20 | 24 | push esi; three virtual calls (slots 15/16/17); pop esi; ret — { CalculatePriority(); CalculateImportance(); CalculateNeeds(); } |
+| ?Reassess@TScatteredShipsMission | 0x57DA50 | 3 | return this |
+| ?CalculatePriority@TScatteredShipsMission | 0x57DA70 | 5 | field8_ = 3 |
+| ?CalculateImportance@TScatteredShipsMission | 0x57DA90 | 9 | mov eax,[k]; mov [ecx+0Ch],eax — fieldC_ = 0.001f |
+| ?PickAmassingZone@TScatteredShipsMission | 0x57DEB0 | 3 | xor eax,eax; ret — return 0 |
+| ?Initialize@TExploreMission | 0x57E000 | 13 | same shape, constant 2e-06f (0x360637BD) |
+| ?Plan@TExploreMission | 0x57E020 | 24 | same three virtual calls |
+| ?CalculatePriority@TExploreMission | 0x57E0D0 | 5 | field8_ = 2 |
+| ?CalculateImportance@TExploreMission | 0x57E0F0 | 9 | fieldC_ = 2e-06f |
+| ?CalculateNeeds@TExploreMission | 0x57E110 | 20 | lea eax,[ecx+30h]; mov ecx,50.0f; four dword stores — the four needs = 50.0f |
+| ?PickAmassingZone@TExploreMission | 0x57E270 | 3 | return 0 |
+| ?GetTargetProvince@TAttackProvinceMission | 0x5801E0 | 5 | mov ax,[ecx+30h]; ret — return field30_ |
+| ?IsANoBrainer@TAttackProvinceMission | 0x580200 | 3 | xor al,al; ret |
+| ?IsAllOrNothingMission@TAttackProvinceMission | 0x580220 | 3 | mov al,1; ret |
+| ?IsAttackMission@TAttackProvinceMission | 0x580240 | 3 | mov al,1; ret (slot 61, the TArmyMission char slot — NOT slot 37) |
+| ?IsEternal@TFauxAttackMission | 0x5819B0 | 3 | mov al,1; ret |
+| ?FitnessOf@TFauxAttackMission (unit) | 0x5819D0 | 9 | fld [lit −1000.0f]; ret 8 — constant return, BOTH arguments ignored (no store to *fitness) |
+| ?Initialize@TFauxAttackMission | 0x581B80 | 9 | mov eax,[ecx]; mov byte [ecx+11h],0; jmp [eax+3Ch] — { field11_ = 0; CalculatePriority(); } with the virtual call TAIL-JUMPED |
+| ?PickAmassingProvince@TFauxAttackMission | 0x581C30 | 9 | mov word [ecx+18h],-1; xor al,al; ret — field18_ = -1; return 0 |
+| ?GiveOrders@TFauxAttackMission | 0x581C50 | 1 | ret — empty body |
+| ?Reassess@TFauxAttackMission | 0x581C70 | 14 | mov ax,[ecx+30h]; inc ax; neg ax; sbb eax,eax; and eax,ecx — branchless `field30_ == -1 ? NULL : this` |
+| ?Matches@TFauxAttackMission | 0x581E00 | 5 | xor al,al; ret 0xC — return 0 |
+| ?GetNavyMission@TInvadeMission | 0x583280 | 4 | mov eax,[ecx+34h]; ret — returns the beachhead field34_ |
+| ?IsNavyMission@TInvadeMission | 0x5832A0 | 3 | mov al,1; ret |
+| ?ForgetTaskForce@TInvadeMission | 0x5832C0 | 19 | this = field34_ (NO null check); reload force from [esp+4]; vcall slot 49; ret 4 |
+| ?AcceptReenforcement@TInvadeMission (ship) | 0x5832F0 | 24 | push flag, then ship (reverse order); vcall slot 46 on field34_; ret 8 |
+| ?RejectConstituent@TInvadeMission (ship) | 0x583320 | 24 | same shape, vcall slot 48 |
+| ?IndustrialCostOfNeeds@TInvadeMission | 0x583350 | 61 | acc = 0.0f (pool load); dot product pad20_[k] (float view) × kArmyPerAttributeCost[k] over the TABLE-pointer bound (cmp eax,<abs+reloc>, jl SIGNED); + field34_->IndustrialCostOfNeeds() (slot 40); × 3.0f |
+| ?CalculatePriority@TInvadeMission | 0x583750 | 5 | field8_ = 2 |
+| ?IsANoBrainer@TInvadeMission | 0x5833A0 | 3 | xor al,al; ret |
+| ?IsAllOrNothingMission@TInvadeMission | 0x5833C0 | 3 | mov al,1; ret |
+| ?IsArmyMission@TInvadeMission | 0x583EB0 | 3 | mov al,1; ret |
+
+Round-2's identification note had attached the 0x57C100 field40_ getter to
+"SmokeEmIfYouGotEm-shaped" — corrected: it is GetArmyMission@TBeachheadMission (slot
+26); TBeachhead's real SmokeEmIfYouGotEm is the heavy 0x57C120 (252 B). The pinned
+TMission::SmokeEmIfYouGotEm ends `ret 4` (it takes the char argument; the earlier
+map's `UAEDX` spellings belong to the earlier build's sources, which differ).
+
+### Mechanisms this round adds to the corpus
+
+1. **Constant-assignment-first schedule.** `fieldC_ = kStaticConst; field11_ = 0;`
+   makes VC5 emit the A1 constant-pool load FIRST and defer the fieldC_ store past
+   the independent field11_ store (Initialize@TScattered/TExplore, 13 B). With the
+   assignment spelled SECOND the load stays in place (wrong order); with a float
+   LOCAL as intermediary VC5 routes the copy through fld/fstp (wrong registers).
+2. **File-static const float defeats immediate-store folding.** A literal in a
+   float store folds to `mov dword [mem], imm32`; a `static const float kX`
+   referenced by two members keeps the .rdata literal-pool load (and shares the
+   pool entry — the target's 0x705340 serves both TScattered members).
+3. **Float-typed array member + int-index loop ⇒ dual-pointer strength reduction.**
+   With `pad20_` declared `float[4]` (its true type; the zero loop in ??0TArmyMission
+   stays byte-exact — verified this round), `for (k<4) acc += pad20_[k] *
+   kArmyPerAttributeCost[k]` reduces to two walked pointers with the SIGNED jl and
+   the ABSOLUTE relocated bound (`cmp eax, <reloc table+16>`) — the pointer-walk and
+   long-address spellings instead produced the indexed merge (`sub edx,eax; fld
+   [eax+edx]`). The 0.0f accumulator initializes from the pool (fld [lit]), not fldz.
+4. **Pointer local for an unrolled constant store.** `float *needs =
+   (float *)field30_; for (k<4) needs[k] = 50.0f;` unrolls to `lea eax,[ecx+30h];
+   mov ecx,<50.0f>; four disp stores` (direct `((float*)field30_)[k]` indexing kept
+   the [ecx+disp] form).
+5. **The delegate shape.** `((TMission *)field34_)->Slot48Virtual(args);` as the only
+   statement gives this-reset → arg reloads → pushes (reverse order) → vcall →
+   ret N, with NO null check (the target forwards unconditionally).
+6. **Branchless pointer select.** `return (short)(field30_ + 1) ? this :
+   (TMission *)0;` — 16-bit inc/neg/sbb/and (14 B Reassess@TFaux).
+7. **C2509 lesson:** VC5 requires an inherited virtual to be DECLARED in the defining
+   class — `TAttackProvinceMission::GetTargetProvince` needed a re-declaration even
+   though TArmyMission declares it.
+
+### Round-3 numbers
+
+- OBJECT TOTAL: 2410 unmasked code bytes (was 2039) + 613 data bytes (unchanged);
+  raw-exact code members 44 (the 3/4/5-byte one-liners), relocation bytes 776.
+- EXACT-MEMBER COUNT: 107 code (was 57) + 35 data rows; every code member compares
+  full-window AND `built_stripped == target_stripped` (107/107).
+- Builds: umss-a (obj md5 b56cccec4b13abab82fafb1a252105f2) and umss-b
+  (dfac577101208ee05eed2b1b004a2355 — COFF timestamp differs; all 142 member rows
+  A==B identical, 0 mismatches). host.exe 360448 B, host.map 323487 B both builds.
+- Evidence regenerated: `.local/evidence/modules/umss-{a,b}.json` +
+  `umss-{a,b}-public.json` (tool module_evidence.py 1, pad 16, object+linked);
+  input audit `.local/evidence/modules/umss-input-audit-r3{,-public}.json`
+  (number_arrays 0, byte_arrays 0, inline_asm 0, placeholder markers 0, no copied
+  bytes; the TU's __FILE__ literal in-reference).
+- Probe iterations: t3b1/t3b1b (batch 1: the SmokeEm→GetArmyMission correction),
+  t3b2 (batch 2: +C2509 fix), t3b3/t3b3b/t3b3c/t3b3d/t3b3e (batch 3: static-const
+  floats, variant-A schedule, CalculateNeeds pointer local), t3b4/t3b4b/t3b4c/
+  t3b4d/t3b4e (batch 4: delegates exact on first probe; IndustrialCostOfNeeds via
+  the float-typed array member). Snapshots: snap-3-start (round-2 final, md5s match
+  round 2's record), snap-3-final.
+- Drift: start run umss-drift-r3-x1 reproduced round 2's documented reference
+  exactly ("1040 code bytes differ, 30001 total, sizes 60881/54530"). End: two
+  consecutive runs IDENTICAL ("1964 code bytes differ, 31770 total, sizes
+  74329/54530") — deterministic; the delta is this round's accepted change (the
+  canonical gate is the a/b evidence above). Throwaway tags used throughout.
+- Source hashes: UMissionSubs.cpp d3c751cc…, decls.h 04fe0c1f…, host.cpp
+  becc0435… (identical before umss-a and after umss-b).
+
+### Continuation notes for the next lane (identified, NOT decoded)
+
+- Small members next (pinned, sizes from ghidra): TEscort CalculateImportance
+  0x57B6E0 (45), GiveOrders 0x57B8F0 (40), Matches 0x57B8B0 (37), FitnessOf(ship)
+  0x57B810 (119), CalculateNeeds 0x57B720 (159), EnemyEquipmentInZone 0x57B4C0
+  (417); TInvade WriteTo 0x5839B0 (54), Initialize 0x583700 (55), Hold 0x583FB0
+  (22), ValueOf(ship) 0x583F70 (35); TScattered Matches 0x57DB50 (35),
+  CalculateNeeds 0x57DAB0 (114), DontEquipDueToPeace 0x57DB90 (111),
+  FindNearestShip 0x57DC50 (125), GiveOrders 0x57DCF0 (339); TExplore Reassess
+  0x57E050 (84), Matches 0x57E140 (35), GiveOrders 0x57E180 (190); TBeachhead
+  Matches 0x57BF70 (51), GiveActionOrders 0x57BFC0 (243), CalculateImportance
+  0x57BBE0 (49), SmokeEmIfYouGotEm 0x57C120 (252), ProjectSatisfaction 0x57C230
+  (146); TBlockade WriteTo 0x57CA50 (40), ReadFrom 0x57CA90 (38), Initialize
+  0x57CAD0 (21), Reassess 0x57CB00 (147), CalculateNeeds 0x57CBF0 (1096).
+- ?NextZone@@YAXAAPAVTZone@@@Z (0x57DC20, 24 B, TScattered static) calls TZone's
+  OWN vtable slot 7 and stores the result, falling back to the global at 0x75CCB8
+  on null — needs TZone's class model (slot 7's identity) before it can spell.
+- The 30-B function at 0x581DD0 (writes the dword at global 0x75C8B0 from four
+  zeroed bytes) sits inside the TFaux span, holds no vtable slot and is NOT among
+  the earlier map's UMissionSubs publics — likely another TU's static helper
+  linked into the gap; do NOT claim it.
+- TFaux's FitnessOf returning the constant −1000.0f while ignoring `fitness` is
+  the pinned behaviour (no store in the target); if a later module proves
+  different call-site semantics, the bytes still win for THIS member.
+- The TNavy/TCSZ spans keep their documented content-drift rule (per-function
+  re-pin by vtable slot + ghidra size, never the raw delta).

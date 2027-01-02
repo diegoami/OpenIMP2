@@ -4399,3 +4399,38 @@ RESULT.md — TNavy +0x6B0 and TCSZ −0xD0 spans differ between builds, never u
 delta); first targets = the 7 ctors (smallest unknowns, call sites proven), then the tiny
 trivial virtuals (2-byte `xor al,al; ret` / `mov al,1; ret` runs), then TEscort/TBlockade
 small sets. Full report: **`.local/m5/modules/umissionsub/RESULT.md`**.
+
+**MainFrm.cpp bootstrapped (2027-01-01, fifth bootstrap lane; status: round-1 — 11/11 code members exact on debut + 6/6 data rows clean).**
+Unit chosen: `D:\Epsilon\MainFrm.cpp` — the smallest `D:\Epsilon\` root unit by the earlier-build map
+(31 code publics; Epsilon ≈44 fns, McAppStream 80, WNetMgr ≈50, McQuickdraw/DDObject avoided per
+brief; no dir existed). CMainFrame = CFrameWnd + 24 own bytes (five written fields + one untouched
+spare at +0xc8); the ONE runtime record (0x6f3200, const, schema 0xFFFF) = IMPLEMENT_DYNCREATE, and
+the TCommand-family subclass TGetOnTheScreenCommand (keyless, sizeof 0x18, overrides only a PRIVATE
+virtual Process — @@EAEX; `protected:` spells @@MAEX and diverges). Module:
+`.local/m5/modules/mainfrm/` (compile/build/src/decls.h+MainFrm.cpp+host.cpp+verbatim colink3
+tobject.h+colink4 tcommand.h/members.json, canonical mainfrm-a/b, evidence `mainfrm-{a,b}.json` +
+public + reports + input audits; a/b differ in exactly 1 byte).
+**Exact (11 code, all length-exact built_stripped==target_stripped):** CreateObject (SEH new 0xd4 +
+inlined init-list ctor), GetRuntimeClass, GetMessageMap, ??0CMainFrame, ??_GCMainFrame, ??1CMainFrame
+(delete +0xc0 TCommand* through the virtual deleting dtor; DestroyMenu on the non-null +0xcc HMENU),
+PostGetOnTheScreen (new TGetOnTheScreenCommand posted as lParam of the 0xbc0 message), Process@TGoSC
+(three guarded AfxGetThread()->GetMainWnd() slot-31 (0x7c) fetches — statement/ternary/ternary, the
+first deliberately result-discarded — feeding SizeClient(800,600) @0x497cd0 and
+SetWindowPos(0,0,0,0,0,SWP_NOSIZE|SWP_NOZORDER), then self-Free via vtable slot 7), ??_GTGoSC,
+??1TGoSC (empty-dtor collapse), ?DoIt@TCommand (the TU's inline-empty `ret` instance, linked-exact).
+Data: classCMainFrame (size 212, schema 0xFFFF), messageMap + _messageEntries (20 entries + term:
+msgs 0x30f/0x311/0x1/0x111×5/0x14/0xf/0x102/0x6/0x1c/0x111(ID_HELP_FINDER/HELP/CONTEXT_HELP/
+DEFAULT_HELP — CFrameWnd's own handlers, OnHelpFinder serves BOTH help ids per afxwin.h's own
+comment)/0x64/0x464/0x2420/0xbc0; every immediate equal, all pfn masked), ??_7CMainFrame (63 slots,
+vtable arithmetic: CCmdTarget prefix validated on two chains ⇒ GetMainWnd=31, PreCreateWindow=25,
+WinHelp=29, both confirmed by MainFrm's own overrides), ??_7TGoSC (12 slots), 'CMainFrame' string
+(raw exact). Two spelling fixes total (Process access; +0xd0 is a BYTE not BOOL). Input audit pure
+C++; drift OK ×2; target sha256 verified per run. OWN-ID assignments for the five ON_COMMAND and
+three ON_MESSAGE entries are INFERRED (pfn are masked relocs) — documented in decls.h/RESULT.md.
+Continuation: the 20 undecoded handlers (cheapest: OnPaletteChanged 28 B, OnPaint 26 B, WinHelpA 36 B,
+OnAdvanceCommand-kin 29 B, OnCreate, PreCreateWindow — both Ghidra-missed, pinned by message-map
+ILTs), then the 774 B 0x800c dispatcher, GetOnTheScreen 430 B (8 view-name strings + ostrstream
+COMDATs), ShowAssertDialog ×2 (ASSERTION literals + the TU's `D:\Epsilon\MainFrm.cpp` __FILE__),
+SizeClient (blocked on the 0x759880 global's name), and the two unlisted gaps (0x498ed7..0x498fc0,
+0x498fc1..0x499070). The TObject-family COMDAT trio at the span head (0x497960/80/b0) is NOT a
+MainFrm public — not claimed. Full report: **`.local/m5/modules/mainfrm/RESULT.md`**.
