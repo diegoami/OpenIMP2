@@ -1460,3 +1460,178 @@ clean inlined-metrics), compile first — the wall is per-context, not universal
 5. The two new walls join the recorded family — do not re-attempt without new
    scheduling-class knowledge. The function-return copy-init trick (banked mechanism 2) is
    the cracker for any future stack-temp thunk.
+
+## Round 9
+
+Scope executed: the last unopened lane — **`??1CDibSection16@@QAE@XZ`** (0x486600, 33 B),
+**`??1AFX_EXCEPTION_LINK@@QAE@XZ`** (0x487360, 5 B), and **`?DrawTransparent@CDib@@QAEHPAVCDC@@HHHHHHHHH@Z`**
+(0x4861c0, 856 B, body 0x4861c0–0x486517) — decoded paper-first, spelled, and measured;
+the two specific cheap `CreateOutline` probes from Round 8's continuation notes; and the `$E`
+statics data-row anchor audit. All 56 public code symbols of the target's `CDib.obj` (earlier
+map: 62 rows = 56 code + 6 data, counting the three `??_E`/`??_G` aliases) are now accounted
+for and pinned in `members.json` (60 measured code members + 6 data rows).
+
+### New members: two EXACT, one decoded + spelled + walled
+
+| member | entry | object window (equal/compared) | `built_stripped` / `target_stripped` | verdict |
+|---|---|---|---|---|
+| `??1CDibSection16@@QAE@XZ` | 0x00486600 | **29/29 EXACT** (1 reloc; linked 30/33, first diff 13 = IAT only) | **33 / 33** (extent 48 incl. 15 B `0x90` pad) | CLEARED, **exact** |
+| `??1AFX_EXCEPTION_LINK@@QAE@XZ` | 0x00487360 | **1/1 EXACT** (1 reloc; linked 2/5, first diff 1 = rel32 only) | **4 / 4** (content 5 / 5; extent 16 incl. 11 B `0x90` pad) | CLEARED, **exact** |
+| `?DrawTransparent@CDib@@QAEHPAVCDC@@HHHHHHHHH@Z` | 0x004861c0 | 47/780 (linked 53/856) | **799 / 855** (extent 800 / 856) | CLEARED semantics; **wall** (below) |
+
+### Semantic audits (all CLEARED on paper, then byte-verified)
+
+- **`??1CDibSection16@@QAE@XZ` (33 B, 0x486600–0x486620 + 15 B `0x90` align pad)**:
+  `CDibSection16` is a standalone non-virtual helper class in `D:\Epsilon\CDib.cpp` (sizeof 48 =
+  `0x30`, proven by `DrawTransparent`'s `sub esp, 0x40` frame): `BITMAPINFOHEADER m_bmiHeader`
+  (+0x00, 40 B), `HBITMAP m_hBitmap` (+0x28, 4 B), `void *m_pBits` (+0x2c, 4 B). Dtor body:
+  `if (m_hBitmap != NULL) DeleteObject(m_hBitmap); m_hBitmap = NULL; m_pBits = NULL;`.
+  Matched byte-for-byte on the first compile (`cdib-r9-dt0`), 29/29 unmasked, `built_stripped`
+  33 == `target_stripped` 33.
+- **`??1AFX_EXCEPTION_LINK@@QAE@XZ` (5 B, 0x487360–0x487364 + 11 B `0x90` align pad)**:
+  MFC inline COMDAT already emitted by our Read/Write `TRY`/`CATCH` blocks (`sec111`: `e9 00 00 00 00`
+  + 1 rel32 reloc at offset 1 → `AfxTryCleanup` `0x6a8289`). Pinned in `members.json` (`size: 5`);
+  1/1 unmasked exact, `built_stripped` 4 == `target_stripped` 4 (content 5 == 5).
+- **`?DrawTransparent@CDib@@QAEHPAVCDC@@HHHHHHHHH@Z` (856 B, 0x4861c0–0x486517)**:
+  Full paper decode of all 280 instructions and EH unwind funclet (`0x6d13a0`: `lea ecx,[ebp-0x3c];
+  jmp ??1CDibSection16`, FuncInfo at `0x725fe0`, UnwindMap at `0x726000` state 0 → -1):
+  - Parameters: `(CDC *dc, int key, int xDest, int yDest, int width, int height, int xSrc, int ySrc, int wSrc, int hSrc)` (`ret 0x28`).
+    `key` (`[L+0x54]`) and `hSrc` (`[L+0x74]`) are **unused** in the target body (16bpp hardcodes
+    `0x7c1f` on `pix & 0x7fff`; 8bpp hardcodes `0xfd` via `gDib8to16`). Note also that both
+    `BitBlt` calls pass `(yDest, xDest)` in `(ySrc, xSrc)` / `(nYDest, nXDest)` order (`[L+0x58]`
+    as y, `[L+0x5c]` as x), faithfully matching the target's argument slots.
+  - Entry: `gResMgr->GamePalette()->SelectThyself(dc, 0);` (`0x759890` → ILT `0x404223` → `0x4ae740`
+    `CResourceMgr::GamePalette()` → ILT `0x404e94` → `0x48f320` `CDibPalette::SelectThyself(CDC*,int)`);
+    `hdcMem = CreateCompatibleDC(dc->m_hDC)` (`dc->m_hDC` read directly at `[dc+4]`, no null ternary;
+    `hdcMem` reuses the dead `dc` arg slot `[L+0x50]`); constructs `CDibSection16 dibSec` on stack
+    (`[L+0x10..0x3f]`, 48 B): `memset(&m_bmiHeader, 0, 40)`, `biSize=0x28`, `biPlanes=1`,
+    `biBitCount=16`, 6 zero dwords, `m_hBitmap=NULL`, `m_pBits=NULL`; sets `EH.trylevel = 0`.
+  - `dibSec.Create(hdcMem, width, height)`: `if (m_hBitmap) DeleteObject(m_hBitmap);` (not dead-eliminated
+    in target), zeroes `m_hBitmap`/`m_pBits`, sets `biWidth = width`, `biHeight = -height` (top-down),
+    calls `CreateDIBSection(hdcMem, (BITMAPINFO *)&m_bmiHeader, DIB_RGB_COLORS, &m_pBits, NULL, 0)`,
+    stores `m_hBitmap`. Then `hOldBm = SelectObject(hdcMem, dibSec.m_hBitmap)`, and
+    `BitBlt(hdcMem, 0, 0, width, height, dc->m_hDC, yDest, xDest, SRCCOPY)`.
+  - Optional 555→565 green-bit expansion: `if (gSimMgr->m_colorDepth != 0 && gDisplayDepth == 0x235)`
+    (`gSimMgr` at `0x75a5b8`, `short` at `+0x68`; `gDisplayDepth` at `0x747484`, 555=`0x22b` vs
+    565=`0x235`): `short *p = (short *)dibSec.GetBits(); int destSkip = dibSec.GetStorageWidth() - width;`
+    loops `for (int y = height; y > 0; y--)` / `for (int x = width; x > 0; x--)` doing
+    `*p++ = (*p & 0x1f) | ((*p & 0xffc0) >> 1);` (reproduces `mov ax,[ecx]; add ecx,2; mov edi,eax;
+    and eax,0x1f; sar edi,1; and edi,0x7fe0; or edi,eax; mov [ecx-2],di` BYTE-FOR-BYTE!).
+  - Pixel copy branch (`if (info_->biBitCount == 16)`):
+    - 16bpp path: `bool flip = info_->biHeight >= 0;` inlined `PixelPitch` (flip arm tests
+      `biBitCount == 16` with `setge` flag in `cl`, non-flip arm calls `StorageWidth()`), `srcSkip = w - wSrc`,
+      calls `GetPixelAddress(xSrc, ySrc)` const overload (ILT `0x404dd1`), loops `for (y = height; y > 0; y--)`
+      / `for (x = width; x > 0; x--)` copying `*d = pix` when `(pix & 0x7fff) != 0x7c1f`, advancing `s += srcSkip`,
+      `d += dSkip`.
+    - Non-16bpp path: `bool flip = info_->biHeight >= 0;` (non-16bpp width `(biWidth + 3) & ~3` negated
+      when `flip`), `srcSkip = w - wSrc`, `row = ySrc; if (flip) row = GetHeight() - ySrc - 1;` (calls
+      `GetHeight` ILT `0x408d69`), calls `StorageWidth()` (ILT `0x403d91`), tests `biBitCount == 16`
+      (`sete cl`) for address math `(row*sw + xSrc) * 2` vs `+`, then loops `for (y = height; y > 0; y--)`
+      / `for (x = width; x > 0; x--)` checking `if (c != 0xfd) *d = gDib8to16[c];`, advancing `s += srcSkip`,
+      `d += dSkip`.
+  - Epilogue: `BitBlt(dc->m_hDC, yDest, xDest, width, height, hdcMem, 0, 0, SRCCOPY)`,
+    `SelectObject(hdcMem, hOldBm)`, `DeleteDC(hdcMem)`, `return 1;` (triggers inlined `~CDibSection16()`).
+  - **WALL (recorded): DrawTransparent (47/780, extent 800/856).** Our frame size (`sub esp, 0x40`),
+    all 19 relocations, the entire 555→565 expansion loop (`0x4862e0..0x486326` minus the dead
+    `xor esi,esi` after the loop), and the tail cleanup match in structure, but three scheduling
+    divergences cascade:
+    1. Entry `dc->m_hDC` is loaded lazily from `[edi+4]` at each of the 3 uses in ours (so `dc` stays
+       live in `edi`), whereas the target loads `edi = [dc+4]` ONCE at entry (`0x4861e2`) and keeps
+       `hdcMem` in `ebp` (never spilling `hdcMem` to `[esp+0x18]`).
+    2. Because `CDibSection16::Create` is inlined into the same function as `CDibSection16::CDibSection16()`,
+       VC5 dead-store-eliminates `m_hBitmap = NULL; m_pBits = NULL;` from the ctor (always overwritten
+       by `Create`), removing 8 bytes (`0x486215..0x486219`) and folding the `if (m_hBitmap) DeleteObject`
+       guard (`0x486251..0x48625e`).
+    3. In the 16bpp path, VC5 constant-folds `info_->biBitCount == 16` inside the `if (biBitCount == 16)`
+       arm and auto-inlines `StorageWidth()` at the `else` site (same auto-inline divergence as
+       `CopyPixels`), which rotates `ebp`/`esi`/`ebx` and cascades through the second loop and the
+       non-16bpp path. Six probes (`cdib-r9-dt0..dt5`) verified the exact `sar edi,1` idiom (`short *p`)
+       and the `CDibSection16` layout; do not re-grind without new scheduling-class knowledge.
+
+### `CreateOutline` cheap probes (Round 8 continuation notes — BOTH reverted)
+
+Only the two named probes were tested (baseline 69/911, extent 896/919):
+1. **Probe (a) (`cdib-r9-co1`)**: `unsigned char *bits0 = bits_;` declared before pass 1 (used in
+   pass 1 and pass 2). Result: **neutral/worse** — extent stayed 896, VC5 spilled `bits0` into the
+   existing `rowadv` slot `[esp+0x1c]` (moving `rowadv` to `[esp+0x14]` with an extra `lea edx,[eax*8]`
+   zero-displacement SIB), and kept `sub esp, 0x18`. Reverted cleanly.
+2. **Probe (b) (`cdib-r9-co2`)**: 1bpp pass-2 `rowoff` walked as `INT` against `((unsigned char *)bits_)[rowoff + i]`.
+   Result: **byte-identical** (extent 896, identical diff, 0 bytes moved; VC5 already emits
+   `mov esi,[ebp+0xc]; lea edx,[ebx+esi]` for `bits_[rowoff + i]`). Reverted cleanly.
+   Both snapshots restored from `/tmp/opencode/cdib/snap-r9-co0` and verified by MD5.
+
+### `$E` statics data-row audit (Item 5)
+
+Checked `host.map` (`cdib-a`): the five zero-init `$E` statics (`_gDibZeroA..E$S*`) are all `static`
+internal-linkage objects and do not appear in `host.map`; the only `CDib.obj` `.data`/`.bss` anchor
+in `host.map` is `?classCDib@CDib@@2UCRuntimeClass@@A` (`0003:00000fb0`, followed by `host.obj`
+globals). Moreover, as Round 8 recorded, the target's zero-tail order (`E, A, C, [gap 8], _init_CDib,
+D, B`) differs from declaration order and sits across the zero-init boundary with no stable public
+anchor. **Decision: leave the five `$E` statics as recorded pins, do NOT add speculative data rows.**
+
+### Before → after (the three numbers + length check)
+
+| metric | round 8 | round 9 | delta |
+|---|---|---|---|
+| **exact_outside_relocations** | 38 / 57 | **40 / 60** | **+2 exact** (`??1CDibSection16`, `??1AFX_EXCEPTION_LINK`), +1 walled (`DrawTransparent`) |
+| **object bytes equal / compared** | 4,877 / 8,886 | **5,038 / 9,696** | **+161 equal**, +810 compared (+76 relocations) |
+| **data rows (linked unmasked)** | 29 / 29 (5/6 exact outside relocs) | **29 / 29** (5/6 exact outside relocs) | unchanged |
+| **linked-exact** | 7 code + 4 data | 7 code + 4 data | unchanged |
+| **gaps** | 4/5 exact, 101 B | 4/5 exact, 101 B | unchanged |
+| **`DrawTransparent` (`built_stripped`/`target_stripped`)** | — | 799 / 855 (obj 47/780, extent 800/856) | new walled member |
+| **`??1CDibSection16` (`built_stripped`/`target_stripped`)** | — | **33 / 33** (obj **29/29 EXACT**) | length-exact, **EXACT** |
+| **`??1AFX_EXCEPTION_LINK` (`built_stripped`/`target_stripped`)** | — | **4 / 4** (content 5/5; obj **1/1 EXACT**) | length-exact, **EXACT** |
+| **All 38 previously-exact members** | exact | **exact (0 regressions)** | verified |
+| **Recorded walls (all 19)** | unchanged | unchanged (byte-identical) | +1 new wall (`DrawTransparent`) |
+
+### Canonical round
+
+- `members.json`: **66 rows = 60 code + 6 data** (added `?DrawTransparent@CDib@@QAEHPAVCDC@@HHHHHHHHH@Z`
+  0x4861c0 size 856, `??1CDibSection16@@QAE@XZ` 0x486600 size 33, `??1AFX_EXCEPTION_LINK@@QAE@XZ`
+  0x487360 size 5).
+- `decls.h`: added `CDibPalette::SelectThyself`, read-only `CResourceMgr` / `TSimMgr` mirrors,
+  local `CDibSection16` class definition, and `extern` declarations for `gDisplayDepth` (0x747484),
+  `gResMgr` (0x759890), `gSimMgr` (0x75a5b8).
+- `host.cpp`: added host stand-ins for `gDisplayDepth`, `gResMgr`, `gSimMgr`, `CResourceMgr::GamePalette`,
+  and `CDibPalette::SelectThyself` (noted in input audit as 2 constant-return stand-in bodies + 1
+  existing `Break` empty body).
+- Canonical builds (`build.sh cdib-a /O2 /Ob2` and `build.sh cdib-b /O2 /Ob2`, staging ONLY
+  `CDib.cpp`, `decls.h`, `host.cpp` into `/mnt/c/Temp/openimp2/src-d/Epsilon/`):
+  - `build-a/CDib.obj` md5: `3cf6a166c75dbcb09c9a82197e128682` (40,963 B)
+  - `build-b/CDib.obj` md5: `4c3df8e056044bf8f2923230b529695a` (40,963 B)
+  - `a` vs `b` differ in **exactly 1 byte** (COFF timestamp, offset 4: `cmp -l` → `5 5 10`).
+  - Module-local `.local/m5/modules/cdib/build-{a,b}/CDib.obj` refreshed from canonical before drift.
+- Source md5s before AND after both canonical builds (identical):
+  - `CDib.cpp`: `c625c0da2c29e23e5d4dd792ce5c03e1`
+  - `decls.h`: `c5d8448d919e66b71157bee2d76c1c46`
+  - `host.cpp`: `9787b16efb66df2932ddcd1c8977226a`
+- Target SHA-256 verified before canonical builds and evidence runs:
+  `63346490c488d2a4ef528e3c0884d823e60ac59f602fa82657b39aa040253279` (4,024,320 B).
+- Evidence regenerated for `a` and `b` (both sides identical summary: 60 compared, 40 exact outside
+  relocations, 6 raw exact, 0 missing, 5,038/9,696 bytes equal, 1,100 relocation bytes; data 29/29;
+  linked 7 exact):
+  `.local/evidence/modules/{cdib-a.json,cdib-a-public.json,cdib-b.json,cdib-b-public.json}`,
+  `reports-cdib-{a,b}/` (66 per side), `input_audit_cdib_{private,public}.json` (0 byte arrays,
+  0 number arrays, 0 hex strings, 0 inline asm, 0 markers, 0 copied reference bytes; 8/8 string
+  literals in reference; 2 constant-return + 1 empty host stand-in bodies recorded cleanly).
+- Drift checks (throwaway tags):
+  - start: `cdib-r9-drift0` → **OK**
+  - end ×2 (after refreshing `build-{a,b}/`): `cdib-r9-drift-end1` → **OK**, `cdib-r9-drift-end2` → **OK**.
+- Snapshots: `/tmp/opencode/cdib/snap-r9-{0,1,2,3,4,5,6,7,co0}`. Probe tags under
+  `/mnt/c/Temp/openimp2/build/`: `cdib-r9-dt0..dt6`, `cdib-r9-co1..co2`.
+
+### Continuation notes
+
+- **Every public code member of `CDib.obj` in the earlier-build map is now decoded, spelled, and
+  pinned** (40/60 exact outside relocations; 20 walled members, all semantically CLEARED on paper).
+  There are no remaining unopened public code members in `CDib.obj`.
+- All 19 open non-exact members are documented walls (`Empty`, `GetPixelAddress` ×2, `ctor(CSize,int)`,
+  `copy-ctor`, `AttachMapFile`, `AttachMemory`, `CopyToMapFile`, `DrawTransparent`, `Compress`,
+  `Read`, `Write`, `CopyPixels`, `DetectEdges`, `CreateOutline`, `MapColorsToPalette`,
+  `FlipVertically`, `PixelPitch`, `Preload`, `MakeRegionPresent`) — do not re-grind without a
+  genuinely new compiler/scheduling mechanism.
+- The only unpinned data symbols from the earlier map are the `??_7CPalette@@6B@` vtable, the 8 error
+  string literals (`Invalid bitmap file`, `Empty bitmap file`, `D:\Epsilon\CDib.cpp`, `Driver can't
+  do compression`, `Unable to compress this DIB`, `Read error 1`, `read error 1`, `write error`),
+  and `??_R0PAVCException@@@8` (already emitted by our object and verified by input audit; cheap
+  future data-row additions if desired), plus the 5 unanchored `$E` zero-tail statics.

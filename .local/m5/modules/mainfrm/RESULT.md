@@ -391,3 +391,63 @@ showCmd==SW_SHOWMAXIMIZED(3) guarded on the flag) — body mapped, not yet spell
   converged — OnCreate ternary, gRunInWindow bool, SetBackgroundFillColor signature, the
   OnQueryNewPalette shapes). Scratch: /tmp/opencode/mainfrm/ (snap-r2-1-prebatch1,
   snap-r2-2-precanonical snapshots; r2dump/r2span/r2identify/r2diff probe scripts).
+
+## Round 3 (2027-01-02) — 4 remaining live members decoded (1 EXACT + 3 length-exact near); earlier-build map archaeology resolves `GetOnTheScreen` and `ShowAssertDialog ×2` as ICF-folded/dead copies
+
+### Key map-vs-pinned-image findings (before coding)
+
+1. **`?GetOnTheScreen@CMainFrame@@QAEXXZ` and `?ShowAssertDialog ×2` do NOT exist in `MainFrm`'s pinned-image span**:
+   - In the earlier-build map (`map_symbols_private.jsonl`, delta `+0x4be0`), `?GetOnTheScreen@CMainFrame@@QAEXXZ` sat at `0x498d80` (where the pinned image has `SetBackgroundFillColor`, `PostGetOnTheScreen`, `Process`, and keyless static-init thunks `0x498f70..0x498fad`).
+   - The Round-1/2 note attributing `0x499070` (430 B) to `CMainFrame::GetOnTheScreen` and `0x499290`/`0x4993c0` to `ShowAssertDialog ×2` was an ICF/offset collision: **`0x499070` (430 B)**, **`0x499290` (233 B)**, and **`0x4993c0` (318 B)** are **byte-identical copies of `MapIO.obj`'s** `MakeMapIODibSection`, `CreateMapDrawing`, and `CreateMapFromDrawing` (already exact in `.local/m5/modules/mapio/`, calling `CDib::CDib(CSize(0xd9,0x78),8)` @0x485520, `CreateSection` @0x4866d0, `UsePalette` @0x485f50, `CreateOutline` @0x486a40). Zero callers in `.text` reference `0x499070`/`0x499290`/`0x4993c0`.
+   - The real `ShowAssertDialog` bodies (emitting the `ASSERTION` / `" !@"` / `"0x"` / `"Error code was: "` literals) live in `CheatDialogs.obj`'s span at **`0x48b550`** (`@@YAXPADJ0@Z`) and **`0x48b760`** (`@@YAXPADJJ@Z`), referencing `.data` literals at `0x7471a8..0x7471bc`. Those strings were ICF-folded across TUs into one winning copy in the pinned image.
+   - All 13 of `MainFrm.obj`'s own `??_C@` string literals (`CMainFrame`, the 10 view names, `D:\Epsilon\MainFrm.cpp`, `Minor Nation %2d, %s`, `Great Power %2d, %s`) are now emitted in `MainFrm.obj`'s `.data` section (via `OnAmbitDeal` and `OnConductDiplomacy`), and `D:\Epsilon\MainFrm.cpp` is referenced directly by `OnConductDiplomacy`'s `Break` call (line `0x1bc` = 444).
+2. **`?RegisterAmbitClass@@YAPBDXZ` is ONE 167-byte function** (`0x497ea0..0x497f47`, not two fragments) registering the window class `"AmbitCadreEgout"` (`0x747690`, pooled from Epsilon.obj).
+3. **`?SizeClient@CMainFrame@@QAEXHH@Z` is 368 bytes padded (`367` stripped)** (`0x497cd0..0x497e3f`, not 464 B).
+
+### Round-3 member table (4 new rows added to `members.json`: 29 → 33 code members)
+
+| member | target entry | built_stripped / target_stripped | verdict | state |
+|---|---|---|---|---|
+| `?OnConductDiplomacy@CMainFrame@@IAEXXZ` | 0x4985c0 | **697 / 697** | CLEARED (outer `for (;;)` loop constructing `CConductDiplomacyDialog dlg(0)`, `Preheat()`, two loops `i=0..5` `"Great Power %2d, %s"` and `if (i < 22)` `i..21` `"Minor Nation %2d, %s"` with `TCountry::Sub4fef90` @0x4fef90, inline `CConductDiplomacyDialog` `SendMessage` helpers for `0x180`/`0x19a`/`0x182`/`0x186`, `GetPlayerCountry()` @0x5fb190, `DoModal() != 1` → `gAmbitApplication->PostAdvance(); return;`, else `if (!gX759a98) Break("D:\\Epsilon\\MainFrm.cpp", 0x1bc);` and loop — matches all 9 EH states 0..8 and both epilogues; `call_targets.py`: 24/24, 0 findings) | **EXACT** 533/533 |
+| `?RegisterAmbitClass@@YAPBDXZ` | 0x497ea0 | **167 / 167** | CLEARED (`if (!gX759a94)` lazy `WNDCLASS` init: `memset`, `DefWindowProc`, `AfxGetInstanceHandle()`, `LoadCursor(0, IDC_ARROW)`, `style = 0x02000200`, `GetStockObject(NULL_BRUSH)`, `"AmbitCadreEgout"`, `wndcls.hIcon = LoadIcon(AfxGetResourceHandle(), MAKEINTRESOURCE(0x7a01))`, fallback `if (wndcls.hIcon == 0) wndcls.hIcon = LoadIcon(0, IDI_WINLOGO)` [0x7f00], `gX759a94 = AfxRegisterClass(&wndcls)`, return `gX759a94 ? "AmbitCadreEgout" : 0`; `call_targets.py`: 3/3, 0 findings) | **near** 122/123, single-byte branch displacement delta `@126` (`05` vs `00` — target pools `IDI_WINLOGO` with `IDC_ARROW` as `0x7f00`) |
+| `?OnAmbitDeal@CMainFrame@@IAEXXZ` | 0x4981c0 | **774 / 774** | CLEARED (`CWarpToPhaseDialog dlg(0)` @0x489040, `Preheat()`, `m_slider.SetRange(0, 6, FALSE)` @0x680b2a, `SendMessage` `0x405` with `gSimMgr->f06_` [+0x06], 10 `0x180` view-name inserts in reverse map order, 10 `0x19a` item-data sets, `0x186` top-index 4, `if (dlg.DoModal() == 1)` → `0x400`, `0x188` (`sel`), `0x199` (`item`), `gViewMgr->v18(item, (short)sel)`; inline `~CSplitDialog` emits all 3 member dtors + `if (f64_) WashUp()` + `~CDialog`; `call_targets.py`: 8/8, 0 findings) | **near** 659/670, length-exact; residual = 11 B at `@620..630` (register/spill swap `edx`/`eax` around the 3rd `SendMessage` in the `DoModal()==1` arm) |
+| `?SizeClient@CMainFrame@@QAEXHH@Z` | 0x497cd0 | **326 / 367** | FIXED / documented MFC4.2-vs-target inline delta (body: `fd0_=0`, `if (!gRunInWindow)` `ModifyStyle(0, 0xca0000, 0); ModifyStyle(0x200, 0, 0)` else `ModifyStyle(0xca0000, 0, 0); ModifyStyle(0, 0x200, 0)`, `if (GetMenu() != 0) { GetMenu()->DestroyMenu(); SetMenu(0); }`, `GetWindowLong(GWL_STYLE/GWL_EXSTYLE)` + `AdjustWindowRectEx` + `SetWindowPos(..., 0x16)`, `GetWindowPlacement`, `if (!gRunInWindow && wp.showCmd != SW_SHOWMAXIMIZED) { wp.showCmd = 3; SetWindowPlacement(&wp); return; }`, else update `rcNormalPosition`, `showCmd = 1`, `ptMaxPosition = (0,0)`, `SetWindowPlacement(&wp)`) | **near** 54/308 (`call_targets.py`: 9 vs 12 — see wall note below) |
+
+### The three numbers (before → after, canonical `mainfrm-a` / `mainfrm-b`)
+
+- **OBJECT TOTAL**: 29 → **33 code members** measured (missing 0) + 6 data rows (447/447 unmasked bytes equal, unchanged).
+- **EXACT-MEMBER COUNT**: **28/29 → 29/33** code members exact outside relocations (zero regressions on the 28 previously exact members; `+1` exact: `OnConductDiplomacy` 533/533).
+- **UNMASKED CODE BYTES**: **940/989 → 2,308/2,623** (`+1,368` equal unmasked bytes; relocation bytes 344 → 716).
+- **LENGTHS (§5, `built_stripped` vs `target_stripped`)**:
+  - All 28 Round-1/2 exact members + `OnConductDiplomacy` (697/697): exact.
+  - `RegisterAmbitClass`: **167/167** (length-exact).
+  - `OnAmbitDeal`: **774/774** (length-exact).
+  - `OnQueryNewPalette`: 224/223 (unchanged from Round 2; 123/172).
+  - `SizeClient`: 326/367 (41 B shorter due to the `GetMenu()` inlining difference below).
+
+### Walls / residuals documented (do not grind blindly)
+
+1. **`SizeClient` (`GetMenu()` inlining delta, `call_targets.py` 9 vs 12)**: the target calls `0x6c0799` (`mov eax, [ecx+0x98]; ret` — an out-of-line `CWnd::GetMenu()` in the target's MFC headers, returning the `CMenu*` at `+0x98`) **three times** (once for `if (GetMenu() != 0)`, once for the `0x200` call, once for the `0x300` call). In our VC5 SP3 MFC headers (`afxwin2.inl:55`), `CWnd::GetMenu()` is `_AFXWIN_INLINE` `{ return CMenu::FromHandle(::GetMenu(m_hWnd)); }`, so VC5 inlines `::GetMenu(m_hWnd)` + `CMenu::FromHandle` and CSE-collapses the calls. Because `0x6c0799` is not a public `nafxcw` symbol in our header set, `SizeClient` cannot emit those 3 calls without a foreign out-of-line declaration; the current spelling preserves the semantics (`DestroyMenu()` + `SetMenu(0)`).
+2. **`RegisterAmbitClass` (122/123, length-exact 167/167)**: the sole differing byte is `@126` (`05` vs `00` in `push 0x7f05` vs `push 0x7f00`). In the target, `::LoadIcon(0, 0x7f00)` reuses the pooled constant `0x7f00` from `::LoadCursor(0, IDC_ARROW)` because `IDI_WINLOGO` in the game's SDK headers was `0x7f00` (same numeric value as `IDC_ARROW`), whereas our VC5 headers define `IDI_WINLOGO = 32517` (`0x7f05`).
+3. **`OnAmbitDeal` (659/670, length-exact 774/774)**: the sole 11-byte residual (`@620..630`) is VC5 choosing `eax` instead of `edx` for `dlg.m_list.m_hWnd` on the 3rd `SendMessage` (`0x199`) inside `if (dlg.DoModal() == 1)` (all 30 preceding `SendMessage` calls, the entire `/GX` unwind sequence with states `0, 1, 2, 3, -1`, and the epilogue are byte-exact).
+4. **`OnQueryNewPalette` (123/172, 224/223)**: verified with `dc.RealizePalette()` (eliminating `CDCX::HdcOf`); tried 6 additional control-flow shapes (`if (fc0_) { ... }`, `BOOL ret = FALSE`, `if/else`, nested scope, `UINT`/`int`, `>0`) — none hoisted `/GX` state `-1` above `jne`. Confirmed `/GX` collation wall; stop.
+
+### Evidence, builds, input audit, drift
+
+- Target sha256 verified before reading/evidence:
+  `63346490c488d2a4ef528e3c0884d823e60ac59f602fa82657b39aa040253279`.
+- Staging safety: compiled via `/tmp/opencode/mainfrm/r3_build.sh`, copying ONLY `decls.h`, `MainFrm.cpp`, `host.cpp`, `tcommand.h`, `tobject.h` to `/mnt/c/Temp/openimp2/src-d/Epsilon/` (no wildcard copies touching sibling lanes). Canonical builds `mainfrm-a` and `mainfrm-b` ran sequentially with `/O2 /Ob2`, outputs copied to `.local/m5/modules/mainfrm/build-{a,b}/`.
+- Build md5s / sha256s:
+  - `build-a/MainFrm.obj`: md5 `eac12e63f133fd6c6a5b797c78c8214e`, sha256 `998391f690b0e88fcbab721cb31d60393587517f9efa410c5efb0b3ebb5c23a6` (35,479 B)
+  - `build-b/MainFrm.obj`: md5 `52063ddcaca78bae0865dd2fcf84a1d7`, sha256 `f457c391a1591532029a7570b3ebdfdd390f83da13c4e9feb50c4cce7159926f` (35,479 B) — a/b differ in exactly 1 byte (COFF timestamp at offset 4).
+  - `build-a/host.exe`: sha256 `7d6d17f27bef04578ecb10df6dacde39bb408dd813db22204d172bd416eff25d` (347,648 B); `build-b/host.exe`: sha256 `0eb3962ec5ce17779659424dcd794ffe42fddbf23261049a38d8a825e7f982f2`.
+- Source md5s identical before and after both canonical builds: `MainFrm.cpp` `71d4b87671337c47d5a1e8db086afd60`, `decls.h` `e097e47de43d51ca2bb2dc3ecdfa9e44`, `host.cpp` `73bc15f0914f57eb93b8d78b8753b9ca`, `tcommand.h` `70a6b98ba625ea89085ca06434ed8507`, `tobject.h` `be00ccb6d77b59fa5db86c5bb192ff13`.
+- Evidence regenerated for both `a` and `b` (`.local/evidence/modules/mainfrm-{a,b}.json`, `-public`, `reports-mainfrm-{a,b}/`, `members.json` 35 → 39 rows).
+- Input audit regenerated (`input_audit_mainfrm_{private,public}.json`): 0 byte arrays, 0 hex literals, 0 number arrays, 0 inline asm, 0 bytes found in reference, 0 placeholder markers; 17 string literals (15 found in reference; 2 host record names).
+- Drift: start `mfr-r3-drift-start` OK; end `mfr-r3-drift-end1` OK, `mfr-r3-drift-end2` OK.
+- Snapshots: `/tmp/opencode/mainfrm/snap-r3-0-start`, `snap-r3-1-batch1`, `snap-r3-2-precanonical`.
+
+### Continuation notes
+
+- **All live public members of `MainFrm.obj` in the pinned image are now decoded**: 29/33 exact outside relocations, 31/33 length-exact (including `OnConductDiplomacy` 533/533 EXACT, `OnAmbitDeal` 659/670 length-exact, `RegisterAmbitClass` 122/123 length-exact), plus the two documented walls (`OnQueryNewPalette` `/GX` collation, `SizeClient` MFC4.2 inline `GetMenu()` delta).
+- If a future lane ever revisits `mainfrm`, the only two plausible micro-targets are: (a) `RegisterAmbitClass`'s 1-byte `0x7f00` fallback constant (only if willing to pass `IDC_ARROW` or a shared constant, which is semantically slightly off for `LoadIcon` vs SDK `IDI_WINLOGO` — NOT recommended under §5 semantics-over-proxy), and (b) `OnAmbitDeal`'s 11-byte `edx`/`eax` swap on the final `SendMessage`. Otherwise `mainfrm` is ready for integration at 29/33 exact (31/33 length-exact, 0 call-target discrepancies on all 4 new members except the documented `SizeClient` MFC header inline delta).
