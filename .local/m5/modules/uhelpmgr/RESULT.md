@@ -336,3 +336,179 @@ Plus static data / dynamic initializers for Round 2:
 - 4 `_$E` zero-init thunks (`0x0053dad0`, `0x0053daf0`, `0x0053db10`, `0x0053db40`) + `0x0053fd50` (`_$E` for `gTutorTitle` at `0x0075be20`)
 - 5 remaining Round-2 strings (`0x0074bd1c` copyright 151 B, `0x0074bdd4` `"  "`, `0x0074bdd8` `"\n\n"`, etc.)
 - `.data` tables (`0x0074a568..0x0074a5fb`, `0x0074bc38..0x0074bc87`) and `.rdata` tables (`0x0070216c..0x007021a8`) + `sTutorPage` (`0x0075be6c`).
+
+---
+
+## Round 2 — 2027-01-02
+
+### 1. Summary — The Three Numbers (Round 1 → Round 2)
+
+| Metric | Round 1 (`uhlp-a/b`) | Round 2 (`uhelpmgr-a/b`) | Delta |
+|---|---:|---:|---:|
+| **Object total (`equal_unmasked_bytes / compared_unmasked_bytes`)** | **3,308 / 14,375** (23.01%) | **7,676 / 16,888** (45.45%) | **+4,368 B (+22.44 pp)** |
+| **Exact code members (`exact_outside_masks`)** | **46 / 84** (54.76%) | **65 / 95** (68.42%) | **+19 exact (+15 class methods + 4 `_$E` inits; 0 regressions)** |
+| **Exact data rows (`exact_outside_relocations`)** | **17 / 25** (68.00%) | **17 / 25** (68.00%) | **0 regressions** (all 8 `CRuntimeClass` + 8 vtables + `UHLP_FILE`; 8 Round-1 masked strings) |
+| **Gaps exact** | **5 / 5** (128 B) | **5 / 5** (179 B) | **+51 B exact** (5/5 exact) |
+| **Tracked member rows (`members.json`)** | 109 (84 code + 25 data) | 120 (95 code + 25 data) | +11 code rows (4 `_$E` + 7 newly decoded methods; 3 inline COMDATs omitted by VC5 when uncalled) |
+
+- **Regressions on Round-1 exact code members (46) and exact data rows (17)**: **0**. All 46 Round-1 exact code members (including `??0THelpMgr@@QAE@XZ`, all 8 `??1` 5-byte thunks, `Close@THelpWindow`, `Close@TTerrainHelpWindow`, `GetRuntimeClass` ×8, etc.) and all 17 exact data rows remain 100% exact.
+- **Pinned binary**: `/mnt/c/Program Files (x86)/GOG Galaxy/Games/Imperialism II/Imperialism II.exe` (4,024,320 B, SHA-256 `63346490c488d2a4ef528e3c0884d823e60ac59f602fa82657b39aa040253279`).
+- **Pure C++ only**: canonical `tobject.h` and `tcommand.h` untouched; zero inline asm, byte arrays, hex escapes, or copied reference bytes (`input_audit_uhlp_public.json` 0 findings).
+
+---
+
+### 2. Mechanisms Solved & Semantic Fixes in Round 2
+
+1. **Solved the `ConfirmedOrders()` 0-push mechanism (pinned ABI correction)**:
+   - Direct disassembly of `0x0053e710` (`?ConfirmedOrders@THelpMgr@@QAEXXZ`) proved it ends with plain `ret` (0 stack bytes popped), and all 30 internal + external callers invoke it with 0 arguments pushed. The earlier map row (`?ConfirmedOrders@THelpMgr@@QAEXPAVTCivUnit@@@Z`) was stale.
+   - Alongside `ConfirmedOrders()`, three other stale earlier-map signatures were corrected to match the pinned binary's actual ABI (all callers verified in the pinned binary):
+     - `ArmyAtacking()` (`0x0053e270`, plain `ret`, 0-push)
+     - `FleetOrders(long)` (`0x0053c840`, `ret 4`, 1 dword)
+     - `ArmySelected(long, long)` (`0x0053c950`, `ret 8`, 2 dwords)
+   - Fixing `ConfirmedOrders()` + all 4-char literal endianness immediately unlocked **12** previously blocked methods in one sweep.
+2. **MacApp 4-char literal endianness (MSVC x86 big-endian multi-character constants)**:
+   - Replaced every reversed Round-1 4-char tag with its verified MSVC big-endian spelling: `'clos'` (`0x636c6f73`), `'latr'` (`0x6c617472`), `'done'` (`0x646f6e65`), `'dfnd'` (`0x64666e64`), `'next'` (`0x6e657874`), `'back'` (`0x6261636b`), `'goal'` (`0x676f616c`), `'save'` (`0x73617665`), `'skip'` (`0x736b6970`), `'scrs'` (`0x73637273`), `'pict'` (`0x70696374`), `'subj'` (`0x7375626a`), `'targ'` (`0x74617267`), `'togl'` (`0x746f676c`), `'prev'` (`0x70726576`), `'more'` (`0x6d6f7265`), `'swin'` (`0x7377696e`), `'item'` (`0x6974656d`), `'totT'` (`0x746f7454` in `CompileTexts`), `'feed'` (`0x66656564`), `'nam1'..'nam9'`, `'Pcgp'`, `'pcg0'..'pcg9'`, `'DLOG'` (`0x444c4f47`).
+3. **Closed 15 Round-1 open class methods + 4 file-scope `_$E` dynamic initializers (+19 exact code members)**:
+   - `WriteTo@THelpMgr` (`0x00538a80`, 135 B): byte-swap local `unsigned short val` loop + direct `WriteBytes(&flag6e_, 1)` -> **131/131 (135/135) EXACT**.
+   - `ManageTutorialWindows` (`0x0053bcb0`, 111 B): `ConfirmedOrders()` 0-push + `tutorWindow_ = 0` inside null-guard -> **91/91 (111/111) EXACT**.
+   - `FleetOrders` (`0x0053c840`, 196 B): `FleetOrders(long)` + 0-push `ConfirmedOrders()` -> **140/140 (195/195) EXACT**.
+   - `ArmySelected` (`0x0053c950`, 250 B): `ArmySelected(long, long)` + 0-push `ConfirmedOrders()` -> **182/182 (249/249) EXACT**.
+   - `ArmyDeploying` (`0x0053ca90`, 67 B): `'latr'`/`'done'` + 0-push `ConfirmedOrders()` -> **55/55 (66/66) EXACT**.
+   - `ArmyAtacking` (`0x0053e270`, 210 B): 0-arg ABI + 0-push `ConfirmedOrders()` -> **154/154 (210/210) EXACT**.
+   - `ArmyToolbar` (`0x0053e390`, 207 B): 0-push `ConfirmedOrders()` -> **155/155 (206/206) EXACT**.
+   - `DisplayNewFeedback(short)` (`0x0053e4d0`, 17 B): 0-push tail-call `jmp ConfirmedOrders` -> **13/13 (16/16) EXACT**.
+   - `DisplayNewFeedback(CStr255&)` (`0x0053e500`, 33 B): 0-push tail-call `jmp ConfirmedOrders` -> **25/25 (32/32) EXACT**.
+   - `DisplayNewPrompt(short)` (`0x0053e540`, 17 B): 0-push tail-call `jmp ConfirmedOrders` -> **13/13 (16/16) EXACT**.
+   - `DisplayNewPrompt(CStr255&)` (`0x0053e570`, 33 B): 0-push tail-call `jmp ConfirmedOrders` -> **25/25 (32/32) EXACT**.
+   - `GetNameFromOrder` (`0x00540260`, 295 B): `(char)` test on `int` range predicates (`mov eax, 1 / xor eax, eax / test al, al`) + early `GetIndString` declaration (suppresses VC5 tail-jmp merge) -> **227/227 (294/294) EXACT**.
+   - `ShowHelpSet` (`0x005409b0`, 352 B): `CStr255 unusedTitle` + `'DLOG'` + `'clos'` -> **288/288 (351/351) EXACT**.
+   - `OpenTerrainHelpWindow` (`0x00540c50`, 239 B): `'clos'` in `SetDialogItems` and `FrogClearControl` -> **203/203 (238/238) EXACT**.
+   - `ShowTopic@THelpPicture` (`0x005415f0`, 851 B): restored 9-button loop (`for (int i = 0; i < 9; i++)` with `kTagMan1 + i`) + `Show(1, 0)` + `TScrollView::Show(1, 0)` -> **779/779 (850/850) EXACT**.
+   - `_$E142` (`0x0053dad0`, 13 B), `_$E145` (`0x0053daf0`, 13 B), `_$E148` (`0x0053db10`, 23 B), `_$E151` (`0x0053db40`, 23 B): file-scope static globals `gZeroHelpPoint`, `gZeroHelpPoint2`, `gZeroRect1`, `gZeroRect2` -> **5/5, 5/5, 7/7, 7/7 EXACT**.
+4. **Struct & semantic corrections established from pinned disassembly (verdict: `FIXED`)**:
+   - `TTerrainHelpPicture` layout corrected to `short topicRsrc_[9]; short summaryRsrc_;` (`+0x9c..+0xae`, matching both `CreateObject`'s 4-dword + 1-word `-1` fill and `StuffValues`).
+   - `TMapMgr` layout corrected (`tiles_` at `+0x10`, `flag7e08_` at `+0x7e08`, guarded by compile-time `offsetof` assertions) and `IsProspected(short, unsigned char)` mangling fixed to `?IsProspected@TMapMgr@@QAEDFE@Z` (earlier map had stale `F`).
+   - `HelpSetRecord` layout extended to `0x10` bytes with `short topicCount_` at `+0x0c` (used in `ShowTopicList`).
+   - `ShowScreen` (`0x0053bd40`) jump table at `0x0053c124` decoded from binary: corrected all 7 cases (`0x7d8`..`0x7de`, including `case 0x7db` fallthrough into `case 0x7dc`, `case 0x7da`/`0x7dd` default `-2`, `case 0x7de` `CString::Format` + `FormatString`, `case 0x7d8` `feedbackStr_=0xa2`/`promptStr_=0xaa`, `case 0x7d9` `feedbackStr_=2`).
+   - `TopOfGrandCycle` (`0x0053db70`) jump table at `0x0053e0a8` decoded from binary: fixed `case 0` (unit at sea / tile owner check + `strcmp(fmtStr, gEmptyString)` + `"\n"` append), `case 1` (goals 6/7/0xd setting `feedbackStr_ = -1`), `case 2` (prospector tile resource/terrain check), and `case 4` (`fmtStr = gEmptyString`).
+   - `CompileTexts` (`0x0053fd80`): fixed `'totT'` tag (`0x746f7454`), slot 40 `TView::Open()` (`+0xa0`, not `+0x9c`), `if (tutorWindow_ == 0)` branch polarity, and `if (feedbackStr_ != -2)` wrapping -> **387/611** (`bs=691/699`).
+   - `SetTuturialPreferences` (`0x0053aa60`): decoded full 368-byte preference initialization body (verdict: `CLEARED`; `GetPrefDefault` returns `int` matching map `?GetPrefDefault@TSimMgr@@SAHH@Z`).
+   - `ShowNextEpisode@TTutorPicture` (`0x00544530`, 1,872 B) and `DoPostCreate@TTutorFinalPicture` (`0x00544fb0`, 1,142 B): full bodies decoded and compiled cleanly (verdict: `CLEARED` — `ShowNextEpisode` uses `TPicture::SetPictureRsrcID` slot `+0x1cc`, `FrogSetButtonStyle` `0x658c70`, `FrogSetHotText(CStr255, TView)` `0x658df0`; `DoPostCreate@TTutorFinalPicture` allocates `TTutorBodyText` and loads resources `0x8f8`/`0x2b0a`/`0x8f6`; copyright string `0x0074bd1c` is COMDAT-folded until its caller references it non-fatally or externally).
+   - `DoEvent@TTutorFinalPicture` (`0x00545550`): fixed slot 116 `TWindow::ShowWindow(0, 1)` (`+0x1d0`, distinct from `TView::Show(int, int)` at `+0xa8`) -> improved from 15/136 to **100/140** (`bs=168/167`, pure `eax`/`edx` register swap wall).
+   - `DoEvent@TTerrainHelpPicture` (`0x005437e0`): fixed exact size to 92 B (`ret 0xc`) and `((unsigned short)cmdId_ - '0d')` -> improved to **80/84** (`bs=95/92`, 4-byte `eax`/`edi` arg-push swap wall).
+
+---
+
+### 3. Documented Walls & Negative Results (Do Not Re-Grind)
+
+1. **`CreateObject@THelpMgr` (`0x00537ac0`, 172 B) vs `??0THelpMgr@@QAE@XZ` (`0x00537bc0`, 134 B) mutual-exclusion wall**:
+   - Moving `THelpMgr::THelpMgr()` inline-in-class (or `inline` before `IMPLEMENT_DYNCREATE`) closes `CreateObject@THelpMgr` to **124/124 (172/172) 100% EXACT**, **but** VC 5.0 SP3 then omits the out-of-line COMDAT `??0THelpMgr@@QAE@XZ` (because every caller inside `UHelpMgr.cpp` inlined it; in the original build, external TUs `0x4b69c8` and `0x5bcadd` called `??0THelpMgr` via thunk `0x402f8b`, forcing VC5 to emit the COMDAT as well).
+   - Keeping `THelpMgr::THelpMgr()` out-of-line non-inline (whether before or after `IMPLEMENT_DYNCREATE`) emits `??0THelpMgr@@QAE@XZ` **94/94 (134/134) EXACT**, while `CreateObject@THelpMgr` calls `??0THelpMgr` instead of inlining it (`17/144`, `bs=87/172`).
+   - Probed `static` pointer-to-member anchor functions (VC5 dead-code-eliminates unreferenced `static` functions) and placement/explicit-ctor probes; reverted to out-of-line `THelpMgr::THelpMgr()` to preserve **0 regressions** on Round-1 exact `??0THelpMgr`. Recorded as a VC5 COMDAT-emission wall unless a deferred `UHelpMgr.cpp` caller takes/references `THelpMgr::THelpMgr()` out-of-line.
+2. **2-byte / small scheduling register-swap walls (probed 2–3 tries, documented & stopped)**:
+   - `ShowLatestHelp` (`152/154`, `bs=166/166`, `fdu=41`): loop-1 vtable load uses `eax` vs target `edx`.
+   - `ReadFrom` (`214/270`, `bs=293/305`, `fdu=240`, first 240 B exact): `setne dl` vs `eax` + branch layout after `gLoadVersion >= 0x57`.
+   - `ConfirmedOrders` (`400/410`, `bs=478/478`, `fdu=72`): `TextStyle style2` vs `style1` stack-offset swap (`+0x18` vs `+0x24`); only 10 unmasked bytes differ (`+0x48`/`+0x8a` displacement and `.color.Clear()` order).
+   - `EndTurn` (`87/182`, `bs=257/258`, `fdu=62`): `CString::Format` (`0x6a1816`) uses `ecx` vs `eax` for `movsx` of `GetEconomicTurn()`.
+   - `CreateObject@TTerrainHelpPicture` (`115/137`, `bs=177/177`, `fdu=77`): scheduling of `summaryText_(gEmptyString)` relative to `tile_ = -1` / `text_ = 0`.
+   - `DoEvent@TTerrainHelpPicture` (`80/84`, `bs=95/92`, `fdu=3`), `DoEvent@THelpPicture` (`642/724`, `bs=836/867`, `fdu=4`), `DoEvent@TTutorPicture` (`24/259`, `bs=318/306`, `fdu=4`): VC5 allocates `ebx = sender` vs target `ebx = code` / `event`.
+   - `DoEvent@TTutorFinalPicture` (`100/140`, `bs=168/167`, `fdu=12`): `eax`/`edx` vtable register swaps at `+0x3e`/`+0x50`/`+0x58`.
+   - `??1THelpMgr` (`18/49`, `bs=86/80`, `fdu=29`): VC5 emits `mov [esi], ??_7THelpMgr` at entry (before member dtors) when `~THelpMgr() {}` is user-declared, whereas target overlays `TObject::~TObject()` after member dtors (`86/80`).
+   - `SetTuturialPreferences` (`19/246`, `bs=378/368`, `fdu=13`): `eax`/`ecx`/`edx` rotation across repeated `gSimMgr->` reloads.
+   - `SetNextCivilianUnit` (`15/188`, `bs=216/255`, `fdu=21`): switch dispatches `jobType_` (`0x0c..0x11` -> `0x6b..0x70`) with identical jump-table order, but `TCivUnit` offset `+0x00` passed directly to `FormatString` needs inheritance check in Round 3.
+   - `GetHelpSetPtr` (`0/55`), `ShowNextHelpSet` (`13/82`), `ShowPreviousHelpSet` (`13/82`): VC5 peels `!found` before the loop body; target tests `!found` only at bottom.
+   - `DoPostCreate@THelpPicture` / `TTutorPicture` / `TTutorFinalPicture`: inline `new TTEDeluxeText` EH frame & constructor expansion vs target.
+3. **Tool / evidence note on `.bss` static globals**:
+   - Six zero-initialized file-scope statics (`gColorBlack` `0x0075be20`, `gZeroHelpPoint` `0x0075be28`, `gZeroRect1` `0x0075be30`, `gZeroRect2` `0x0075be48`, `gZeroHelpPoint2` `0x0075be58`, `sTutorPage` `0x0075be68`) are emitted in `.bss` of `UHelpMgr.obj`, but `tools/check_function.py::read_range()` requires `end - 1` to lie inside PE raw section data (`.data` raw data ends at `0x759400`, while `.bss` extends to `0x76a744`). Therefore they are not added as `data` rows in `members.json` (which would fail `module_evidence.py`); instead, their 4 exact `_$E` dynamic initializers (`_$E142`, `_$E145`, `_$E148`, `_$E151`) are tracked as code rows and are 100% exact! (Note: `_$E154` for `gColorBlack` emits byte-wise `mov [esp+k], al` instead of dword `mov [esp], al` — 23/30 B.)
+   - Similarly, `WasShown`, `IsTutorialActive`, and `IsEarlyTutorial` are inline-in-class methods only called from external TUs (thunks `0x40340e`, `0x403fd5`, etc.), so VC5 omits their COMDATs when `UHelpMgr.cpp` has only internal callers (for `WasShown`, inlined into `ShowTopicList`).
+
+---
+
+### 4. Remaining 30 Open Code Members (Exact Length & Window Status)
+
+| Member | Pinned VA | `tgt` | `bext` | `bs / ts` | `eq / unm` | `diff` | `fdu` | Status / Wall |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| `?CreateObject@THelpMgr@@SGPAVCObject@@XZ` | `00537ac0` | 172 | 96 | 87 / 172 | 17 / 144 | 127 | 22 | Wall vs `??0THelpMgr` (exact 124/124 when inline) |
+| `??1THelpMgr@@UAE@XZ` | `00537cb0` | 80 | 96 | 86 / 80 | 18 / 49 | 31 | 29 | VC5 dtor vptr-store order |
+| `?ReadFrom@THelpMgr@@UAEXPAVTStream@@@Z` | `005388f0` | 306 | 304 | 293 / 305 | 214 / 270 | 56 | 240 | First 240 B exact; `setne` reg/branch |
+| `?ShowLatestHelp@THelpMgr@@QAEXXZ` | `00538bb0` | 166 | 176 | 166 / 166 | 152 / 154 | 2 | 41 | 2-byte `eax`/`edx` vtable reg swap |
+| `?SetTuturialPreferences@THelpMgr@@QAEXXZ` | `0053aa60` | 368 | 384 | 378 / 368 | 19 / 246 | 227 | 13 | `eax`/`ecx`/`edx` reload scheduling |
+| `?SetNextCivilianUnit@THelpMgr@@QAEXPAVTCivUnit@@@Z` | `0053c5f0` | 256 | 240 | 216 / 255 | 15 / 188 | 173 | 21 | Check `TCivUnit` inheritance (`CStr255` at `+0x00`!) |
+| `?SetNextFleet@THelpMgr@@QAEXPAVTZone@@@Z` | `0053c730` | 196 | 208 | 196 / 195 | 47 / 140 | 93 | 62 | Check `TZone` layout / `push ecx` |
+| `?EndTurn@THelpMgr@@QAEXXZ` | `0053e5b0` | 258 | 272 | 257 / 258 | 87 / 182 | 95 | 62 | 1 B length diff (`movsx ecx, ax` vs `eax`) |
+| `?ConfirmedOrders@THelpMgr@@QAEXXZ` | `0053e710` | 478 | 480 | 478 / 478 | 400 / 410 | 10 | 72 | 2 `TextStyle` slot swap (`+0x18`/`+0x24`) |
+| `?TopOfGrandCycle@THelpMgr@@QAEXD@Z` | `0053db70` | 1335 | 1552 | 1545 / 1335 | 97 / 1099 | 1002 | 74 | Newly added R2; refine `case 0`/`case 2` & `ebx=2` |
+| `?CompileTexts@THelpMgr@@QAEXXZ` | `0053fd80` | 699 | 704 | 691 / 699 | 387 / 611 | 224 | 49 | Newly added R2; `TextStyle st` hoist reg swap |
+| `?IncrementOrder@THelpMgr@@QAEXFPAVTControlGroup@@@Z` | `005403e0` | 1136 | 1200 | 1147 / 1135 | 212 / 926 | 714 | 24 | Newly added R2; `ebp`/`edi` `this` reg swap |
+| `?ShowScreen@THelpMgr@@QAEXF@Z` | `0053bd40` | 995 | 1104 | 1067 / 994 | 35 / 791 | 756 | 26 | Newly added R2; `push ebp` zero-reg scheduling |
+| `?GetHelpSetPtr@THelpMgr@@QAEPAUHelpSetRecord@@F@Z` | `00540c00` | 55 | 64 | 60 / 54 | 0 / 55 | 55 | 0 | Loop peeling wall |
+| `?DoPostCreate@THelpPicture@@UAEXPAVTDocument@@@Z` | `00540ec0` | 373 | 304 | 296 / 372 | 71 / 325 | 254 | 23 | `new TTEDeluxeText` EH/ctor wall |
+| `?DoEvent@THelpPicture@@UAEXJPAVTEventHandler@@PAVTEvent@@@Z` | `005410a0` | 868 | 880 | 836 / 867 | 642 / 724 | 82 | 4 | `ebx` arg-alloc wall |
+| `?ShowNextHelpSet@THelpPicture@@UAEXXZ` | `005414f0` | 86 | 96 | 92 / 86 | 13 / 82 | 69 | 9 | Loop peeling wall (inherits `GetHelpSetPtr`) |
+| `?ShowPreviousHelpSet@THelpPicture@@UAEXXZ` | `00541570` | 86 | 96 | 92 / 86 | 13 / 82 | 69 | 9 | Loop peeling wall (inherits `GetHelpSetPtr`) |
+| `?ShowTopicList@THelpPicture@@UAEXXZ` | `00541a30` | 1038 | 1088 | 1084 / 1038 | 462 / 978 | 516 | 23 | Newly added R2; `sub esp, 0x38` vs `0x34` + loop 2 |
+| `?CreateObject@TTerrainHelpPicture@@SGPAVCObject@@XZ` | `005421d0` | 177 | 192 | 177 / 177 | 115 / 137 | 22 | 77 | `summaryText_` ctor scheduling |
+| `?IsProspected@TMapMgr@@QAEDFE@Z` | `00543320` | 78 | 80 | 72 / 77 | 11 / 78 | 67 | 5 | Newly added R2; `char` -> `int` return + `edx=this` |
+| `?SetProductionSummary@TTerrainHelpPicture@@QAEXXZ` | `00543390` | 371 | 384 | 374 / 371 | 70 / 283 | 213 | 43 | `bx`/`di` swap + `else if` chain |
+| `?ShowTopic@TTerrainHelpPicture@@UAEXF@Z` | `00543570` | 491 | 496 | 484 / 490 | 308 / 431 | 123 | 27 | `esi`/`edi` `this` reg swap |
+| `?DoEvent@TTerrainHelpPicture@@UAEXJPAVTEventHandler@@PAVTEvent@@@Z` | `005437e0` | 92 | 96 | 95 / 92 | 80 / 84 | 4 | 3 | 4-byte `eax`/`edi` arg-push swap |
+| `?Draw@TLonelyTileView@@UAEXABVVRect@@@Z` | `00543970` | 547 | 512 | 510 / 546 | 45 / 475 | 430 | 12 | `portAc_` preload + reg allocation |
+| `?DoPostCreate@TTutorPicture@@UAEXPAVTDocument@@@Z` | `00543d80` | 1236 | 1104 | 1102 / 1235 | 92 / 1120 | 1028 | 23 | `new TTEDeluxeText` EH/ctor wall |
+| `?DoEvent@TTutorPicture@@UAEXJPAVTEventHandler@@PAVTEvent@@@Z` | `005443a0` | 307 | 320 | 318 / 306 | 24 / 259 | 235 | 4 | `ebx` arg-alloc wall |
+| `?ShowNextEpisode@TTutorPicture@@UAEXXZ` | `00544530` | 1872 | 1904 | 1897 / 1872 | 97 / 1632 | 1535 | 23 | Newly added R2; 4 `CStr255` + `TextStyle` stack order |
+| `?DoPostCreate@TTutorFinalPicture@@UAEXPAVTDocument@@@Z` | `00544fb0` | 1142 | 1072 | 1070 / 1141 | 50 / 1010 | 960 | 21 | Newly added R2; `new TTutorBodyText` + `TextStyle` order |
+| `?DoEvent@TTutorFinalPicture@@UAEXJPAVTEventHandler@@PAVTEvent@@@Z` | `00545550` | 168 | 176 | 168 / 167 | 100 / 140 | 40 | 12 | `eax`/`edx` vtable reg swaps |
+
+*(Plus 10 still-deferred large/table functions for Round 3: `IHelpMgr` 2316 B, `CheckDireTurnStartWarnings` 2784 B, `CheckCityEntryWarning` 1804 B, `CheckEndTurnWarnings` 991 B, `CheckNewEpisode` 3276 B, `NoMoreUnits` 3224 B, `CanceledOrders`, `ResetTutorTexts` 4056 B, `OpenTutorialWindow`, `StuffValues@TTerrainHelpPicture` 3316 B, plus the remaining deferred strings `0x0074bd1c` copyright / `"  "` / `"\n\n"` and `.data`/`.rdata` tables.)*
+
+---
+
+### 5. Evidence, Builds, Audits & Drift Checks (Round 2)
+
+- **Canonical build tags**: `/mnt/c/Temp/openimp2/build/uhelpmgr-{a,b}` copied into `.local/m5/modules/uhelpmgr/build-{a,b}/`.
+- **Snapshot**: `/tmp/opencode/uhelpmgr/snapshots/uhlp-r2-canonical/` (plus per-probe snapshots `snap-r2-00-init` through `snap-r2-final`).
+- **Source SHA-256 (verified identical before & after both canonical `-a` and `-b` builds)**:
+  - `UHelpMgr.cpp`: `814bee87725dd0c8d82e213707518db8183fa9c4626442cbb87feff65cee6ab0`
+  - `uhelpmgr_decls.h`: `c2a418f5531380101cf770a6e3bae6963b10c82427f095aa1c42aef5995fcb88`
+  - `uhelpmgr_host.cpp`: `3c317f22666b146914b8d56618568add6e0ddf7dcb226e10174a0bc566c41597`
+  - `uhelpmgr_host.h`: `e76f052fd9db80143e3008392d7ab12444e9dded8e8e9a5ee291774c595e9d8b`
+  - `tobject.h`: `d768ab9f77c5ab325b1bf7ae24a88ade45145dc4445b8f512f57f446e856801c` (canonical, untouched)
+  - `tcommand.h`: `318957e41df2a48c533b6441949eb5c5eb3b1a603236a06fcd70eec745645eee` (canonical, untouched)
+- **Canonical build artifacts (MD5)**:
+  - `build-a/UHelpMgr.obj`: `c31061e7138acf6483a9ba12d647e9d2` (109,396 B)
+  - `build-b/UHelpMgr.obj`: `0f68653c705fcc9102f9edb35d2a7484` (109,396 B) — **differs from `build-a` in exactly 1 byte (`0x4`: `0x90` vs `0x93`, COFF timestamp)**.
+  - `build-a/host.exe`: `c73583ec44609a10953a44bc6cfc6ad5` (413,696 B)
+  - `build-b/host.exe`: `5f8fe05bc3c1762f392ddf2c7b9fa344` (413,696 B)
+  - `build-a/host.map`: `6be5e864fb9ff462112fcbeb99e4b6ff` (357,661 B)
+  - `build-b/host.map`: `d3f8c6f08fe3310cbdc82fa9ef2e635d` (357,661 B)
+  - `members.json`: `c66e25bac1e60429ae0c6beab74a5bdf` (120 rows: 95 code + 25 data)
+- **Canonical evidence artifacts (MD5; A == B summary, public summary, module identity `cf5b40fd2c21787f7d3d0f9e5118096deb3d07e948965ecf10dabb3af48747e7`, all 95 code object outcomes, and all 25 data outcomes verified identical)**:
+  - `.local/evidence/modules/uhlp-a.json`: `c54b2d4aff98efa708b3a3de8ddddb9c`
+  - `.local/evidence/modules/uhlp-a-public.json`: `09dd2e0a77962ba5f31c54903e1131e0`
+  - `.local/evidence/modules/uhlp-b.json`: `3b8ff13a9307b8c4301401aaca81c1b5`
+  - `.local/evidence/modules/uhlp-b-public.json`: `ee13cd4ecbcae0d67a0dda84c917a28c`
+  - `.local/evidence/modules/reports-uhlp-a/` & `reports-uhlp-b/` (refreshed)
+  - `.local/evidence/modules/input_audit_uhlp_private.json`: `8146d6eeb5198bf3204d58070af1415c`
+  - `.local/evidence/modules/input_audit_uhlp_public.json`: `6bfc12e8e55d82dbdad7d6b7db04f5b6`
+- **Input audit (`input_audit_uhlp_public.json`)**: `byte_arrays: 0`, `bytes_found_in_reference: 0`, `hex_string_literals: 0`, `inline_asm_lines: 0`, `number_arrays: 0`, `placeholder_marker_lines: 0`, `sequences_found_in_reference: 0`, `string_literals: 11` (`string_literals_in_reference: 6` — 5 `"Nil Pointer"` MessageBox literals in `UHelpMgr.cpp` plus `UHLP_FILE` in `uhelpmgr_decls.h`).
+- **Call-target audit (`tools/call_targets.py`)**: **65 / 65 exact code members PASS with 0 findings** (including all 15 newly closed class methods and all 4 exact `_$E` dynamic initializers).
+- **Drift checks (start + ×2 at end, throwaway tags)**:
+  - Start: `python3 /tmp/opencode/hunt_drift.py .local/m5/modules/uhelpmgr UHelpMgr.obj uhlp-r2-drift0` -> **`uhelpmgr UHelpMgr.obj OK`**
+  - End #1: `python3 /tmp/opencode/hunt_drift.py .local/m5/modules/uhelpmgr UHelpMgr.obj uhlp-r2-drift1` -> **`uhelpmgr UHelpMgr.obj OK`**
+  - End #2: `python3 /tmp/opencode/hunt_drift.py .local/m5/modules/uhelpmgr UHelpMgr.obj uhlp-r2-drift2` -> **`uhelpmgr UHelpMgr.obj OK`**
+
+---
+
+### 6. Continuation Plan for Round 3
+
+1. **Quick semantic/codegen follow-ups on Round-2 additions**:
+   - `SetNextCivilianUnit`: check `TCivUnit` base class (`+0x00` passed directly to `FormatString` as `const char *` — `TCivUnit` inherits `CStr255` or starts with a `CString` at `+0x00`!).
+   - `ShowNextEpisode@TTutorPicture` (`1,872 B`) & `DoPostCreate@TTutorFinalPicture` (`1,142 B`): inspect stack order of the 4 `CStr255`s + `TextStyle` and `new TTutorBodyText` vtable/ctor inline expansion.
+   - `TopOfGrandCycle` (`1,335 B`), `IncrementOrder` (`1,136 B`), `ShowTopicList` (`1,038 B`), `ShowScreen` (`995 B`), `CompileTexts` (`699 B`): refine local declaration order & branch structure to push each toward exactness.
+   - Check why `ShowTopic@TTerrainHelpPicture` (`308/431`, `bs=484/490`) swapped `esi`/`edi`, and why `SetProductionSummary` (`70/283`, `bs=374/371`) swapped `bx`/`di` (`level0`/`level1` return types `char` vs `short`).
+2. **Decode & implement the remaining 10 deferred large / switch-heavy functions + remaining strings & `.data`/`.rdata` tables**:
+   - `IHelpMgr` (`0x00537d20`, 2316 B) — also check whether `IHelpMgr` or another deferred function references `THelpMgr::THelpMgr()` or `WasShown` / `IsTutorialActive` / `IsEarlyTutorial`.
+   - `StuffValues@TTerrainHelpPicture` (`0x005422e0`, 3316 B) — calls `IsProspected` (`0x00543320`), uses `.data` table `0x0074bc38..0x0074bc87` and `.rdata` tables `0x00702184..0x007021a8`.
+   - `CheckDireTurnStartWarnings` (`0x00538d50`, 2784 B), `CheckCityEntryWarning` (`0x00539b50`, 1804 B), `CheckEndTurnWarnings` (`0x0053a430`, 991 B), `CheckNewEpisode` (`0x0053aca0`, 3276 B).
+   - `NoMoreUnits` (`0x0053cb00`, 3224 B), `CanceledOrders`, `ResetTutorTexts` (`0x0053e970`, 4056 B — references copyright string `0x0074bd1c`, `"  "` `0x0074bdd4`, `"\n\n"` `0x0074bdd8`), `OpenTutorialWindow`.
+   - Remaining `.data` / `.rdata` tables (`0x0070216c..0x007021a8`, `0x0074a568..0x0074a5fb`, `0x0074bc38..0x0074bc87`) and remaining strings (`0x0074bd1c`, `0x0074bdd4`, `0x0074bdd8`).
