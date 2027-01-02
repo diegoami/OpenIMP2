@@ -725,3 +725,203 @@ across `p1..p16`, then reverted so `members.json` stays 100 % byte-exact:
      when other lanes run concurrently, or verify `/mnt/c/Temp/openimp2/src-d/Epsilon/Cross/decls.h`
      is not owned by another module before running `compile.sh`.
 3. Foreign gap reminder: do NOT claim 0x581DD0 (foreign gap function inside TFaux span).
+
+## Round 5 (2027-01-02 — 2/6 Round-4 walls cracked + 54 new byte-exact members across all 12 subclasses)
+
+Pinned target: `Imperialism II.exe` sha256 `63346490c488d2a4ef528e3c0884d823e60ac59f602fa82657b39aa040253279` (4,024,320 B).
+All Round-5 exploratory probes compiled in private staging `/mnt/c/Temp/openimp2/src-d/umissionsub_r5/`
+(never touching `Epsilon/Cross/` while concurrent lane `utacviews` ran). Final canonical builds
+`umss-a` and `umss-b` built via `.local/m5/modules/umissionsub/build.sh` with `/O2 /Ob2` (only the 3
+`umissionsub/src/` files copied; foreign `.cpp` files in `Epsilon/Cross/` untouched) and verified
+0-mismatch A==B across all 225 rows.
+
+### Summary of results
+
+- **OBJECT TOTAL:** **6652** unmasked code bytes (was 3515, **+3137 B**) + **613** data bytes (unchanged);
+  raw-exact code members **65** (was 55, +10), relocation bytes **1548** (was 928, +620).
+- **EXACT-MEMBER COUNT:** **190/190** code (was 136/136, **+54** new closures, **0 regressions** on all 136
+  original code members) + **35/35** data rows (**225/225** total).
+  - Every code member compares full-window (`equal_unmasked_bytes == compared_unmasked_bytes`, 0 differing bytes).
+  - `linked.report.built_stripped == target_stripped` on **190/190** code members (including all 54 new members).
+- **Foreign gap integrity:** `0x581DD0` NOT claimed.
+
+### Round-4 walls re-probed (2/6 CLOSED!)
+
+| member | entry | size | best probe | outcome |
+|--------|-------|------|------------|---------|
+| `?CalculateImportance@TBeachheadMission@@UAEXXZ` | 0x57BBE0 | 49 | **41/41** (49/49 B, 2 rels) | **CLOSED EXACT** — pure C++ non-volatile `float x = ((TMission *)field40_)->fieldC_; fieldC_ = x + 0.0f;` forces VC5 to emit x87 `fld`/`fstp` instead of integer `mov`, then constant-folds `+ 0.0f` away! |
+| `?Reassess@TExploreMission@@UAEPAVTMission@@XZ` | 0x57E050 | 84 | **80/80** (84/84 B, 1 rel) | **CLOSED EXACT** — inline `HasNationBitInt(short)` returning `char` with `(!IsBusy() && ((field14_ & 0xff) & (1 << (unsigned char)nation))) ? 1 : 0` reproduces the `mov eax,1; jmp +2; xor eax,eax; test al,al` materialization (`81/84` was a Round-4 probe mis-sizing; pinned length is 84 B). |
+| `?FitnessOf@TEscortMission@@UBEMPBVTShip@@PAM@Z` (slot 44) | 0x57B810 | 119 | 109/119 (119/119 B) | **WALL** — exact length (`119/119 B`) with inline `IsWarshipType` + `bool bad = (IsWarshipType(...) == 0);` (materializes `xor ecx,ecx; test al,al; sete cl; test cl,cl; je`); only `ecx`/`eax` swap at `+0x55..+0x6b`. Reverted cleanly. |
+| `?Reassess@TBlockadePortMission@@UAEPAVTMission@@XZ` | 0x57CB00 | 147 | 128/147 | **WALL** — `+0x45..+0x92` exact; entry `mov ax,[esi+4]; movsx ecx,ax; push eax; mov edi,gGreatPowers[ecx]` vs VC5 scheduling `GetOwnerId()` first. Reverted cleanly. |
+| `?ProjectSatisfaction@TBeachheadMission@@UBEMF@Z` | 0x57C260 | 146 | 129/146 (146/146 B) | **WALL** — exact length (`146/146 B`); entry push order and loop `lea ecx` layout remain VC5-scheduled differently. Reverted cleanly. |
+| `?CalculatePriority@TDefendProvinceMission@@UAEXXZ` | 0x5826E0 | 39 | 23/39 (42/39 B) | **WALL** — forcing `movsx ecx, word [esi+0x18]` adds an extra `movsx eax, ax` (42 vs 39 B). Reverted cleanly. |
+
+### New Round-5 exact closures (54 members, +3137 B — all CLEARED semantically from pinned disassembly)
+
+| # | member | entry | size | obj window | rels / mode | verdict |
+|---|--------|-------|------|------------|-------------|---------|
+| 1 | `?InitClass_TNavyMission@@YAXXZ` (AFX_CLASSINIT thunk) | 0x5768B0 | 16 | 4/4 | 3 rels | CLEARED |
+| 2 | `?SmokeEmIfYouGotEm@TNavyMission@@UAEDD@Z` | 0x576C80 | 41 | 37/37 | 1 rel | CLEARED |
+| 3 | `?AcceptReenforcement@TNavyMission@@UAEXPAVTShip@@D@Z` | 0x576CC0 | 62 | 58/58 | 1 rel | CLEARED |
+| 4 | `?RejectConstituent@TNavyMission@@UAEXPAVTShip@@D@Z` | 0x576D10 | 40 | 36/36 | 1 rel | CLEARED |
+| 5 | `?ForgetTaskForce@TNavyMission@@UAEXPAVTTaskForce@@@Z` | 0x576D50 | 21 | 21/21 | raw exact | CLEARED |
+| 6 | `?PickAmassingZone@TNavyMission@@UAEPAVTZone@@XZ` | 0x577330 | 14 | 10/10 | 1 rel | CLEARED |
+| 7 | `?Reassess@TNavyMission@@UAEPAVTMission@@XZ` | 0x577350 | 78 | 78/78 | raw exact | CLEARED |
+| 8 | `?v67@TNavyMission@@UAEPAVTZone@@XZ` | 0x577410 | 25 | 25/25 | raw exact | CLEARED |
+| 9 | `?GetWeightedSatisfaction@TNavyMission@@UBEMXZ` | 0x5785E0 | 47 | 43/43 | 1 rel | CLEARED |
+| 10 | `?InitClass_TControlSeaZoneMission@@YAXXZ` | 0x5790C0 | 16 | 4/4 | 3 rels | CLEARED |
+| 11 | `?Initialize@TControlSeaZoneMission@@UAEXXZ` | 0x579110 | 21 | 17/17 | 1 rel | CLEARED |
+| 12 | `?Matches@TControlSeaZoneMission@@UBEDW4eMissionType@@JPAVTZone@@@Z` | 0x57AB00 | 37 | 37/37 | raw exact | CLEARED |
+| 13 | `?PickAmassingZone@TControlSeaZoneMission@@UAEPAVTZone@@XZ` | 0x57B100 | 139 | 111/111 | 7 rels | CLEARED |
+| 14 | `?DontEquipDueToPeace@TControlSeaZoneMission@@UAEDXZ` | 0x57B1C0 | 111 | 87/87 | 6 rels | CLEARED |
+| 15 | `?InitClass_TEscortMission@@YAXXZ` | 0x57B400 | 16 | 4/4 | 3 rels | CLEARED |
+| 16 | `?CalculateNeeds@TEscortMission@@UAEXXZ` | 0x57B720 | 159 | 147/147 | 3 rels | CLEARED |
+| 17 | `?InitClass_TBeachheadMission@@YAXXZ` | 0x57BB20 | 16 | 4/4 | 3 rels | CLEARED |
+| 18 | `?CalculateImportance@TBeachheadMission@@UAEXXZ` | 0x57BBE0 | 49 | 41/41 | 2 rels | CLEARED |
+| 19 | `?InitClass_TBlockadePortMission@@YAXXZ` | 0x57C940 | 16 | 4/4 | 3 rels | CLEARED |
+| 20 | `?GiveActionOrders@TBlockadePortMission@@UAEXPAVTTaskForce@@@Z` | 0x57D8B0 | 16 | 12/12 | 1 rel | CLEARED |
+| 21 | `?InitClass_TScatteredShipsMission@@YAXXZ` | 0x57D9B0 | 16 | 4/4 | 3 rels | CLEARED |
+| 22 | `?InitClass_TExploreMission@@YAXXZ` | 0x57DFB0 | 16 | 4/4 | 3 rels | CLEARED |
+| 23 | `?Reassess@TExploreMission@@UAEPAVTMission@@XZ` | 0x57E050 | 84 | 80/80 | 1 rel | CLEARED |
+| 24 | `?InitClass_TArmyMission@@YAXXZ` | 0x57E330 | 16 | 4/4 | 3 rels | CLEARED |
+| 25 | `?IsHospitalMission@TArmyMission@@UBEDXZ` | 0x57E490 | 3 | 3/3 | raw exact | CLEARED |
+| 26 | `?IsPlaceForExtraUnits@TArmyMission@@UAEDXZ` | 0x57E4B0 | 3 | 3/3 | raw exact | CLEARED |
+| 27 | `?SmokeEmIfYouGotEm@TArmyMission@@UAEDD@Z` | 0x57E830 | 99 | 83/83 | 4 rels | CLEARED |
+| 28 | `?AcceptReenforcement@TArmyMission@@UAEXPAVTMilitaryUnit@@D@Z` | 0x57E8C0 | 59 | 59/59 | raw exact | CLEARED |
+| 29 | `?RejectConstituent@TArmyMission@@UAEXPAVTMilitaryUnit@@D@Z` | 0x57E910 | 46 | 38/38 | 2 rels | CLEARED |
+| 30 | `?ComputeProvinceImportance@TArmyMission@@QBEMF@Z` | 0x57EA10 | 59 | 39/39 | 5 rels | CLEARED |
+| 31 | `?ComputeProvinceImportanceTo@TArmyMission@@SAMFF@Z` | 0x57EA60 | 56 | 36/36 | 5 rels | CLEARED |
+| 32 | `?ProjectSatisfaction@TArmyMission@@UBEMF@Z` | 0x57EC30 | 109 | 109/109 | raw exact | CLEARED |
+| 33 | `?GetWeightedSatisfaction@TArmyMission@@UBEMXZ` | 0x57F0D0 | 106 | 94/94 | 3 rels | CLEARED |
+| 34 | `?IsLeaderPresent@TArmyMission@@UBEDXZ` | 0x57F3A0 | 107 | 87/87 | 5 rels | CLEARED |
+| 35 | `?GetNonLeaderCount@TArmyMission@@UBEHXZ` | 0x57F430 | 98 | 78/78 | 5 rels | CLEARED |
+| 36 | `?GetStackingLimit@TArmyMission@@UBEHXZ` | 0x57F670 | 175 | 143/143 | 8 rels | CLEARED |
+| 37 | `?IndustrialCostOfNeeds@TArmyMission@@UBEMXZ` | 0x57F750 | 34 | 22/22 | 3 rels | CLEARED |
+| 38 | `?ValueOf@TArmyMission@@UBEMPBVTMilitaryUnit@@@Z` | 0x57F790 | 93 | 81/81 | 3 rels | CLEARED |
+| 39 | `?Reassess@TArmyMission@@UAEPAVTMission@@XZ` | 0x57FA80 | 50 | 34/34 | 4 rels | CLEARED |
+| 40 | `?InitClass_TAttackProvinceMission@@YAXXZ` | 0x580280 | 16 | 4/4 | 3 rels | CLEARED |
+| 41 | `?CalculatePriority@TAttackProvinceMission@@UAEXXZ` | 0x580EC0 | 5 | 5/5 | raw exact | CLEARED |
+| 42 | `?IsMissionImpossible@TAttackProvinceMission@@UAEDXZ` | 0x580EE0 | 68 | 52/52 | 4 rels | CLEARED |
+| 43 | `?GetMissionCost@TAttackProvinceMission@@UAEHXZ` | 0x5817C0 | 91 | 71/71 | 5 rels | CLEARED |
+| 44 | `?CanAffordMission@TAttackProvinceMission@@UAEDXZ` | 0x581840 | 177 | 133/133 | 11 rels | CLEARED |
+| 45 | `?InitClass_TFauxAttackMission@@YAXXZ` | 0x581A10 | 16 | 4/4 | 3 rels | CLEARED |
+| 46 | `?SmokeEmIfYouGotEm@TFauxAttackMission@@UAEDD@Z` | 0x581BA0 | 99 | 83/83 | 4 rels | CLEARED |
+| 47 | `?InitClass_TDefendProvinceMission@@YAXXZ` | 0x581EC0 | 16 | 4/4 | 3 rels | CLEARED |
+| 48 | `?AssessThreat@TDefendProvinceMission@@QAEMXZ` | 0x5826B0 | 19 | 15/15 | 1 rel | CLEARED |
+| 49 | `?CalculateImportance@TDefendProvinceMission@@UAEXXZ` | 0x582720 | 128 | 88/88 | 10 rels | CLEARED |
+| 50 | `?Reassess@TDefendProvinceMission@@UAEPAVTMission@@XZ` | 0x582F30 | 50 | 34/34 | 4 rels | CLEARED |
+| 51 | `?IsPlaceForExtraUnits@TDefendProvinceMission@@UAEDXZ` | 0x583150 | 112 | 100/100 | 3 rels | CLEARED |
+| 52 | `?InitClass_TInvadeMission@@YAXXZ` | 0x583400 | 16 | 4/4 | 3 rels | CLEARED |
+| 53 | `?SmokeEmIfYouGotEm@TInvadeMission@@UAEDD@Z` | 0x583660 | 128 | 112/112 | 4 rels | CLEARED |
+| 54 | `?Swap4Bytes@@YAXPAD@Z` | 0x583BE0 | 27 | 27/27 | raw exact | CLEARED |
+
+### Key Round-5 mechanisms discovered
+
+1. **Pure C++ `x + 0.0f` forces x87 `fld`/`fstp` copy without `volatile`.** In
+   `TBeachheadMission::CalculateImportance` (0x57BBE0, 49 B), VC5 folds a plain float copy
+   `fieldC_ = field40_->fieldC_` into integer `mov`, whereas `float x = ((TMission *)field40_)->fieldC_;
+   fieldC_ = x + 0.0f;` keeps x87 `fld`/`fstp` and eliminates `+ 0.0f` (41/41 exact, 0 relocations).
+2. **Non-const file-scope `static float kProvDiv = 5000.0f;` blocks VC5 reciprocal folding.**
+   In `TArmyMission::ComputeProvinceImportance` (0x57EA10) and `ComputeProvinceImportanceTo` (0x57EA60),
+   dividing by literal `5000.0f` gets strength-reduced by VC5 to `fmul [0.0002f]`; dividing by a non-const
+   `static float` emits exact `fdiv [5000.0f]` (`reloc` to local `.data`, 39/39 and 36/36 exact).
+3. **Live-across-call float spill explains `TArmyMission::ProjectSatisfaction` (0x57EC30, 109 B).**
+   Initializing `float num = 0.0f; float den = 0.0f;` BEFORE calling `v56(proj, GetPresentLocation(), id)`
+   (while keeping `GetPresentLocation()` 0-arg — `0x5752B0` is `mov ax,[ecx+0x18]; ret`, and VC5's dead-arg
+   reuse folds the outgoing `push eax` into `v56`'s `ret 0xc` stack cleanup) causes VC5 to allocate
+   `sub esp, 0x18`, spill `0.0f` to `[esp+8]`/`[esp+0xc]`, and reload `fld [esp+8]; fld [esp+0xc]` after
+   `v56` — 109/109 raw exact!
+4. **Reference-alias + `float` multiplier + commuted product closes `TArmyMission::GetWeightedSatisfaction` (0x57F0D0, 106 B).**
+   `float h = have[k]; const float &r = pad20_[k]; have[k] = (float)(((h - r) * 0.25f) + r);` plus
+   `sqrt((double)(pad20_[k] * have[k]))` emits the exact `fsub [ecx]; fmul [0.25f]; fadd [ecx]` and
+   `fld [ecx]; fmul [edx]` (94/94 exact).
+5. **`bool` ternary suppresses `xor eax, eax` in `TAttackProvinceMission::CanAffordMission` (0x581840, 177 B).**
+   Returning `((treasury - GetMissionCost()) >= 3000) ? true : false;` skips the redundant `xor eax, eax`
+   emitted for `char` returns and matches `cmp edi, 0xbb8; pop edi; pop esi; pop ebx; setge al; ret` (133/133 exact).
+6. **Non-virtual `TZoneObj` base required.** Adding any virtual method to `TZoneObj` adds a vptr and
+   breaks `TScatteredShipsMission::CreateObject`/`Initialize`/`Reassess` (keep `TZoneObj` vtable-free).
+
+### Batch-2/3 walls probed, semantically decoded, NOT shipped (reverted cleanly)
+
+| member | entry | size | best | wall reason |
+|--------|-------|------|------|-------------|
+| `?IsAllOrNothingMission@TControlSeaZoneMission@@UBEDXZ` | 0x579A90 | 111 | 105/111 (115 B) | VC5 hoists `mov ecx,[eax]; xor eax,eax; cmp ecx,edx; setne al` (+4 B) instead of `cmp ecx,[eax]; setne al` after `pop edi; pop esi` |
+| `?PresentSatisfaction@TNavyMission@@UBEMXZ` | 0x577EC0 | 143 | 128/143 (143 B) | Exact length (`143/143 B`); target pushes `eax` (`field18_`) before loading `gCapitalZoneMgr` (`0x75CCAC`) — VC5 keeps `eax` live for `[gCapitalZoneMgr]` and loads `cx` instead |
+| `?ProjectSatisfaction@TNavyMission@@UBEMF@Z` | 0x578590 | 62 | 53/62 (62 B) | Exact length (`62/62 B`); entry schedules `mov edx,[esp+0x14]; push esi` before `push ecx`, whereas VC5 schedules `lea edx,[esp]; push esi` |
+| `?AccumulateLack@TArmyMission@@UBEHPAHD@Z` | 0x57E950 | 136 | 114/136 (136 B) | Exact length (`136/136 B`); branch evaluates `fld [edi]; fsub [ebp+esi]` before `fild [esi]; fmul [0.0f]` (`0x7052CC` = `0.0f`), VC5 schedules `fild [esi]` first; `else` merges `fiadd [esi]` instead of `fild; faddp` |
+| `?AccumulateLack@TNavyMission@@UBEHPAHD@Z` | 0x576D80 | 137 | 88/137 (139 B) | Same `fld; fsub` vs `fild; fmul [1.0f]` (`0x7052C8`) + `fiadd [esi]` scheduling wall |
+| `?v59@TArmyMission@@UAEHPAH@Z` | 0x57F4C0 | 164 | 140/164 (164 B) | Exact length (`164/164 B`); original bug calls `GetUnitCategoryFromType` (`0x656C60`) for `gArmySlotStats` (`0x751F08`) then indexes `gArmyStats` (`0x751AB0` = `0x751AA8 + 8`) directly with `u->field4_`; VC5 swaps `ecx`/`edx` at `+0x3d..+0x64` and `eax`/`ecx` at `+0x6a..+0x7b` |
+| `?GetFodderCount@TArmyMission@@UBEHXZ` | 0x57F5A0 | 151 | 137/151 (151 B) | Exact length (`151/151 B`); same `gArmySlotStats` + direct `gArmyStats` indexing and `ecx`/`edx` swap at `+0x38..+0x73` |
+| `?Free@TArmyMission@@UAEXXZ` (and `TFaux`/`TAttack`/`TDefend`/`TInvade::Free`) | 0x57E520+ | 123..153 | 147/153 (exact len) | All 5 exact length; classic VC5 `eax`/`edx` scratch rotation across the 3 virtual calls (`RemoveAll`/`FreeList`/`~TArmyMission`) |
+| `?v58@TArmyMission@@UBEXPAM@Z` & `?v56@TArmyMission@@UBEXPAMFF@Z` | 0x57EFC0 / 0x57EB40 | 200 / 186 | 107/200 / 114/186 | Target has dead `push 0` before `call [vt+0xf0]` (`0x5752B0` is 0-arg `ret`) whose 4-byte stack slot is absorbed by `AccumulateWeightedUnitEquipage`'s `add esp, 0x14`; non-default `GetPresentLocation()` avoids wrong `push 0` elsewhere |
+| `?v60@TNavyMission@@UAEXPAVTZone@@@Z` | 0x577580 | 122 | 51/122 | Target keeps `mov bl, 1` in callee-saved `ebx` and reloads `[esp+0x18]` for `target`; VC5 puts `target` in `ebx` |
+| `?v66@TNavyMission@@UAEHPAVTShip@@@Z` | 0x577960 | 67 | 1/52 | Calls `0x5988F0(ship, v67())` (2-arg `thiscall` with `push eax` on `TShip`) and checks `[edi+0xc]` vs `[esi+0x1c]`/`[esi+0x18]`; deferred |
+| `?PickBestShipForMissionLack@TNavyMission@@UAEPAVTShip@@PAFPAM@Z` | 0x578920 | 128 | 9/123 | `FitnessOf` takes 2 args and returns `st(0)` compared in-place against `[esp+0x10]` without spilling `fit` |
+| `?GetWeightedSatisfaction@TBeachheadMission@@UBEMXZ` | 0x57C330 | 135 | 10/128 | Copies `field30_` to `[esp+0x2c..0x38]` with slot 3 overwritten by `field3C_` before calling `ScoreProjection` twice |
+| `?Hold@TArmyMission@@UAEXD@Z` | 0x57EAB0 | 102 | 53/102 | `TMilitaryUnit` vtable slot 13 (`+0x34`) takes `(1, hold)` with `movsx` compare; deferred |
+| `?EnemyEquipmentInZone@TEscortMission@@QAEMPBVTZone@@@Z` | 0x57B4C0 | 417 | 29/411 | Large loop + double fabs/dot; deferred |
+| `?GiveActionOrders@TBeachheadMission@@UAEXPAVTTaskForce@@@Z` | 0x57BFC0 | 243 | 197/240 | Repeated `GetProvinceContinent` reload + `field222_` branch layout; deferred |
+| `?GiveOrders@TExploreMission@@UAEXXZ` / `?FindNearestShip@@YAPAVTShip@@AAPAVTZone@@PAUTShipNode@@@Z` / `?GiveOrders@TInvadeMission@@UAEXXZ` | 0x57E180 / 0x57DC50 / 0x583C10 | 190 / 125 / 53 | 24/190 / 60/120 / 15/53 | Deferred to Round 6 |
+
+### Round-5 numbers
+
+- OBJECT TOTAL: **6652** unmasked code bytes (was 3515, **+3137 B**) + **613** data bytes (unchanged);
+  raw-exact code members **65** (was 55, +10), relocation bytes **1548** (was 928, +620).
+- EXACT-MEMBER COUNT: **190/190** code (was 136/136, **+54**) + **35/35** data rows (**225/225** total);
+  every code member compares full-window (`equal_unmasked_bytes == compared_unmasked_bytes`, 0 differing bytes)
+  AND `linked.report.built_stripped == target_stripped` (**190/190**).
+- Builds (canonical `build.sh umss-a` / `umss-b`, `/O2 /Ob2`):
+  - `umss-a`: `UMissionSubs.obj` 107,202 B (md5 `4b431fdaed467b93a63ec60d61f4ef52`),
+    `host.exe` 372,736 B, `host.map` 343,799 B.
+  - `umss-b`: `UMissionSubs.obj` 107,202 B (md5 `8120e06ea9781f4c68ba4a451b696a82`),
+    `host.exe` 372,736 B, `host.map` 343,799 B.
+  - A==B across all 225 rows (190 code + 35 data): **0 mismatches**.
+- Evidence regenerated: `.local/evidence/modules/umss-{a,b}.json` +
+  `umss-{a,b}-public.json` + `umss-{a,b}-reports/` (`module_evidence.py` v1, pad 16,
+  object+linked); input audit `.local/evidence/modules/umss-input-audit-r5{,-public}.json`
+  (`number_arrays: 0`, `byte_arrays: 0`, `inline_asm_lines: 0`,
+  `placeholder_marker_lines: 0`, `bytes_found_in_reference: 0`,
+  `sequences_found_in_reference: 0`, `hex_string_literals: 0`,
+  `string_literals: 1` / `in_reference: 1`).
+- Call-targets spot-check (`tools/call_targets.py`): 14/14 diverse new members **0 findings**.
+- Probe iterations: private staging `/mnt/c/Temp/openimp2/src-d/umissionsub_r5/` across
+  `umss-r5-b1a..b1f`, `umss-r5-b2a..b2l`, `umss-r5-b3a..b3f`, `umss-r5-b4a`, `umss-r5-final-check{,2}`;
+  snapshots `snap-r5-0-start` .. `snap-r5-final` in `/tmp/opencode/umissionsub/`.
+- Drift checks (after syncing `.local/m5/modules/umissionsub/build-{a,b}/` from
+  canonical `umss-{a,b}`):
+  - Start (`umss-drift-r5-start`, against R4 canonical): `OK (code identical; 27399 non-code bytes differ)`
+  - End run 1 (`umss-drift-r5-end1`): `OK`
+  - End run 2 (`umss-drift-r5-end2`): `OK` (IDENTICAL)
+- Source hashes (identical before `umss-a` and after `umss-b`):
+  - `UMissionSubs.cpp`: `21e957b08dc85a8f9eac5f9e6e4673e9`
+  - `decls.h`: `9fbbcde7074a49517515d521f8c04cde`
+  - `host.cpp`: `0da0a02e09c13ba2336845867f83e841`
+
+### Continuation notes for Round 6
+
+1. **Near-miss candidates from Round 5 (all decoded; ready for targeted probes):**
+   - `TArmyMission/TAttack/TFaux/TDefend/TInvade::Free` (5 members, 123..153 B each): exact length;
+     only `eax`/`edx` scratch rotation across the 3 virtual calls (`RemoveAll`/`FreeList`/`~TArmyMission`).
+     Try reordering or separating `delete field1C_;` (check `TList` slots `0x58`/`0x5c` = `ClearList`/`FreeList`
+     vs `delete`).
+   - `TNavyMission::PresentSatisfaction` (0x577EC0, 143 B): 128/143 exact length; target emits
+     `push eax; mov ax,[ecx+4]; mov ecx,[0x75ccac]; push eax; fstp st(0); call GetCapitalZone` —
+     try evaluating `GetCapitalZone` via a member or reference alias on `field18_`.
+   - `TArmyMission::v59` (0x57F4C0, 164 B) & `GetFodderCount` (0x57F5A0, 151 B): exact length
+     (140/164 & 137/151); note the original binary's real quirk (`GetUnitCategoryFromType` for
+     `gArmySlotStats[idx][0]`, then direct `u->field4_` for `gArmyStats[idx][2]`).
+   - `TEscortMission::FitnessOf` (0x57B810, 119 B): 109/119 exact length; only `ecx`/`eax` swap at `+0x55..+0x6b`.
+2. **Next small/medium pinned targets:**
+   - The 12 `GetRuntimeClass` methods (6 B each) are already in `members.json`; the 4 static-zero
+     helpers `0x5800C0` (13 B), `0x5800E0` (13 B), `0x580100` (23 B), `0x580130` (23 B) are exact
+     13/13 and 23/23 as void functions (check their callers/symbols before claiming).
+   - Medium targets: `TNavyMission::PickBestShipForMissionLack` (0x578920, 128 B),
+     `TBeachheadMission::GetWeightedSatisfaction` (0x57C330, 135 B),
+     `TArmyMission::Hold` (0x57EAB0, 102 B), `TInvadeMission::GiveOrders` (0x583C10, 53 B),
+     `TScatteredShipsMission::FindNearestShip` (0x57DC50, 125 B),
+     `TExploreMission::GiveOrders` (0x57E180, 190 B),
+     `TBeachheadMission::GiveActionOrders` (0x57BFC0, 243 B),
+     `TBeachheadMission::SmokeEmIfYouGotEm` (0x57C120, 252 B),
+     `TFauxAttackMission::CalculatePriority` (0x581C90, 241 B),
+     `TControlSeaZoneMission::Reassess` / `TBlockadePortMission::Reassess` (0x57CB00, 147 B).
+   - Foreign gap reminder: NEVER claim `0x581DD0`.
