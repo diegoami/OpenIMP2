@@ -4467,3 +4467,13 @@ utrd, ustatusviews, uunit, uvmg, uturnsummary, umission, ubrv, dcdl, ucb, mapio,
 ucityviews, umpv, incv, wam, uscrollview, unewspaper, mcappui, ucgr, ucity, umdl, udip).
 **Decisions pending owner**: publish cycle (deferred), usoundplayer/umission TObject
 re-derivations (full-image prerequisites).
+
+### SHUTDOWN (2027-01-02 01:20 UTC) — computer powering off; 4 lanes interrupted mid-round
+
+The owner powered off with 4 lanes live. Their states, captured:
+- **usimmgr** (r51, UpdatePreferences/DoMilitary): drift OK — src == canonical, SAFE.
+- **mainfrm** (r2, the 20 handlers): drift OK against its own 00:51 canonical rebuild — SAFE; the round's accepted handlers survive in src/.
+- **cdib** (r8, the 0x752fd8 question + CopyPixels + CreateOutline): DRIFT — src is MID-EXPERIMENT (3,354 code bytes of CopyPixels/CreateOutline decode state). **Captured at src-wip-shutdown-20270102-0018/** alongside the canonical src; scratch+snapshots copied to scratch-shutdown-20270102-0018/. Next session: measure the WIP (CopyPixels was structurally decoded in r6 — the WIP may be close), accept or revert per the three numbers.
+- **umissionsub** (r3, the ~30 one-liners + heavy AI): DRIFT — src is MID-EXPERIMENT (1,964 code bytes; r3's 50-closure sweep state). **Captured at src-wip-shutdown-20270102-0018/** + scratch. Next session: measure the WIP (r3's one-liners were closing fast — 50 closed that round), accept or revert.
+- Everything else (26 closures, 21 semantics fixes, the census, co-link 1-4, all conventions) is committed and pushed through 366ac4e.
+**The hourly checkpoint automation expires ~09:04 — moot after shutdown.** Tomorrow: process the 4 modules' WIP (accept-or-revert per the three numbers), then the queued queue (CDib r9/UMissionSubs r4/mainfrm r3 continuations, the co-link 5/tcommand-b3 structural items).
