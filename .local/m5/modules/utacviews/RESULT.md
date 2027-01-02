@@ -424,3 +424,196 @@ members while preserving the decoded bodies for continuation:
   - End #2: `utv-r2-drift-end2` → `utacviews UTacViews.obj OK`
 - Snapshots preserved under `/tmp/opencode/utacviews/snap-r2-{0,1,2,pre26,final-pre,final}`.
 
+---
+
+## Round 3
+
+Status: **partial — 45/45 compared code members exact outside relocations (4,569/4,569 unmasked
+bytes; 8 raw exact; 8 linked exact / 463 B; 4/4 gaps exact / 147 B) + 29 data rows (27/29
+reloc-exact in obj evidence; 29/29 verified linked: 21/21 raw-exact strings = 227 B + 6 DYNCREATE
+records 16/24 linked B ea + `??_7TTacticalBattleView@@6B@` 116/116 slots verified + newly unlocked
+`?gFireAniTable@@3PAPBDA` @ `0x712080` 35/35 pointer relocs verified)**. Zero Round 1/Round 2
+regressions (all 43 Round 2 exact members remain 100% exact, with `TTacticalBattleView::DoKeyEvent`
+promoted from Round 2's documented wall to exact in `members.json`, plus 2 newly closed exact code
+members `TTacticalBattleView::ShowTurnsRemaining` and `TTacticalToolbar::SetTarget`). Seventeen
+additional decoded, semantically audited bodies (covering all 6 classes, including
+`TTacticalHolaPicture::StuffValues`, `TTacticalToolbar::{SetActionMode}`, `TTacArmyView::{Draw,
+GetFoxholeIndex, GetUnitFrame, DrawUnit}`, `ManipulateRect`, `DescribeUnit`, `CDib::BytePitch`,
+`GetUnitXOffset`, `TTacticalBattleView::{AnimateFiringUnit, DrawDecorativeCorners}`, plus the 5
+Round-2 near-miss continuations) remain in `UTacViews.cpp` outside `members.json` for Round 4.
+
+### Canonical global aliases (Co-link Experiment 5)
+
+All existing working global names in `decls.h` were preserved (zero regressions); canonical owners
+recorded for future co-link integration:
+- `0x75a60c`: `gDisplayMgr` (kept as `gMacDisposal` in `decls.h`; `Dispose` slot/method on `TDisplayMgr`)
+- `0x75a664`: `gHelpMgr` (kept as `gPhaseMgr` in `decls.h`; `ShowHelp`)
+- `0x75a650`: `gMacViewMgr`
+- `0x75a668`: `gMacViewMgr` / cursor table (kept as `gViewMgr75a668` in `decls.h`)
+- `0x766088`: `gCursorView` (kept as `gSub766088` in `decls.h`; `TSrusView` slots 125 `+0x1f4` and 127 `+0x1fc`)
+
+### Part 1: Round-2 near-miss cracks & semantic discoveries
+
+1. **`TTacticalBattleView::DoKeyEvent` (`0x621fe0`, 375/375 EXACT — promoted to `members.json`)**:
+   Re-verification against canonical `utv-r2-a` / `utv-r3-a` proved Round 2's semantic fix
+   (`(::GetAsyncKeyState(0x11) & 0x8000) ? 'lock' : 'auto'`) ALREADY folds identically to the
+   target's `and eax, 0x0af9eefc; add eax, 0x6175746f` (**375/375 built_stripped/target_stripped,
+   247/247 unmasked, 0 diffs**). Promoted to `members.json` (`call_targets.py`: 7/7 calls, 0 findings).
+2. **`TTacticalBattleView::ShowTurnsRemaining` (`0x621e80`, 259/259 stripped / 258/258 report EXACT — NEW)**:
+   Two Round-2 mysteries solved: (a) the 1st parameter-destruction call (`0x6a73f2` at `+0x69`) was
+   the temporary returned by **by-value `GetIndString(0xdd9, 0x3a)`** (`CStr255 fmt = GetIndString(0xdd9, 0x3a);`),
+   NOT a default-constructed `CStr255 fmt; GetIndString(fmt, ...)` (which emitted a 5-byte `CString()`
+   call and shifted every stack offset by 4 B); (b) the exact map mangle is
+   `?ShowTurnsRemaining@TTacticalBattleView@@QAEXHH@Z` (`int, int`, not `long, long`).
+   Closed **259/259 (258/258 in `module_evidence.py`, 203/203 unmasked, 0 diffs)**.
+3. **`TTacticalBattleView::PlayAni` #1 (`0x622c40`) & #3 (`0x622e20`) — SEMANTIC BUG FIXED + cracked to 193/197 & 186/190 (length-exact 197/197 & 190/190)**:
+   Semantic audit caught a real bug in Round 2's draft: `r.bottom += tileHeight8c_;` after `Tile2Rect`
+   gives `row*h + 2*h`, whereas the target computes `r.top = row*h - h; r.bottom = row*h + h;`
+   (height `2*h`, NOT `3*h`; fixed to `r.top = row*h; r.right = r.left + tileWidth88_; r.bottom = r.top + tileHeight8c_; r.top -= tileHeight8c_;`).
+   Also proved target `PlayAni` #1/#3 checks ONLY `if (unit)` (no `&& unit->tile_ != -1`, because
+   `UnitRect` is virtual and handles `-1` itself). Dropping the redundant check + spelling the tile
+   rect directly closed BOTH to exact target length (**197/197, 193/197 eq, only 4 B diff**;
+   **190/190, 186/190 eq, only 4 B diff**): all remaining 4 bytes are the 4-byte stack offset of
+   `CRect r` (`[esp+0x08..0x17]` vs target `[esp+0x0c..0x1b]`, 100% identical instruction stream!).
+4. **`TTacticalToolbar::StuffValues` (`0x629750`, 283 B) — RECONNAISSANCE CORRECTION**:
+   Direct inspection of `0x62974f..0x62986b` proved `0x629750` is NOT a separate function: at
+   `0x62974f` (`jmp 0x629856`) `TTacticalToolbar::SetUnit`'s `else` branch tail-jumps into
+   `StuffValues`'s epilogue (VC5 cross-jump / block-reordering optimization), and `0x629754` begins
+   mid-`else` with `push 1; mov ecx, edi` (no prologue). Removed the erroneous Round-3 draft stub.
+5. **Other Round-2 near-misses probed (2–3 probes max, documented walls holding)**:
+   - `TTacticalBattleView::CenterOnTile` (`0x6226e0`, 138 B): reached **138/138 (137/138 eq, 1 B
+     diff at `+0x74`: `cmp esi, edx` vs `cmp edx, esi`)** when `MakeTileVisible` followed it, vs
+     137/138 (`idiv` before magic-mul) when `MakeTileVisible` preceded it. Because keeping
+     `CenterOnTile` before `MakeTileVisible` is required for `MakeTileVisible` **112/112 EXACT**
+     (and VC5's `idiv`/magic-mul order flips on TU symbol-table hash), kept `MakeTileVisible` exact
+     (112/112, zero regressions) and left `CenterOnTile` outside `members.json`.
+   - `TTacticalBattleView::UnitRect` (`0x622560`, 174/181): VC5 folds `row * tileHeight8c_ + tileHeight8c_`
+     across `rect.top += tileHeight8c_ - unitOffY94_ - 4` into `lea eax, [edx+eax-4]` (`-7 B`).
+   - `TTacticalAdiosPicture::DoPostCreate` (`0x629c40`, 440/440, 420/440 eq): SEH stack-packing
+     wall holds (`sub esp, 0x1c` vs `0x14`; target overlaps `TextStyle style` `+0x14..+0x1d` with
+     `CRect r` `+0x0c..+0x1b` across `GetIndString`'s SEH frame).
+   - `TTacticalToolbar::DoEvent` (`0x629920`, 223/219): VC5 spills `sender` instead of pinning it
+     in `ebp` at entry (`+4 B`); semantics-clean `sender->id_` preserved per AGENTS.md §5.
+   - `TTacticalBattleView::HandleCursor` (`0x6228f0`, 791/663): semantic audit corrected Round 2's
+     `RGBColor` local (target has NO `RGBColor` local — `sub esp, 0x38` holds two `CRect`s + guard
+     + rgn, and `flagd4_` is `TTacticalToolbar *` calling `SetTarget((TTacticalUnit*)tr->field04_, tr->field00_, tr->field08_)`
+     at `0x622b4e`!); Tile2Rect inlining & `short tile` scheduling still diverge.
+   - `TTacticalBattleView::PlayAni` #4 (`0x622f10`, 322/390): semantic audit corrected `Init` arg
+     order (`Init(const char *name, TGWorldPartView *view, long flag)` matches `0x62301d..0x62302a`,
+     NOT `(view, name, flag)`), and confirmed `??0CRect@@QAE@UtagPOINT@@0@Z` lives at `0x423280`
+     (30 B), not in `UTacViews.obj`; VC5 still refuses to inline `TGWorldPartView()` into `new`.
+
+### Part 2: Next batch of decoded methods across the 6 classes (exact + continuation)
+
+All pinned addresses verified directly against `Imperialism II.exe` (SHA-256
+`63346490c488d2a4ef528e3c0884d823e60ac59f602fa82657b39aa040253279`). Note: the four short `ret`
+blocks at `0x628630`, `0x628650`, `0x628670`, `0x6286a0` (13/13/23/23 B) and `0x629a40` (30 B)
+are actually file-scope static initializers (`_$E` storing to `.bss` `0x760a70..0x760ac4`), while
+`??BSimpleVPoint@@QBE?AUtagPOINT@@XZ` is inlined and `??0CRect@@QAE@UtagPOINT@@0@Z` is at `0x423280`
+(30 B).
+
+#### Newly exact members in Round 3 (added/promoted in `members.json`: +2 new exact, +1 promoted = 45/45)
+
+| # | member | pinned VA | `built_stripped / target_stripped` | eq / unmasked | semantic verdict | state |
+|---|---|---|---|---|---|---|
+| 1 | `?ShowTurnsRemaining@TTacticalBattleView@@QAEXHH@Z` | `00621e80` | 259 / 259 (258/258 ev) | 203 / 203 | FIXED (`CStr255 fmt = GetIndString(0xdd9, 0x3a)` + `(int, int)` mangle) | **exact** (NEW) |
+| 2 | `?SetTarget@TTacticalToolbar@@QAEXPAVTTacticalUnit@@HH@Z` | `006294a0` | 207 / 207 (206/206 ev) | 167 / 167 | FIXED (correct VA `0x6294a0`, not `0x6297c0`; `TSrusView` slots 125 `+0x1f4` & 127 `+0x1fc`) | **exact** (NEW) |
+| 3 | `?DoKeyEvent@TTacticalBattleView@@UAEXPAVTToolboxEvent@@@Z` | `00621fe0` | 375 / 375 | 247 / 247 | FIXED (Round 2 fix verified 0 diffs vs target) | **exact** (promoted from R2 wall) |
+
+Plus all 42 remaining Round 2 exact members unchanged (0 regressions).
+
+#### Newly unlocked data rows in Round 3 (+14 rows: 15 → 29 listed, +1 pooled `%d` verified in obj)
+
+- **`?gFireAniTable@@3PAPBDA`** (`0x712080`, 140 B, 35 `const char *` entries): discovered that
+  the two firing-animation tables referenced by `AnimateFiringUnit` at `0x712080` (land, 29 entries)
+  and `0x71208c` (naval, 32 entries) are a single overlapping `.rdata` table (`0x712080..0x712110`,
+  all 23 overlapping entries identical). Unlocked all **11 firing-script strings** with exact
+  original MSVC map hashes (`??_C@_0N@BMDK@...` through `??_C@_09GCBA@...` using `\x23` = `#`,
+  `\x3e` = `>` — all 11 verified 100% raw-exact, `gFireAniTable[0..34]` verified 35/35 content-exact
+  and `35/35` linked bytes equal in `module_evidence.py`).
+- **`??_C@_02JOFJ@?6?$CI?$AA@`** (`"\n("`, `0x750f40`, 3 B, raw-exact) — unlocked by `SetActionMode`.
+- **`??_C@_0N@PLKI@setwarehouse?$AA@`** (`"setwarehouse"`, `0x7499d0`, 13 B, raw-exact; pooled COMDAT
+  also in `UCheaters.obj`) — unlocked by `SetActionMode`.
+- **`??_C@_02MECO@?$CFd?$AA@`** (`"%d"`, `0x747610`, 3 B, raw-exact; pooled CRT/format literal,
+  emitted in `UTacViews.obj` by `DescribeUnit`, checked in `members.py`'s string-set guard).
+
+#### Newly decoded, semantically audited continuation bodies kept in `UTacViews.cpp` (outside `members.json`)
+
+| member | pinned VA | `built_stripped / target_stripped` | eq / max | semantic verdict | wall / Round-4 continuation note |
+|---|---|---|---|---|---|
+| `?PlayAni@TTacticalBattleView@@UAEXJFJ@Z` | `00622c40` | **197 / 197** | **193 / 197** | FIXED (dropped bogus `r.bottom += h` & `unit->tile_ != -1`) | **4 B off**: `CRect r` at `[esp+0x08]` vs target `[esp+0x0c]` (all other 193 B 100% identical!) |
+| `?PlayAni@TTacticalBattleView@@UAEXJPBD@Z` | `00622e20` | **190 / 190** | **186 / 190** | FIXED (same) | **4 B off**: exact same `[esp+0x08]` vs `[esp+0x0c]` 4 B stack-slot shift |
+| `?CenterOnTile@TTacticalBattleView@@QAEXJ@Z` | `006226e0` | 137 / 138 (138/138 when after MTV) | 12 / 138 (137/138) | CLEARED | 1 B diff `cmp esi, edx` vs `cmp edx, esi` at `+0x74`; kept after `MakeTileVisible` to preserve `MakeTileVisible` 112/112 exact |
+| `?BytePitch@CDib@@QBEHXZ` | `00629120` | **79 / 79** | **70 / 79** | CLEARED (exact 4-way structure + `bool is16`/`bool topDown`) | **9 B off**: `if (is16)` swaps `ecx`/`edx` (4 B) and emits `shl eax, 1` instead of `add eax, eax` (2 B × 2 = 4 B? + 1 B); `else` branch 100% byte-identical! |
+| `?GetUnitFrame@TTacArmyView@@QAEXPAVTArmyTacUnit@@AAVCRect@@@Z` | `00627600` | **153 / 153** | **144 / 153** | FIXED (`battle_->facingMode5d_` is `+0x5d`, not `+0x5c`) | **9 B off**: `ecx`/`edx` swap at `+0x78..+0x8d` when subtracting `GetUnitXOffset` from `rect.left` and `0x28` from `rect.top` |
+| `?GetFoxholeIndex@TTacArmyView@@QAEFJ@Z` | `006274a0` | **257 / 257** | **241 / 257** | FIXED (`TileRecord` is 20 B, not 24 B; `long table[8]` + `long neighbors[6]`; odd/even `idx` polarity) | **16 B off**: 100% identical instruction stream! Only `sub esp, 0x3c` vs `0x38` (all stack displacements shifted by `+4`) |
+| `?GetUnitXOffset@@YAHPAVTTacticalUnit@@H@Z` | `006231d0` | **307 / 307** | **199 / 307** | CLEARED (single `int table[43]`, exact 43 values read individually from target instructions per AGENTS.md §4) | Length-exact 307/307; VC5 scheduler register/store ordering on local array init (`edx`/`ecx` swap & store grouping) |
+| `?StuffValues@TTacticalHolaPicture@@QAEXHHFH@Z` | `00629f80` | 727 / 636 | 194 / 727 | FIXED (`TTacticalHolaPicture` has NO `DoPostCreate` — `StuffValues` is key function; `(int,int,short,int)` signature; `TInfoSub` slots 121/125/127; `TTacticalMap` slots 125/126) | Extra `movsx`/`push` & temp layout diffs (+91 B; check `s1..s4` order and `a3`/`a4` parameter offsets in Round 4) |
+| `?SetActionMode@TTacticalToolbar@@QAEXPAVTArmyTacUnit@@@Z` | `00629190` | 648 / 626 (846 w/ `+`) | 363 / 648 | FIXED (`TArmyTacUnit *` param; `"\n("` + `"setwarehouse"`; `AddInfoBarWithSound`; `flag8c_->GetTurnOffset()`) | +22 B from `CStr255` temp / `GetIndString` copy; check `CStr255` `operator+=` vs `+= const char *` in Round 4 |
+| `?Draw@TTacArmyView@@UAEXABVVRect@@@Z` | `00627180` | 553 / 636 | 174 / 636 | CLEARED (`QDGetDesktopSize`, `QDSetPort`, `QDLockPixels`, `sparesd8_` at `+0xd8`, 464-tile loop, `DrawDecorativeCorners`, `QDUnlockPixels`) | Draft: `long v10 = 0` optimized away (-83 B; target keeps `v10` on stack for SEH/uninitialized local or `CRect` copy) |
+| `?DrawDecorativeCorners@TTacticalBattleView@@QAEXXZ` | `00628950` | 393 / 348 | 50 / 393 | FIXED (4 `dst` + 4 `src` corner rects, `IntersectRect`, `QDCopyBits(src, dst)` order) | VC5 CSE/loop-scheduling on 4-element `CRect` arrays (+45 B) |
+| `?AnimateFiringUnit@TTacticalBattleView@@QAEXPAVTTacticalUnit@@@Z` | `00623360` | 868 / 707 | 164 / 868 | FIXED (`gFireAniTable` 35-entry table, `IntersectRect`, `field190_ = w / 88`, `gDword750ca8 = 6`, `delete ani`) | Draft: `GetUnitGWorld` inlined instead of called (+161 B) + `IntersectRect` temp CRects |
+| `?DescribeUnit@@YAXPAVTArmyTacUnit@@AAVCStr255@@@Z` | `00628db0` | 756 / 698 | 226 / 756 | CLEARED (`GetCountryAdj`, `GetIndString(0xdb3, type+1)`, `gArmyStats[40][7]`, `FormatString` into `s6`) | Draft: `s1.Format("%d", ...)` vs `::Format(s1, "%d", ...)` (`0x6a1816`) & ternary/branch codegen (+58 B) |
+| `?DrawUnit@TTacArmyView@@QAEXPAVTArmyTacUnit@@ABVCRect@@@Z` | `006286d0` | 467 / 506 | 235 / 506 | FIXED (calls `GetUnitGWorld`, `ManipulateRect` 5-arg `(src, dst, srcRect, dstRect, flag)`, `ScupperRects(clip, src, out)`) | Draft: `ManipulateRect` inlined/omitted from build; re-add clean out-of-line `ManipulateRect` in Round 4 |
+| Plus R2 walls kept in `UTacViews.cpp`: `UnitRect` (174/181), `HandleCursor` (791/663), `PlayAni` #4 (322/390), `TTacticalToolbar::DoEvent` (223/219), `TTacticalAdiosPicture::DoPostCreate` (440/440, 420/440 eq) | — | — | — | FIXED/CLEARED | Documented above |
+
+### Three-number summary (Round 2 → Round 3)
+
+| Metric | Round 2 | Round 3 | Delta |
+|---|---|---|---|
+| **Object functions compared** | 43 | **45** | +2 (+1 new `ShowTurnsRemaining`, +1 new `SetTarget`; plus `DoKeyEvent` promoted from R2 wall into `members.json`) |
+| **Object exact outside relocations** | 43/43 | **45/45 (100.0%)** | +2 (0 regressions) |
+| **Object unmasked bytes equal** | 4,199 / 4,199 | **4,569 / 4,569 (100.0%)** | +370 B |
+| **Object raw exact (no relocs)** | 8 (gaps: 4/4, 147 B) | **8** (gaps: **4/4, 147 B**) | 0 regressions |
+| **Linked exact (diagnostic)** | 8/43 (463 B) | **8/45 (463 B)** | 0 regressions |
+| **Data rows (records + vtables + tables + strings)** | 15 rows (227/227 linked B, 8 raw strings) | **29 rows (353/353 linked B: 21/21 raw strings + 6 records + 116/116 vtable + 35/35 `gFireAniTable`; +1 pooled `%d` verified raw-exact in obj)** | +14 data rows (+126 linked B, +13 raw strings, +1 pointer table) |
+| **Input audit violations** | 0 (`number_arrays: 0`) | **0 violations** (`byte_arrays: 0`, `hex_string_literals: 0`, `inline_asm_lines: 0`, `bytes_found_in_reference: 0`, `sequences_found_in_reference: 0`, `string_literals: 6/6 in ref`; `number_arrays: 2` = honest record for `GetUnitXOffset` 43-int decoded table & `GetFoxholeIndex` 8-int table per AGENTS.md §4; `placeholder_marker_lines: 4` = `GetPlaceholderHolder` target symbol name) | clean |
+
+All length claims above were checked directly on **`built_stripped` vs `target_stripped`**
+(0 mismatches across all 45 compared members in `utacviews-{a,b}.json`).
+
+### Canonical evidence & integrity (Round 3)
+
+- Target: 4,024,320 B, SHA-256 `63346490c488d2a4ef528e3c0884d823e60ac59f602fa82657b39aa040253279` (verified before every read & evidence run).
+- Source SHA-256 (verified identical before and after both canonical builds; matches `/tmp/opencode/utacviews/snap-r3-final/`):
+  - `src/UTacViews.cpp`: `38d595a0b48e27df2bf380e8b5c4b51927b8d6424d97ecb6f6a6f4d390f215b2`
+  - `src/decls.h`: `94b14d15ae0affdd87883963b1008dbfa5a6c3597c7872c6f255fe61c1de86ef`
+  - `src/host.cpp`: `f3af4a7848b9ebd7bef75dbf060a23c523d768a42541362262d8bd7b38437a35`
+- Canonical build tags: **`utv-r3-a`** and **`utv-r3-b`** (canonical `/O2 /Ob2`).
+  - `build-a/UTacViews.obj`: 85,047 B, md5 `81533a01b9c30f12fea58da0e0535835`, sha256 `f9f3d78297e3e7917e96cfbf4026dd3da85cd776827a622e7e81dda16782610d`.
+  - `build-b/UTacViews.obj`: 85,047 B, md5 `c49304089fbb02ce596adc14674a8c39`, sha256 `95393ada07bb5199016bc71ac48ced2bc55e2f31f0b59fbccb5aa00a187c6662`.
+  - `build-a` vs `build-b`: identical length (85,047 B), differ in **exactly 1 byte** (offset `0x4`, COFF timestamp `0x8a` vs `0x8d`); `utacviews-a.json` ≡ `utacviews-b.json` (identical summary & all 74 member entries).
+  - `host.exe` runtime sizeof + DYNCREATE check: exit code `148` on both `-a` and `-b`.
+- Evidence artifacts:
+  - `.local/evidence/modules/utacviews-a.json` & `utacviews-a-public.json`
+  - `.local/evidence/modules/utacviews-b.json` & `utacviews-b-public.json`
+  - `.local/evidence/modules/input_audit_utacviews_private.json` & `input_audit_utacviews_public.json`
+  - Per-member linked reports: `/tmp/opencode/utacviews/reports-utv-r3-{a,b}/` (45 each)
+  - `call_targets.py` checks (`findings: 0` on all checked): `ShowTurnsRemaining` (9/9), `DoKeyEvent` (7/7), `SetTarget` (4/4), `MakeTileVisible` (1/1), `SetUnit` (7/7), `TTacticalBattleView::DoPostCreate` (8/8).
+- Drift checks (`hunt_drift.py` on refreshed canonical `build-{a,b}/`, throwaway tags):
+  - Start: `utv-r3-drift-start` → `utacviews UTacViews.obj OK`
+  - End #1: `utv-r3-drift-end1` → `utacviews UTacViews.obj OK`
+  - End #2: `utv-r3-drift-end2` → `utacviews UTacViews.obj OK`
+- Snapshots preserved under `/tmp/opencode/utacviews/snap-r3-{start,pre-b1,pre-b5,b2-clean,pre-final,final}`.
+
+### Continuation notes for Round 4
+
+1. **Four immediate 1-probe cracks** (all already length-exact and 4–16 B from exact):
+   - `TTacticalBattleView::PlayAni` #1 (`0x622c40`, **193/197**, len-exact) & #3 (`0x622e20`, **186/190**, len-exact): ONLY 4 B off (`CRect r` at `[esp+0x08]` vs target `[esp+0x0c]`) — check what 4-byte local or argument order puts `r` at `+0x0c`.
+   - `CDib::BytePitch` (`0x629120`, **70/79**, len-exact): ONLY 9 B off (`if (is16)` swaps `ecx`/`edx` and emits `shl eax, 1` vs `add eax, eax`; `else` branch is 100% byte-identical).
+   - `TTacArmyView::GetUnitFrame` (`0x627600`, **144/153**, len-exact): ONLY 9 B off (`ecx`/`edx` swap at `+0x78..+0x8d`).
+   - `TTacArmyView::GetFoxholeIndex` (`0x6274a0`, **241/257**, len-exact): 100% identical instruction stream, ONLY `sub esp, 0x3c` vs `0x38` (`+4 B` stack offset across 16 displacement bytes).
+2. **Next clean closures**:
+   - `TTacticalBattleView::CenterOnTile` (`0x6226e0`, 137/138): 1 B diff `cmp esi, edx` vs `cmp edx, esi` — test an explicit source order or reference alias that gets BOTH `MakeTileVisible` (112/112) and `CenterOnTile` (138/138) exact simultaneously without relying on VC5's TU hash bucket.
+   - `TTacticalHolaPicture::StuffValues` (`0x629f80`, 636 B): fix local `CStr255` order & `a3`/`a4` parameter offsets (`mov eax, [esp+0x38]` / `[esp+0x34]` / `[esp+0x30]`) — also unlocks `??_7TTacticalHolaPicture@@6B@` (check its TU X ownership first).
+   - `TTacticalToolbar::SetActionMode` (`0x629190`, 626 B): match `CStr255::operator+=(const char *)` + temp order (+22 B).
+   - `DescribeUnit` (`0x628db0`, 698 B): match `::Format(s, "%d", val)` (`0x6a1816`) & branchless `gArmyStats` clamps (+58 B).
+   - `TTacArmyView::Draw` (`0x627180`, 636 B), `DrawDecorativeCorners` (`0x628950`, 348 B), `AnimateFiringUnit` (`0x623360`, 707 B — call `GetUnitGWorld` cleanly without inlining), `ManipulateRect` (`0x626380`, 890 B), `TTacArmyView::DrawUnit` (`0x6286d0`, 506 B), `TTacArmyView::StuffValues` (`0x626b40`, 1230 B), `GetUnitXOffset` (`0x6231d0`, 307 B len-exact).
+3. **Remaining large undecoded bodies** (for Round 4/5):
+   - `TTacticalBattleView::GlideUnit` (`0x6236f0`, 1,796 B), `DoGlideAni` (`0x624000`, ~3,400 B)
+   - `CopyPartVeryScatteryTransBits` (`0x6250b0`, 1,111 B), `CopyPartScatteryTransBits` (`0x625630`, 1,248 B), `CopyHorizontallyFlippedBits` (`0x625c50`, 1,468 B)
+   - `TTacArmyView::DrawTile` (`0x627800`, ~2,896 B)
+   - Palette tables `kBrighterPaletteReindex` (`0x750cb0`, 256 B) and `kRedderPaletteReindex` (`0x750db0`, 256 B) — arrive with `DoGlideAni` / `Copy*TransBits` (only ship with decoded values per AGENTS.md §4, or document as table wall).
+   - Note: `f08#00>01` (`0x750bfc`) and `f08#00>07` (`0x750c0c`) were NOT found in `AnimateFiringUnit` or `GlideUnit`/`DoGlideAni` direct immediates; check `0x712110..0x712130` / `0x624000` indirect loads if needed.
+
+
