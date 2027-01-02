@@ -4434,3 +4434,36 @@ COMDATs), ShowAssertDialog ×2 (ASSERTION literals + the TU's `D:\Epsilon\MainFr
 SizeClient (blocked on the 0x759880 global's name), and the two unlisted gaps (0x498ed7..0x498fc0,
 0x498fc1..0x499070). The TObject-family COMDAT trio at the span head (0x497960/80/b0) is NOT a
 MainFrm public — not claimed. Full report: **`.local/m5/modules/mainfrm/RESULT.md`**.
+
+### End of day (2027-01-01 → 2027-01-02) — session summary and tomorrow's queue
+
+**The day in numbers**: 6 waves + the continuous loop era, ~40 lane-rounds, 26 closures,
+21 semantics fixes, 3 bootstrapped units (CDib 25/33 → 32/46 advancing, UAssetMgr 9/9,
+UAnimator 31/31, UTacViews 14/15, UMacViewMgr 16/18 → r3's three structured walls,
+UViewMgr.more 6/27, UCountryAuto 5/5, UMissionSubs 107/107 measured + ~190 heavy AI
+remaining), the census answered (~103-120 original units, 33 named un-reconstructed),
+co-link experiments 1-4 (the integration path de-risked: link works, shared headers
+proven, CDib reconciled, framework roots solved, TCommand 0x18 target-proven — the
+rollout trial 3/3 adopted and batch 2 in flight), the final measurement convention
+committed (70da921), checkpoints hourly (aut_2d2da38dc001, expires ~09:04 tomorrow).
+
+**Live overnight (8 lanes, finish on their own; reports arrive tomorrow)**: usim r51
+(UpdatePreferences/DoMilitary), udip r19 (InitializeTables −152), uocean r43 (OccupyBy),
+CDib r8 (the 0x752fd8 question + CopyPixels + CreateOutline), UAssetMgr r2 (virtuals +
+slot-33), uvmgmore r4 (NavyRoster/ArmyInfo/Super-rosters), UMissionSubs r3 (the ~30
+one-liners + heavy AI), mainfrm r2 (the 20 handlers). Their accepted states checkpoint
+hourly. WIND-DOWN: no new launches; the next session processes their reports and
+backfills.
+
+**Tomorrow's queue (in order)**: (1) process the 8 overnight reports + backfill the pool
+to 5-8 per the owner's cap; (2) CDib r9 (the continuation pins 0x48770e-0x487ea0 +
+DrawTransparent/??1CDibSection16); (3) UMissionSubs r4 (the heavy AI members,
+vtable-slot-anchored candidate list ready); (4) mainfrm r3 (the remaining handlers);
+(5) UAssetMgr r3 (the four virtuals behind scheduler walls — needs a new mechanism);
+(6) co-link experiment 5 (the ~130-stub scaffolding union census) or the tcommand
+rollout batch 3; (7) the uminister deficit ladder (DPT −58/DDG −75 behind fresh walls —
+needs a new mechanism); (8) RETIRED/PARKED do-not-touch list unchanged (utxc, ucmn,
+utrd, ustatusviews, uunit, uvmg, uturnsummary, umission, ubrv, dcdl, ucb, mapio,
+ucityviews, umpv, incv, wam, uscrollview, unewspaper, mcappui, ucgr, ucity, umdl, udip).
+**Decisions pending owner**: publish cycle (deferred), usoundplayer/umission TObject
+re-derivations (full-image prerequisites).

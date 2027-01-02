@@ -413,3 +413,248 @@ Data 4 rows, 57/57.
 - Unidentified data: the dword at +0x2bc is still never initialized by any decoded
   member; gTab74be58's owner TU owes the word table; 0x747954/0x747964
   ("Nil Pointer"/"Failure") belong to another TU's strings.
+
+## Round 3 (2027-01-02)
+
+Scope: the continuation's five undecoded bodies. **Three decoded IN FULL and
+built (CreateCommodityIconsGWorld, AddTileToTinyRgn, GenerateMiniMap — all
+semantically CLEARED, all structured walls at the scheduler/register-allocation
+level); two giants (ConnectDots, CreateMapArtStorage) decoded structurally and
+recorded as continuation notes (never shipped partial).** Canonical: umv3-a /
+umv3-b under /mnt/c/Temp/openimp2/build/ (/O2 /Ob2; source md5 identical before
+AND after both builds; a/b objects differ in exactly 1 byte = COFF timestamp @5).
+Object sha256 fd92d8f87f8186a2… (a), 951821e951145cc0… (b), 26 355 B. Evidence
+regenerated: umcv-{a,b}.json + -public + reports-umcv-{a,b}/ +
+input_audit_umcv_{a,b}(+public): **33 code rows compared, exact_outside_relocations
+20 (unchanged — no regression; the 20 previous exact members all still eq==comp),
+0 missing; bytes 5373 compared / 2355 equal / 1112 relocation (was 3501/1927/824 —
++428 equal bytes from the new members); data 4 rows 57/57; a==b summaries
+identical; input audit clean (0 byte arrays, 0 hex, 0 number arrays, 0 asm, 0
+bytes found in reference).** Drift: start OK, and OK twice at the end after the
+canonical build-a/b refresh (umv3-drift-start / umv3-drift-end{1,2,3,4}; the
+canonical dirs hold the round-3 objects — hunt_drift compares against them).
+
+### New members: decode, verdicts, the three numbers
+
+| member | target | verdict | window (eq/compared, OBJECT) | built/target stripped |
+|---|---|---|---|---|
+| CreateCommodityIconsGWorld UAEXXZ 0x5486a0 | 401 | **wall (scheduling)** — semantics CLEARED | 176/341 | 388/401 |
+| AddTileToTinyRgn @@YAXFJ@Z 0x5472b0 | 959 | **wall (layout/scheduling)** — semantics CLEARED | 143/863 | 958/959 |
+| GenerateMiniMap UAEXXZ 0x549c70 | 800 | **wall (scheduling)** — semantics CLEARED | 103/668 | 766/800 |
+
+#### CreateCommodityIconsGWorld (decoded in full)
+
+`MacRect r` (local rect, fields assigned individually); `long v4 = 0; long v10;`
+→ `gObj75a60c->Virt11(&f2d0_, 8, &r)` — **vtable slot 11 (+0x2c) of the
+gObj75a60c owner: the GWorld factory (handle*, depth, rect\*) — TMacDisposal's
+slot table extended to slot 11 this round**; then Sub4a9f70(&v10,&v4) (the same
+two-global out-param getter GenerateMiniMap uses), Sub4a9eb0(f2d0_, v4),
+Sub4aae40(Sub4a9fa0(f2d0_)), Sub4a9060(), pm=Sub4a9fa0(f2d0_),
+base=Sub4aae80(pm), `memset(base, 0, (r.c_-r.a_)*(r.d_-r.b_))` (inline rep-stos
+expansion, size 0x380*0x18), `drb = ((PixMap*)pm->f00_)->word04_ & 0x3fff`,
+`base -= 0x20`; then a 28-iteration loop (`for (long i=0; i<0x1c; i++)`,
+VC5-rotated): slot=Sub4ba1b0(0x2bc+i) (the SEH allocator — the commodity icon
+ids 700..727), `if (*slot) { (*slot)->Virt00(); (*slot)->flags_ = flags_ | 1; }`
+(the lock byte at +4 is set AT THE CALL SITE, not in the method), `base += 0x20`,
+`FastDrawPicture((Picture**)slot, base, drb)` (virtual slot 25, self-dispatch),
+`if (*slot) { (*slot)->Virt01(); flags_ &= 0xfe; }`, `delete (TIconObj*)*slot;`
+delete (void*)slot; — the target's delete = **the VC5-inlined deleting-dtor
+idiom: `mov [obj],vtable-0x6f6dd8; call dtor-body-0x4a98e0; operator delete`**
+(the dtor body frees the object's +0x18 record — the owner TU's). Tail:
+Sub4aae60(Sub4a9fa0(f2d0_)); Sub4a9eb0(v10, v4). Residual wall: the target keeps
+`drb` in a STACK SLOT reloaded per iteration (`mov ecx,[esp+0x18]` at the arg
+push) while mine keeps it in a register (which frees EDI for the slot pointer —
+the target's slot ptr = EDI, *slot loads = ESI; mine inverted); the target
+narrowed the loop compare to 16 bits (`cmp ax,0x1c` after a 32-bit inc —
+induction narrowing mine did not reproduce); the delete site stores the vtable
+(6 bytes) which my non-virtual-dtor stand-in cannot produce honestly (a virtual
+dtor produces a `push 1; call [eax+8]` vcall instead — measured worse, 368 B).
+
+#### AddTileToTinyRgn (decoded in full)
+
+`short n[6]; short pos[4];` (the callee 0x54fd90 fills six neighbour words —
+verified from its body; pos is the Sub5b5450 record, two words read) →
+Sub54fd90(id, n, gPtr7606f4[0x7e04]) — **the flag byte is read dirty
+(`mov al,[mem]; push eax`, unsigned-char formal)** — then
+Sub5b5450(id, pos, 0x10, 0, 0). Scale: `t = (long)(pos[0] * -0.3125f)` (fild/
+fmul ds:0x7034d0/_ftol — the float constant lives in THIS TU's unnamed rdata at
+0x7034d0; the 0x7034b8 blob holds three more unnamed doubles 0.015625, 640.0,
+-1.0), `short y = 0x78 - t`, re-scale pos[2], `short x = 0x109 - t`. Nine
+4-long rects (MacRect stand-in), assigned y/x ± {1,4,5,6} —
+rA={y,x,y+5,x+5} (unconditional), then eight guarded Sub4abce0(&rect) calls in
+the order rB,rG,rI,rD,rC,rE,rF,rH with per-site guards: the -1 tests on the
+neighbour words first, then the tile-table checks —
+region: `*(short *)&(*(char **)(gPtr7606f4+0x10))[w*40+0x16]` == idx (the tile
+records are 40 bytes; region short at +0x16; the tiles POINTER IS RELOADED PER
+CONDITION — `mov ecx,ds:0x7606f4; mov ecx,[ecx+0x10]` — and kept in a register
+across the two checks of one condition); type: `tiles[w*40] == 5`. Guard
+polarities: sites rB/rI/rC/rF skip when region(first)==idx, pass when
+region(second)==idx; sites rG/rD/rE/rH require type==5 on both words. Residual
+wall: the nine rect slots + the shared sub-expression leas (y±, x±) — my frame
+matches (0xa8 ✓, the n[6] sizing was the key: the float conversion temp packs
+into buf1's tail exactly as the target does) but the rect base slots and the
+lea/store schedule differ (the target interleaves all nine rects' stores in one
+batch before the first guard; the slot order is rH,rI,rC,rA,rG,rB,rD,rE,rF
+bottom-up while the construction starts with rA — the VC5 pack rule is not
+declaration order and neither reversed declarations (probed) nor assignment
+reordering reproduced it). The guard blocks themselves decode byte-close.
+
+#### GenerateMiniMap (decoded in full)
+
+The tiny-map rasterizer (216×120 px = 108×60 tiles × 2×2 px, drb-scaled rows):
+MacRect r {0,0,0xd7,0x78}; vOut1/vOut2 (Sub4a9f70 — vOut2 = ds:0x75a040 feeds
+Sub4a9eb0 twice, at the head and the tail; vOut1 = ds:0x747a58 feeds the tail);
+Sub4a9eb0(f2cc_, vOut2); pm=Sub4a9fa0(f2cc_); Sub4aae40(pm); Sub4a9060();
+base=Sub4aae80(pm); drb; **Sub4a8d30(-1)** (arg built at [esp]); **gObj75a668
+vcall slot 14 (+0x38) with 0x32** (NEW global object — the tiny-map service);
+Sub4ac4a0(&r). Main loop (do-while k<0x1950): per iteration one tile —
+country = (short)(signed char)tiles[(short)k*40+4]; w = gObj75a5b8->GetWord()
+(the SAME getter CreateIngotsGWorlds uses, 0x5fb190); bit =
+tiles[(short)k*40+0x1e] & (1<<w); draw iff `bit || country < 0x16`; color =
+bit ? 0x56 : (country ? country : 0x3f); **gObj75a668->Fn66fdb0(color)** (direct
+call, target 0x66fdb0 — movsx of a SHORT stack arg, ret 4); the 2×2 draw picks
+the even/odd-row variant by `j & 1` (byte test on the row counter): even rows
+draw at +0/+1, odd rows at +1/+2, rows 2 and 2+drb; x += 2 per tile, x==0xd8
+rolls x=0, j+=2, row += drb*2; k++ per tile. **k must be spelled `long` with
+`(short)k` at the two lookups** — the target's loop reads it word-wide
+(movsx) but increments it 32-bit, and the narrowing cast is what blocks VC5's
+strength reduction (a plain short k or long k both compile wrong — measured).
+After the loop: `sm = Sub4aae80(pm) + j*2` (j=120), `buf = new unsigned
+char[0x6540]` (216*120) with the NULL guard `gFn76c5e4(buf, "Nil Pointer",
+"Failure", 0x30); Sub499f50(MACV_FILE, 0x6da)` (the banked eax-survives-guards
+pattern, line 0x6da); straight copy 120 rows × 216 px base→buf (src re-derived
+per row via Sub4aae80(pm)+off, off += drb); **the dot-smoothing pass** (rows
+1..112 of base → rows 2..113 of buf, cols 1..214, `mov ebx,0xd6` per row):
+for each pixel v, if the pixel ABOVE (−drb) differs from v, write the left
+neighbour if it differs from v else the right one if it differs (same against
+BELOW, +drb) — "connect the dots" cleanup of the thin lines; copy back 120×216
+buf→base; `delete[] buf;` then **Sub4a8cc0(0)** (arg chained into the dead
+delete-arg slot: `mov eax,esp; mov [eax],0` — mine emits `push 0`, 1 wall
+byte-group); Sub4aae60(Sub4a9fa0(f2cc_)); Sub4a9eb0(vOut1, vOut2);
+`if (gPtr76059c) Sub5f06c0(gPtr76059c)` (fastcall-1, ECX arg); Sub4888f0(
+*(long*)(*(long*)(*(long*)f2cc_+0x2c)+0x1c)) (fastcall-1, ECX arg); finally
+`gPtr7606f4[4] = 1` (the minimap-ready flag byte — NOT +0x7e05; that other flag
+is ReadFrom's). Residual wall: the loop's register assignment (target: x=EDI,
+k slot, row=EBP, j slot; mine reshuffled) and the drb/row2 addressing.
+
+### The two giants: structural decodes recorded (continuation notes)
+
+**ConnectDots @@YAXFJF@Z 0x547760 (2064 B) — three-arg static (short id, long
+regionIndex, short a3).** Same head as AddTileToTinyRgn (Sub54fd90 into
+short[6] @F0-168 with the dirty-flag byte, Sub5b5450 into an 8-byte pos @F0-152,
+the -0.3125f scale block with the shared temp @F0-156) plus an a3 gate:
+`cmp WORD [arg3],0x10; jne else-path`. Path A (a3==0x10, roads?): y=(short)pos[0],
+x=(short)pos[2], offsets ±{4,8,12,16,20}, x-group ends `add eax,0x14`; path B:
+y = 0x78 − scale(pos[0]), x = 0x109 − scale(pos[2]), offsets ±{1,2,4,5,7}, ends
+`add eax,7`. Both paths build the same nine 4-long buffers as AddTileToTinyRgn
+(same slots −144..−16), then the merge at 0x54798d: `Sub4ab800([F0-148],
+[F0-152])` — **NEW callee 0x4ab800 (2 args, the values pushed are rect-buffer
+FIELDS — endpoint pairs, not pointers)**, followed by ~9 guarded sites calling
+**NEW callee 0x4ab880 (2 args, same value-pair shape)** — some sites have a
+THREE-WAY selection (three different push-pairs jumping to one shared
+`call 0x403323` at 0x547a85, the callee chosen by the guard outcomes). Guards:
+neighbour words != -1, region short ==/!= regionIndex, type byte == 5 — same
+machinery as AddTile. NOT BUILT this round (never ship a partial): the next lane
+decodes the nine sites' rect-pair selections per path and the two callees'
+argument semantics (0x4ab800/0x4ab880 bodies unexamined beyond their ret).
+
+**CreateMapArtStorage UAEXXZ 0x548d30 (2947 B).** Head: Virt11 slot 11 on
+gObj75a60c creates **f2c0_** from rect {0,0,0x1000,0x40} (a 4096×64 sheet);
+Sub4a9f70 out-pairs; Sub4a9eb0(f2c0_, vOut2); Sub4a9fa0/Sub4aae40/Sub4a9060;
+then ~13 UNROLLED copies of CreateCommodityIconsGWorld's loop body
+(Sub4ba1b0(0x2710+n) — the map-art ids 10000+, the same vcall-slot0/lock/
+**Sub4a9920(&rect, slot)**-draw/vcall-slot1/unlock/delete idiom — NEW callee
+0x4a9920, 2 args: a rect {x,y,0x40,0x40} and the slot, drawing each 64×64 icon
+into the f2c0_ sheet at the rect; the rects advance +0x40 per cell), then the
+element pools get their resource ids: ~19+5 calls to **NEW callee 0x4f3a10**
+(thiscall ECX=pool ELEMENT, stride 0x2c walks, args (0xfd, 0x1b80, 0x40, 0x40,
+id)) filling the 6-pools with ids 0x2394.., 0x2756.. (the 0x2394 block: 5
+iterations × stride 0x2c from ebx+0x3cc; the 0x2756 block: esi 0x10..0x17 ×
+stride 0x2c from eax+0x61c). NOT BUILT (giant recorded-and-continued): the next
+lane enumerates the 13 draw sites' ids/rects, the exact pool-fill loops, and
+checks whether f2c4_/f2c8_… sheets are created beyond f2c0_.
+
+### Banked this round
+
+1. **The dirty-byte push**: an `unsigned char` argument loaded `mov al,[mem]`
+   and pushed with dirty upper bits (the callee reads only the byte) — the
+   AddTile flag argument's shape; a `short` formal would movsx.
+2. **`(short)k` cast blocking strength reduction**: VC5 keeps a counter in a
+   slot with word-wide reads (`movsx`) and a 32-bit increment when each use
+   goes through a `(short)` narrowing cast; a plain `short` compiles 16-bit
+   inc/ops and a plain `long` gets the ×40 folded into a pointer bump. The
+   GMM main loop's shape is unreachable without the cast.
+3. **Inline-vs-named pointer reads**: the target re-loads
+   `*(char **)(gPtr7606f4 + 0x10)` per condition — naming it once hoists the
+   load out of the loop (measured wrong); name it inside the loop or spell it
+   inline per expression.
+4. **The n[6]/pos[4] sizing**: the tiny-map helpers' buffers are 6 shorts and
+   4 shorts — the float-conversion temp packs into the neighbour buffer's tail
+   and the frame lands at exactly 0xa8. Sized [8]/[8] the frame grows to 0xb4
+   and every rect slot shifts.
+5. **The unnamed rdata constant pool** of this TU (0x7034b8..0x7034e8, between
+   the runtime record and the vtable): three doubles (0.015625, 640.0, -1.0)
+   and the float -0.3125f the scale blocks use. Not member rows — recorded for
+   the data reconciliation pass.
+6. **The deleting-dtor inline at `delete p`** for a non-virtual-dtor polymorphic
+   class: target = vptr store + direct dtor-body call + operator delete; mine
+   (empty out-of-line dtor) drops the vptr store; a VIRTUAL dtor stand-in
+   produces `push 1; call [vptr+slot]` instead (measured). The store is 6 bytes
+   short in CreateCommodityIconsGWorld's loop — recorded as part of its wall;
+   a non-empty dtor body (owner TU) would restore it.
+7. **VC5 packs locals downward from the frame top in declaration order for the
+   rect-block** — but the tiny-map buffers contradict a single rule (buf1 first
+   declared sits lowest), i.e. the packer's full rule (liveness/scope
+   sensitive) is still open; both spellings measured (declaration order probes
+   a6/a7 changed nothing — 143/863 both).
+
+### Verdicts
+
+- CreateCommodityIconsGWorld: **CLEARED** semantics (every call, constant, guard
+  polarity, and side-effect order verified against the disassembly); scheduling
+  wall recorded (drb register-vs-slot, 16-bit compare narrowing, delete vptr
+  store).
+- AddTileToTinyRgn: **CLEARED** semantics (nine rects, all guard polarities, the
+  scale, the dirty push, callee shapes verified); layout/scheduling wall
+  recorded (rect slot pack + store interleave).
+- GenerateMiniMap: **CLEARED** semantics (loop structure, color select, the
+  smoothing pass, both copy loops, the tail calls — all byte-derived); 
+  scheduling wall recorded (loop register assignment, the Sub4a8cc0 arg-chain).
+- ConnectDots, CreateMapArtStorage: **NOT SHIPPED** (structural decodes recorded
+  above; the stubs remain in host.cpp so the callers link and the object
+  carries no partial bodies).
+- Round-2 walls stand unchanged (the three numbers in the Round-2 table are
+  reproduced bit-for-bit by this round's canonical evidence — no regression).
+
+### Artifacts
+
+- Canonical: umv3-a / umv3-b under /mnt/c/Temp/openimp2/build/; module
+  build-a/build-b refreshed to the round-3 objects (fd92d8f87f8186a2… /
+  951821e951145cc0…).
+- Evidence: `.local/evidence/modules/{umcv-a,umcv-a-public,umcv-b,umcv-b-public}.json`,
+  `reports-umcv-{a,b}/`, `input_audit_umcv_{a,b}.json` (+ -public). Identity:
+  object a fd92d8f87f8186a2c8fd042bea883cf30dd8cfeea94020ddbc42e27cfeaf0fba,
+  object b 951821e951145cc0212b23be0272e7cc39bf64dc8aec0b33f732fdbad14974b6,
+  target 63346490c488d2a4ef528e3c0884d823e60ac59f602fa82657b39aa040253279
+  (verified at every evidence run).
+- Source md5 at the canonical builds (before AND after, both sides):
+  UMacViewMgr.cpp c92164448dc4c0743192852fce99d5bd, decls.h
+  7d353ea43ed15fab506890abe3842c3a, standins2.h
+  a65f5e88277ba492a79458724195d901, host.cpp b56e125175649a1aab140d8dc5dedc3b.
+- Probe history: umv3-a0..a8 (the delete-dtor probe, the (short)k probe, the
+  n[6]/pos[4] sizing, the two rect declaration orders). Snapshots:
+  /tmp/opencode/umacviewmgr/snap-r3-{1,2,3,4,5}-* (pre-edit, live src only).
+- The drift tags umv3-drift-{start,end1,end2} used throwaway dirs; the
+  canonical dirs were only ever written by build.sh.
+
+### Continuation (round 4)
+
+- Finish ConnectDots and CreateMapArtStorage from the structural decodes above.
+- The three new walls, with the deltas recorded in their sections as the
+  starting map (drb slot-reload; rect-slot pack; the GMM loop registers; the
+  Sub4a8cc0 arg-chain).
+- The eight round-2 walls + the ctor wall (125/268) + GetTradeCluster (72/81)
+  stand unchanged.
+- The dword at +0x2bc is now READ indirectly: the icon ids 0x2bc.. passed to
+  Sub4ba1b0 are RESOURCE IDS (0x2bc+i), not the field — the field itself
+  remains unidentified; gTab74be58's owner TU still owes the word table.
