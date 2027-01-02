@@ -150,3 +150,29 @@ data     0x0074bbd0 33   ??_C@_0CB@JOOC@D?3?2Epsilon?2Cross?2UGameWindow?4cpp@
 ```
 
 All 44 rows are in scope; there are no missing rows and no remaining object mismatch (`first_difference` is masked/None for every compared member; no unmasked byte differences). The only residuals are the expected link-dependent pointers/calls in the host build (33 non-raw-exact linked functions), the two all-pointer-masked vtables, the two BSS data globals (`?theKeyboard`, `?gSavedView`) that are defined in the candidate but have no file-backed target bytes to compare, and the raw-byte gap note (reported as 4/4 exact after ordering members by target address).
+
+## tcommand.h adoption
+
+- Replaced the local `TEvent` + empty `class TCommand : public TEvent {}` stand-ins in
+  `src/decls.h` with `#include "tcommand.h"` (canonical header md5 `70a6b98ba625ea89085ca06434ed8507`,
+  0x18 `TCommand`). Added local link stand-in `void TEvent::Process() {}` to `src/host.cpp`.
+  `src/UGameWindow.cpp` untouched (`TToolboxEvent` offsets unchanged).
+- Because `tcommand.h` declares `TEvent::Process()` out-of-line (adding one compiler
+  dynamic-init counter slot), all 10 `_$E` labels shifted +1 (`_$E146→147`, `149→150`,
+  `152→153`, `155→156`, `158→159`, `161→162`, `164→165`, `167→168`, `170→171`, `173→174`);
+  `members.json` regenerated via `members.py`.
+- Before → after (build-a / build-b identical modulo timestamps): object **37/37** exact
+  outside relocations (1807/1807 B, 4 raw exact, 440 reloc B), linked **4/37** exact
+  (56 B; 4/37 padded, 112 B), gaps **4/4** exact (64 B, 0 layout diffs), data **7/7**
+  (5 exact outside relocs, 3 raw exact, 80/80 B, 1004 reloc B). All 40 code functions in
+  `UGameWindow.obj` have identical code bytes to pre-adoption modulo the `_$E` +1 rename;
+  fresh measurement matches the pre-adoption canonical reproduction (`ugw-canonpre-a.json`)
+  with 0 content diffs on all 44 rows modulo the 10 `_$E` renames. Note: `DoKeyEvent`'s
+  diagnostic `object.relocations` field updates from 32 (Dec 28 stored evidence) to 37
+  under the 2027-01-01 `check_function.py` mask-derivation update (tool-version delta,
+  identical on the unmodified canonical object; all byte metrics unchanged).
+- Input audit clean (`source_files=4`, 0 binary inputs, 0 byte/hex/number arrays, 0 inline
+  asm, 0 reference sequences/bytes; the single new string literal not in the target binary
+  is the `#include "tcommand.h"` header name in `decls.h`). Drift check `hunt_drift.py`
+  OK ×2. Canonical evidence regenerated (`ugamewindow-{a,b}.json`, `-public.json`,
+  `reports-ugamewindow-{a,b}/`, `input_audit_ugamewindow_{private,public}.json`).

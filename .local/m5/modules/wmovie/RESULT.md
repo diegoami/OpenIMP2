@@ -203,3 +203,22 @@ object (0 missing), 3/3 data rows represented with layouts/values matching outsi
 relocation masks, and both builds identical apart from timestamps. The only non-exact
 linked bytes are expected host-link address relocations; the single linked gap after
 `Draw` is exact (16/16 bytes).
+
+## tcommand.h adoption
+
+- Replaced the local `TEvent` + empty `class TCommand : public TEvent {}` stand-ins in
+  `src/decls.h` with `#include "tcommand.h"` (canonical header md5 `70a6b98ba625ea89085ca06434ed8507`,
+  0x18 `TCommand`). Added local link stand-in `void TEvent::Process() {}` to `src/host.cpp`.
+  `src/WMovie.cpp` untouched.
+- All 5 `_$E` labels shifted +1 (`_$E145→146`, `148→149`, `151→152`, `154→155`, `157→158`);
+  `members.json` regenerated via `members.py`.
+- Before → after (build-a / build-b identical modulo timestamps): object **16/16** exact
+  outside relocations (753/753 B, 1 raw exact, 336 reloc B), linked **1/16** exact
+  (3 B; 1/16 padded, 16 B), gaps **1/1** exact (16 B, 0 layout diffs), data **3/3**
+  (2 exact outside relocs, 1 raw exact, 23/23 B, 476 reloc B); 0 object-field diffs and
+  0 summary diffs against stored `wmovie-a.json`, 0 length changes.
+- Input audit clean (`source_files=4`, 0 binary inputs, 0 byte/hex/number arrays, 0 inline
+  asm, 0 reference sequences/bytes; the single new string literal not in the target binary
+  is the `#include "tcommand.h"` header name in `decls.h`). Drift check `hunt_drift.py`
+  OK ×2. Canonical evidence regenerated (`wmovie-{a,b}.json`, `-public.json`,
+  `reports-wmovie-{a,b}/`, `input_audit_wmovie_{private,public}.json`).

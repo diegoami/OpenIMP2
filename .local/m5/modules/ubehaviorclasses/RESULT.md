@@ -223,3 +223,26 @@ vtables approximate data (15/16/14 slots all link-dependent, 180 B total); total
 comparison is 0. There are no unresolved member mismatches; the only residuals are the
 expected link-dependent host addresses (linked raw exact 0/20) and the fully masked
 vtable data rows (`exact_outside_masks: false` with 0 unmasked bytes by definition).
+
+## tcommand.h adoption
+
+- Replaced the local `TEvent` + empty `class TCommand : public TEvent {}` stand-ins in
+  `src/decls.h` with `#include "tcommand.h"` (canonical header md5 `70a6b98ba625ea89085ca06434ed8507`,
+  0x18 `TCommand`). Re-spelled `THotspotBehavior::DoSetCursor` in `src/UBehaviorClasses.cpp`
+  to the canonical `TEvent` field names (`eventNumber_`, `identifier_`, `source_`, `context_`,
+  identical offsets, no cast needed since `TView : public TEventHandler`). Added local link
+  stand-in `void TEvent::Process() {}` to `src/host.cpp`.
+- No `_$E` rows in `members.json` (unchanged).
+- Before → after (build-a / build-b identical modulo timestamps): object **20/20** exact
+  outside relocations (981/981 B, 0 raw exact, 320 reloc B), linked **0/20** exact (0 B,
+  0 padded), gaps **0/0**, data **9/9** (6 exact outside relocs, 3 raw exact, 94/94 B,
+  216 reloc B); all 29 code functions in `UBehaviorClasses.obj` have identical code bytes
+  and identical real relocation targets modulo internal `$L*` label numbering (adding
+  `TEvent::Process()` shifted host-linked vtable addresses by +8 B in `.rdata`, causing
+  expected 1-byte host-relocation pointer-byte coincidences in 3 dtors and 3 vtables).
+- Input audit clean (`source_files=4`, 0 placeholder markers, 0 binary inputs, 0 byte/hex/
+  number arrays, 0 inline asm, 0 reference sequences/bytes; the single new string literal
+  not in the target binary is the `#include "tcommand.h"` header name in `decls.h`). Drift
+  check `hunt_drift.py` OK ×2. Canonical evidence regenerated (`ubehaviorclasses-{a,b}.json`,
+  `-public.json`, `reports-ubehaviorclasses-{a,b}/`,
+  `input_audit_ubehaviorclasses_{private,public}.json`).

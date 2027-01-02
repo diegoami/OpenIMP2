@@ -308,3 +308,22 @@ symbols and hidden file-scope BSS objects are present in the candidate source bu
 file-backed rows, and the only residuals are the expected host-link-dependent
 pointer/call differences in the 36 non-raw-exact linked functions and the vtable rows that
 have 0 unmasked bytes under the tool's mask rule.
+
+## tcommand.h adoption
+
+- Replaced the local `TEvent` + empty `class TCommand : public TEvent {}` stand-ins in
+  `src/decls.h` with `#include "tcommand.h"` (canonical header md5 `70a6b98ba625ea89085ca06434ed8507`,
+  0x18 `TCommand`). Added local link stand-in `void TEvent::Process() {}` to `src/host.cpp`.
+  `src/UDisplayMgr.cpp` untouched (`TToolboxEvent` offsets unchanged).
+- All 7 `_$E` labels shifted +1 (`_$E150→151`, `153→154`, `156→157`, `159→160`, `161→162`,
+  `164→165`, `167→168`); `members.json` regenerated via `members.py`.
+- Before → after (build-a / build-b identical modulo timestamps): object **38/38** exact
+  outside relocations (1782/1782 B, 2 raw exact, 672 reloc B), linked **2/38** exact
+  (4 B; 2/38 padded, 32 B), gaps **2/2** exact (32 B, 0 layout diffs), data **13/13**
+  (10 exact outside relocs, 7 raw exact, 152/152 B, 616 reloc B); 0 object-field diffs and
+  0 summary diffs against stored `udm-a.json`, 0 length changes.
+- Input audit clean (`source_files=4`, 0 binary inputs, 0 byte/hex/number arrays, 0 inline
+  asm, 0 reference sequences/bytes; the single new string literal not in the target binary
+  is the `#include "tcommand.h"` header name in `decls.h`). Drift check `hunt_drift.py`
+  OK ×2. Canonical evidence regenerated (`udm-{a,b}.json`, `-public.json`,
+  `reports-udm-{a,b}/`, `input_audit_udm_{private,public}.json`).

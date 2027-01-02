@@ -55,3 +55,24 @@ member's 454-byte body (454 bytes long on both sides, 80 bytes masked as relocat
 None outstanding for this module: every code member is exact outside relocations, the
 data rows match, the input audit is clean, and the canonical a/b builds agree apart
 from the timestamp byte.
+
+## tcommand.h adoption
+
+- Replaced the local `TEvent` + empty `class TCommand : public TEvent {}` stand-ins in
+  `src/decls.h` with `#include "tcommand.h"` (canonical header md5 `70a6b98ba625ea89085ca06434ed8507`,
+  0x18 `TCommand`). Added local link stand-in `void TEvent::Process() {}` to `src/host.cpp`.
+  `src/mcwindow.cpp` untouched.
+- Because `tcommand.h` declares `TEvent::Process()` out-of-line (adding one compiler
+  dynamic-init counter slot), all 10 `_$E` labels shifted +1 (`_$E195→196`, `198→199`,
+  `201→202`, `204→205`, `207→208`, `210→211`, `213→214`, `216→217`, `219→220`, `221→222`);
+  `members.json` regenerated via `members.py`.
+- Before → after (build-a / build-b identical modulo timestamps): object **32/32** exact
+  outside relocations (1874/1874 B, 1 raw exact, 612 reloc B), linked **1/32** exact
+  (3 B; 1/32 padded, 16 B), gaps **1/1** exact (16 B, 0 layout diffs), data **7/7**
+  (5 exact outside relocs, 3 raw exact, 360/360 B, 268 reloc B); all 47 code functions
+  in `McWindow.obj` are byte-for-byte identical to pre-adoption modulo the `_$E` +1 rename.
+- Input audit clean (`source_files=4`, 0 binary inputs, 0 byte/hex/number arrays, 0 inline
+  asm, 0 reference sequences/bytes; the single new string literal not in the target binary
+  is the `#include "tcommand.h"` header name in `decls.h`). Drift check `hunt_drift.py`
+  OK ×2. Canonical evidence regenerated (`mcwindow-{a,b}.json`, `-public.json`,
+  `reports-mcwindow-{a,b}/`, `mcwindow-input_audit_{private,public}.json`).

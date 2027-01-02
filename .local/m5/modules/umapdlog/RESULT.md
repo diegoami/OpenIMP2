@@ -308,3 +308,22 @@ Round scope: decode all four residuals in full from the target disassembly befor
 - `?SetUpperLeft@TMapDialog@@UAEXFFD@Z` — new probe: plain `RECT rect;` local instead of `VRect` (removes the derived-class address-of conversion chain from the argument tree) — inert, same `lea edx,[esp+0x10]` pick; reverted. Wall stands at seven recorded spellings; unchanged at 243/245, `built_stripped` 276 = `target_stripped` 276.
 
 Net: **47/51 held, zero exact-member regressions, SetUpperLeft/CountySeat byte-identical to canonical, object 8840/9064 → 8821/9064 (−19, the measured price of the two semantics fixes), data unchanged (106/106, 9 outside relocation masks).** Canonical evidence regenerated for tags `umdl-a2`/`umdl-b2` (a==b at member level over all 51 code + 12 data rows; objects differ only in the COFF timestamp, host.exe only in the PE timestamp); drift `umapdlog UMapDlog.obj OK` at start (tag umdl-d0) and twice at the end (tags umdl-d1/d2, none canonical). Input audit regenerated: same profile as round 5 — 0 byte arrays, 0 hex literals, 0 inline asm, 0 sequences/bytes found in the reference, the same 4 reconstructed constant tables, 6/6 strings in the reference. Scratch snapshots `snap-1-pre` … `snap-7-r7` under `/tmp/opencode/umdl/` cover every edit; all failed probes were reverted and drift-verified.
+
+## tcommand.h adoption
+
+- Replaced the local `TEvent` + empty `class TCommand : public TEvent {}` stand-ins in
+  `src/decls.h` with `#include "tcommand.h"` (canonical header md5 `70a6b98ba625ea89085ca06434ed8507`,
+  0x18 `TCommand`). Added local link stand-in `void TEvent::Process() {}` to `src/host.cpp`.
+  `src/UMapDlog.cpp` untouched.
+- No `_$E` rows in `members.json` (unchanged).
+- Before → after (build-a / build-b identical modulo timestamps): object **47/51** exact
+  outside relocations (8821/9064 B, 3 raw exact, 1704 reloc B), linked **3/51** exact
+  (51 B; 3/51 padded, 80 B), gaps **2/2** exact (32 B, 1 layout diff), data **12/12**
+  (9 exact outside relocs, 6 raw exact, 106/106 B, 1668 reloc B); 0 object-field diffs,
+  0 summary diffs, and 0 length changes against stored `umdl-a.json` (the 2 linked
+  non-exact rows with ±1–2 host-relocation byte coincidences are host-link address jitter).
+- Input audit unchanged vs round 6 (`source_files=4`, 0 binary inputs, 0 byte/hex/inline-asm,
+  0 reference sequences/bytes, same 4 reconstructed constant tables; single new string not
+  in reference is `#include "tcommand.h"` in `decls.h`). Drift check `hunt_drift.py` OK ×2.
+  Canonical evidence regenerated (`umdl-{a,b}.json`, `-public.json`, `reports-umdl-{a,b}/`,
+  `input_audit_umdl_{private,public}.json`).
