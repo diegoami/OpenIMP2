@@ -403,3 +403,16 @@ Method: object `.text` bytes for `?UpdateSlot@TTechScrollItemGroup@@QAEXABVTech@
 - Drift: start `OK` (`utvw-drift-r5-start`), after p1's revert `OK` (`utvw-drift-r5-afterp1`), end **`OK` twice** (`utvw-drift-r5-end1/-end2`; all throwaway tags, canonical tags never passed to the script).
 - Snapshots: `snap-1-baseline` (pre-round, md5-verified), `snap-2-p1` (before the p1 edit, md5-verified revert).
 - Scratch: `/tmp/opencode/utvw/` (`map_regions.py`, `decompose.py`, `score_uslot.py`, `regions.txt`, `full_disas.txt`); the `utvw-r5p1` scratch object was deleted after the verdict.
+## tcommand.h adoption
+
+- Added canonical `src/tcommand.h` (md5 `70a6b98ba625ea89085ca06434ed8507`, 0x18 `TCommand`) and
+  replaced the local `TEvent` + empty `class TCommand : public TEvent {}` stand-ins in
+  `src/decls.h` with `#include "tcommand.h"`. `src/UTechViews.cpp` and `src/host.cpp` untouched
+  (no field renames or link stubs needed).
+- **`_$E` remap:** none (`members.json` has 0 `_$E` rows; untouched).
+- Before → after (build-a / build-b identical modulo 1-byte COFF timestamp): object **63/66** exact outside relocations (**10432/11112** B, 13 raw exact, 2246 reloc B), linked **13/66** exact (**576** B; **13/66** padded, **672** B), gaps **10/10** exact (192 B, 3 layout diffs), data **16/19** exact outside relocs (9 raw exact, 240/240 B, 720 reloc B);
+  0 object-field diffs, 0 linked/data diffs, 0 summary diffs, and 0 length changes vs fresh pre-adoption baseline (109 `.text` sections, 14956 B identical).
+- Input audit regenerated (`source_files=4`, `source_lines=3843`, `binary_inputs=2`, 0 byte arrays, 0 hex literals, 0 inline asm, 0 reference sequences/bytes; `strings=15/16` in reference — only `#include "tcommand.h"` new; `empty_bodies` 284→285). Drift check `hunt_drift.py` OK ×2. Canonical evidence regenerated (`utvw-{a,b}.json`, `-public.json`, `reports-utvw-{a,b}/`, `input_audit_utvw_{private,public}.json`).
+- Canonical digests (`utvw-{a,b}-public.json`): `identity.module` `6b14b747491e98e7f9b4e1a7cd9997e2746bade44f3897e2078de01940783766` (unchanged);
+  `build-a` object `dd37e57017709519ff65055de6c2a8c4581fd2c3e0b0e94ebf68ce07bc7abc82`, exe `31da30f621e91fa8642459535243da1d094c3c7d04f38794787a5d4d6054d42a`;
+  `build-b` object `ad80344abb628e56f7e42faa195939a08d0494ef74d162027346c1a6feb75c29`, exe `b5d942599f831787381fd3f2eb471fe181e5c2a2e6faf8e5df3f13a8af3ec392`.

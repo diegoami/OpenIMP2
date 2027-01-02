@@ -319,3 +319,16 @@ conceivable future work is host-address matching (making the test host reproduce
 target's address map so linked raw-exact rises above 1/16) — a host-engineering decision
 at owner level, not a decode lane, and not needed for the ledger. Evidence NOT
 regenerated (no accepted changes; stored evidence current per post-F8 audit).
+## tcommand.h adoption
+
+- Added canonical `src/tcommand.h` (md5 `70a6b98ba625ea89085ca06434ed8507`, 0x18 `TCommand`) and
+  replaced the local `TEvent` + empty `class TCommand : public TEvent {}` stand-ins in
+  `src/decls.h` with `#include "tcommand.h"`. `src/UTurnSummary.cpp` and `src/host.cpp` untouched
+  (no field renames or link stubs needed).
+- **`_$E` remap:** none (`members.json` has 0 `_$E` rows; untouched).
+- Before → after (build-a / build-b identical modulo 1-byte COFF timestamp): object **16/16** exact outside relocations (**3069/3069** B, 1 raw exact, 492 reloc B), linked **1/16** exact (**106** B; **1/16** padded, **112** B), gaps **1/1** exact (32 B, 0 layout diffs), data **6/6** exact outside relocs (3 raw exact, 92/92 B, 36 reloc B);
+  0 object-field diffs, 0 linked/data diffs, 0 summary diffs, and 0 length changes vs fresh pre-adoption baseline (56 `.text` sections, 4712 B identical).
+- Input audit regenerated (`source_files=4`, `source_lines=2653`, `binary_inputs=0`, 0 byte arrays, 0 hex literals, 0 inline asm, 0 reference sequences/bytes; `strings=7/8` in reference — only `#include "tcommand.h"` new; `empty_bodies` 218→219). Drift check `hunt_drift.py` OK ×2. Canonical evidence regenerated (`uturnsummary-{a,b}.json`, `-public.json`, `reports-uturnsummary-{a,b}/`, `input_audit_uturnsummary_{private,public}.json`).
+- Canonical digests (`uturnsummary-{a,b}-public.json`): `identity.module` `4e8a0b9e862a8c8283918382fb116c3b8715969c1bac36e2bf990459896ba7d3` (unchanged);
+  `build-a` object `645121b85aba12c141335f0d0071aaae4119f3ef8ad82d5ed4ca884386647bfa`, exe `b48569e78f855f25d30a749833cbb8d8ff640d4fd7d09f16dfaa4461c2f085c8`;
+  `build-b` object `1834cb3c6fa5c48b5403ac5c41ef2063e348b315ea3dac3d4fa8cc5d8b862032`, exe `4b22ad8b7e4054b1f09a324c554042f3dbcccf4600b53935e32c71c34503e026`.

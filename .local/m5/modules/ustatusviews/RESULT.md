@@ -690,3 +690,16 @@ rows are represented with their target layouts and values; the vtable is
 relocation-only in the linked report. In the host-linked module evidence 1/15 rows
 (`SortByBarLength`) are raw exact because all other linked rows contain host-address
 relocations, as in the project precedents.
+## tcommand.h adoption
+
+- Added canonical `src/tcommand.h` (md5 `70a6b98ba625ea89085ca06434ed8507`, 0x18 `TCommand`) and
+  replaced the local `TEvent` + empty `class TCommand : public TEvent {}` stand-ins in
+  `src/decls.h` with `#include "tcommand.h"`. `src/UStatusViews.cpp` and `src/host.cpp` untouched
+  (no field renames or link stubs needed).
+- **`_$E` remap:** none (`members.json` has 0 `_$E` rows; untouched).
+- Before → after (build-a / build-b identical modulo 1-byte COFF timestamp): object **12/15** exact outside relocations (**1622/2301** B, 1 raw exact, 440 reloc B), linked **1/15** exact (**139** B; **1/15** padded, **144** B), gaps **1/1** exact (48 B, 0 layout diffs), data **7/8** exact outside relocs (6 raw exact, 37/37 B, 484 reloc B);
+  0 object-field diffs, 0 linked/data diffs, 0 summary diffs, and 0 length changes vs fresh pre-adoption baseline (21 `.text` sections, 2942 B identical).
+- Input audit regenerated (`source_files=4`, `source_lines=1791`, `binary_inputs=2`, 0 byte arrays, 0 hex literals, 0 inline asm, 0 reference sequences/bytes; `strings=7/8` in reference — only `#include "tcommand.h"` new; `empty_bodies` 142→143). Drift check `hunt_drift.py` OK ×2. Canonical evidence regenerated (`ustatusviews-{a,b}.json`, `-public.json`, `reports-ustatusviews-{a,b}/`, `input_audit_ustatusviews_{private,public}.json`).
+- Canonical digests (`ustatusviews-{a,b}-public.json`): `identity.module` `51d677a0dea56c05c56a75c6782f262d30eb17730beda0c5deb181122468e226` (unchanged);
+  `build-a` object `51bf74c87defc20720d335b25bc289eafb9cc86e8543db4906527d7cfb7ab3c8`, exe `ce6b71ee8ff528da29a44cc7ec7fe859bbfee75a4dc2678a6e7969cd764ae0e9`;
+  `build-b` object `4058cb0e691e0357bd12f004ac947f5b653db4f14c142af267c6f8c597d280e8`, exe `93e4f724752ebcaf7f3b1536e59a7caf2f14c92cc7df9142990a1074acbbbdb0`.

@@ -602,3 +602,16 @@ New facts established this round (correcting/extending the record):
 1. Both residuals are now proven at the strongest available level: **semantics CLEARED, every structural source shape refuted from the target's bytes (dtor order + EH state map + dead-store liveness), and the banked mechanisms measured dead**. `DoIdle` is one callee-saved tie-break plus three cascades; `Draw` is one dead store's scheduling position. What remains unexplored is only scheduler-state perturbation (file-scope declaration population à la uscrollview's 79-names experiment — never tried in this module, and known to be file-wide-risky) — a dedicated owner decision, not a lane default.
 2. Both members are **length-exact** (445=445, 299=299 by `built_stripped` vs `target_stripped`); the window numbers are the only gap. `0x7198f4` = the CRgn vptr (correct the old "local D .rdata global" reading wherever it is quoted).
 3. If the module is ever revisited for the two members, spend the round only on a file-scope population-tuned sweep with owner approval — everything inside the two function bodies has been measured.
+## tcommand.h adoption
+
+- Added canonical `src/tcommand.h` (md5 `70a6b98ba625ea89085ca06434ed8507`, 0x18 `TCommand`) and
+  replaced the local `TEvent` + empty `class TCommand : public TEvent {}` stand-ins in
+  `src/decls.h` with `#include "tcommand.h"`. `src/UTextClasses.cpp` and `src/host.cpp` untouched
+  (no field renames or link stubs needed).
+- **`_$E` remap:** all 10 `_$E` rows shifted +1 in `members.json` (`_$E156→157`, `_$E159→160`, `_$E162→163`, `_$E165→166`, `_$E168→169`, `_$E171→172`, `_$E174→175`, `_$E177→178`, `_$E180→181`, `_$E183→184`).
+- Before → after (build-a / build-b identical modulo 1-byte COFF timestamp): object **78/80** exact outside relocations (**4569/4618** B, 3 raw exact, 1288 reloc B), linked **3/80** exact (**191** B; **3/80** padded, **224** B), gaps **3/3** exact (80 B, 0 layout diffs), data **20/28** exact outside relocs (10 raw exact, 277/277 B, 4032 reloc B);
+  0 object-field diffs, 0 summary diffs, 0 exact-linked or unmasked-data regressions, and 0 length changes vs fresh pre-adoption baseline (121 `.text` sections, 7486 B identical; host-link address shift moved ±3 B pointer-byte coincidence on open non-exact linked row `?DoIdle@TInfoBarText@@UAEDW4IdlePhase@@@Z`).
+- Input audit regenerated (`source_files=4`, `source_lines=2683`, `binary_inputs=2`, 0 byte arrays, 0 hex literals, 0 inline asm, 0 reference sequences/bytes; `strings=10/11` in reference — only `#include "tcommand.h"` new; `empty_bodies` 201→202). Drift check `hunt_drift.py` OK ×2. Canonical evidence regenerated (`utxc-{a,b}.json`, `-public.json`, `reports-utxc-{a,b}/`, `input_audit_utxc_{private,public}.json`).
+- Canonical digests (`utxc-{a,b}-public.json`): `identity.module` `9f16c0ab27c993cf397968781fdecda3a2e9aed0791c6a5f61d10d1b91e5806a` (unchanged);
+  `build-a` object `05c219517cdc25c3f56be7fd43632aefce55a8f83f4b259934272f58b038cb12`, exe `f82b98dcb96c2e8f70e7159f7849ce565e53b06e036b5ab3371895fe5b304f14`;
+  `build-b` object `6882c4d1c77e86a00b3becc4e3edce730a7146e7698fc4972306777a4c338af0`, exe `399007aadc9979ed0705a3ec4a95b78a63543b257eb9e2fb50d1325465914789`.

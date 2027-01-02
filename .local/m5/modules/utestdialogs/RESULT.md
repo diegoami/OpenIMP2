@@ -217,3 +217,16 @@ Expected status: **complete** — all 43 code members exact outside relocation s
 
 None known for the module scope: 43/43 code members exact outside relocations in the object (0 missing), 25/25 data rows represented with layouts/values matching outside relocation masks (286/286 unmasked bytes equal), and both builds identical apart from timestamps. The only non-exact linked code bytes are the expected host-link address/call relocations; the single linked gap after the last function matches exactly (16 B).
 
+## tcommand.h adoption
+
+- Added canonical `src/tcommand.h` (md5 `70a6b98ba625ea89085ca06434ed8507`, 0x18 `TCommand`) and
+  replaced the local `TEvent` + empty `class TCommand : public TEvent {}` stand-ins in
+  `src/decls.h` with `#include "tcommand.h"`. `src/UTestDialogs.cpp` and `src/host.cpp` untouched
+  (no field renames or link stubs needed).
+- **`_$E` remap:** none (`members.json` has 0 `_$E` rows; untouched).
+- Before → after (build-a / build-b identical modulo 1-byte COFF timestamp): object **43/43** exact outside relocations (**4141/4141** B, 1 raw exact, 1468 reloc B), linked **1/43** exact (**1** B; **1/43** padded, **16** B), gaps **1/1** exact (16 B, 0 layout diffs), data **17/25** exact outside relocs (9 raw exact, 286/286 B, 3524 reloc B);
+  0 object-field diffs, 0 linked/data diffs, 0 summary diffs, and 0 length changes vs fresh pre-adoption baseline (63 `.text` sections, 6400 B identical).
+- Input audit regenerated (`source_files=4`, `source_lines=2905`, `binary_inputs=0`, 0 byte arrays, 0 hex literals, 0 inline asm, 0 reference sequences/bytes; `strings=53/54` in reference — only `#include "tcommand.h"` new; `empty_bodies` 251→252). Drift check `hunt_drift.py` OK ×2. Canonical evidence regenerated (`utdl-{a,b}.json`, `-public.json`, `reports-utdl-{a,b}/`, `input_audit_utdl_{private,public}.json`).
+- Canonical digests (`utdl-{a,b}-public.json`): `identity.module` `286f18916da321512c1713e719e43ba737481e639858e95436cda0e691839c11` (unchanged);
+  `build-a` object `28bca9c8d629d60ea2337cbbb254491bb4dcca861749392f5aefb66a49739f43`, exe `99448c3e2e2417075814b5fe2c4fcde9a3463095cd68525b7cfd652739bb6a72`;
+  `build-b` object `4d5bd8b614eecc36992795b84dc6b6f6253c10ae8aa3486386fb12489cec7674`, exe `a4e37d8ebf8e59f4e53ead0dfc143fd909723a650ac2c2c6d3c0388becf1ba6c`.

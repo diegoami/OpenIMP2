@@ -536,3 +536,16 @@ regenerated: object **15,728/19,583** unmasked bytes equal, **74/77** exact outs
 relocations, **7** raw exact, data **63/65** exact outside relocations, **60** raw exact,
 **1502/1502** unmasked bytes. Audit: 3 sources, 4,344 lines, zero byte arrays, hex string
 literals, inline assembly or copied reference sequences. Final drift check: **`OK`**.
+## tcommand.h adoption
+
+- Added canonical `src/tcommand.h` (md5 `70a6b98ba625ea89085ca06434ed8507`, 0x18 `TCommand`) and
+  replaced the local `TEvent` + empty `class TCommand : public TEvent {}` stand-ins in
+  `src/decls.h` with `#include "tcommand.h"`. `src/UViewMgr.cpp` and `src/host.cpp` untouched
+  (no field renames or link stubs needed).
+- **`_$E` remap:** all 13 `_$E` rows shifted +1 in `members.json` (`_$E151→152`, `_$E154→155`, `_$E157→158`, `_$E160→161`, `_$E163→164`, `_$E166→167`, `_$E168→169`, `_$E169→170`, `_$E172→173`, `_$E175→176`, `_$E178→179`, `_$E181→182`, `_$E184→185`). (two-pass byte-exact COFF matcher verified every shifted slot against pre-adoption `build-a` so `_$E168→_$E169` (6,496 B static initializer) and `_$E169→_$E170` (16 B thunk) never collided).
+- Before → after (build-a / build-b identical modulo 1-byte COFF timestamp): object **74/77** exact outside relocations (**15728/19583** B, 7 raw exact, 6858 reloc B), linked **8/77** exact (**50** B; **8/77** padded, **128** B), gaps **6/6** exact (96 B, 2 layout diffs), data **63/65** exact outside relocs (60 raw exact, 1502/1502 B, 692 reloc B);
+  0 object-field diffs, 0 linked/data diffs, 0 summary diffs, and 0 length changes vs fresh pre-adoption baseline (106 `.text` sections, 30907 B identical; fresh baseline also picked up current `tools/module_evidence.py` relocation-count updates on 4 open/exact-reloc rows with 0 byte deltas).
+- Input audit regenerated (`source_files=4`, `source_lines=4420`, `binary_inputs=2`, 0 byte arrays, 0 hex literals, 3 number arrays, 0 inline asm, 0 reference sequences/bytes; `strings=56/57` in reference — only `#include "tcommand.h"` new; `empty_bodies` 245→246). Drift check `hunt_drift.py` OK ×2. Canonical evidence regenerated (`uvmg-{a,b}.json`, `-public.json`, `reports-uvmg-{a,b}/`, `input_audit_uvmg_{private,public}.json`).
+- Canonical digests (`uvmg-{a,b}-public.json`): `identity.module` `65ec5591ac4d6e9319db5eb2e5408e95162f092607ee2cc34b7445c8f7d1e1b4` (unchanged);
+  `build-a` object `1e63a82842fe21e743b3ccc774ec366821f021fb4b2d2380b302fe645d1b351b`, exe `66034900ff4512ee64642b6065436d80f76ff1961fddab6811064105e2593332`;
+  `build-b` object `e4423217db44b0fabf9855abb027c274054277f90debcabf1578170131fab45a`, exe `7abb1878bf1f62c1e310d1052cc6f1e46e185bc0ef686bcf65ecef8471c8cf3b`.

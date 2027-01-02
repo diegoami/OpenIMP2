@@ -1475,3 +1475,19 @@ ternary select-vs-per-arm scheduling + slot-order swap, DidCountrySellTo's guard
 deficit: NextTradeDeal/NextRichesTradeDeal (rotation-walled, 0), DidCountrySellTo (6,
 walled), ITradeMgr (4, rotation residual), StartRichesDeals (2, walled r13),
 CalculateDealOrder (1, walled r4/r8).
+## tcommand.h adoption
+
+- Added canonical `src/tcommand.h` (md5 `70a6b98ba625ea89085ca06434ed8507`, 0x18 `TCommand`) and
+  replaced the local `TEvent` + `TCommand` block in `src/decls.h` with `#include "tcommand.h"`
+  (keeping `class TCommandHandler` after the include, matching `udiplomacymgr`). Added the single
+  identity cast `context_ = (TEventHandler *)handler;` in `src/host.cpp` (`TCommand::ICommand`,
+  host-link only, same colink4/exp4 precedent). `src/UTradeMgr.cpp` untouched (exact `TNextTradeCommand`
+  members `??1TNextTradeCommand`, `?CreateObject@TNextTradeCommand`, `?INextTradeCommand`,
+  `??0TNextTradeCommand`, and `?GetRuntimeClass@TNextTradeCommand` preserved byte-for-byte).
+- **`_$E` remap:** none (`members.json` has 0 `_$E` rows; untouched).
+- Before → after (build-a / build-b identical modulo 1-byte COFF timestamp): object **47/63** exact outside relocations (**5043/8659** B, 22 raw exact, 870 reloc B), linked **22/63** exact (**1052** B; **22/63** padded, **1248** B), gaps **19/19** exact (400 B, 3 layout diffs), data **6/9** exact outside relocs (3 raw exact, 74/74 B, 308 reloc B);
+  0 object-field diffs, 0 linked/data diffs, 0 summary diffs, and 0 length changes vs fresh pre-adoption baseline (73 `.text` sections, 9990 B identical).
+- Input audit regenerated (`source_files=4`, `source_lines=1822`, `binary_inputs=2`, 0 byte arrays, 0 hex literals, 2 number arrays, 0 inline asm, 0 reference sequences/bytes; `strings=2/3` in reference — only `#include "tcommand.h"` new; `empty_bodies` 167 unchanged). Drift check `hunt_drift.py` OK ×2. Canonical evidence regenerated (`utrd-{a,b}.json`, `-public.json`, `reports-utrd-{a,b}/`, `input_audit_utrd_{private,public}.json`).
+- Canonical digests (`utrd-{a,b}-public.json`): `identity.module` `ecd55afeb04671644496f59aa32901db1b2758d5248c127f57b0257184836cbd` (unchanged);
+  `build-a` object `484e959271a484b5029da24ce473aa8fe1b48a92801d96ae76938c951f47d0e7`, exe `e73954df83a4d69d2f0e5541253c7b35666c5a90623077ff3f05e840fe4e05b3`;
+  `build-b` object `4f4baf61f5f0a3b9d7a8ccea1e6e8579d87ab89060429a07b3136c8ba76dff0a`, exe `c9d4220a656b4e9c8b892e2b833e8872788fd60e4c0e3e4aa8b94c12ac7626ea`.

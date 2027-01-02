@@ -178,3 +178,25 @@ Round-2's finding restated with this round's reading of the bytes: the target op
 - Drift checks: start **OK**; after each revert (x1, x2, x3) **OK**; end **OK, OK** (two consecutive).
 - Evidence: not regenerated — no accepted change (canonical evidence remains Round 2's, still valid).
 - Semantics audit: x1/x2/x3 were semantically identical transformations (helper spelling over the same list; mirror quads = the RemoveAt/FreeNode operations verbatim, `RemoveAll` on the real global; shared `local` with dominant copies). Verdicts **CLEARED** for the purpose measured; nothing shipped, so no audit flag enters the record.
+## tcommand.h adoption
+
+- Added canonical `src/tcommand.h` (md5 `70a6b98ba625ea89085ca06434ed8507`, 0x18 `TCommand`), the
+  fourth and final target-proven consumer originally re-based in colink4.
+- Replaced the local `TEvent` + empty `class TCommand : public TEvent {}` stand-ins in
+  `src/decls.h` with `#include "tcommand.h"`; re-spelled the single `TEvent` field reference in
+  `src/mcappui.cpp` (`TEventHandler::PostAnEvent`, line 242: `event->handler_->HandleEvent(event->code_, event->sender_, event);`
+  → `event->context_->HandleEvent(event->eventNumber_, event->source_, event);`); added link stub
+  `void TEvent::Process() {}` to `src/host.cpp` (required by `??_7TEvent@@6B@` slot 10).
+  `src/header.cpp` untouched (`header.obj` A==B modulo 1-byte COFF timestamp).
+- Staging hygiene: verified no concurrent Wine/cl.exe processes before running; `compile.sh`/`build.sh`
+  copied only `mcappui`'s 5 source files (`mcappui.cpp`, `header.cpp`, `host.cpp`, `decls.h`,
+  `tcommand.h`) into `D:\Epsilon\`, leaving `CDib.*`, `MainFrm.*`, `mcwindow.cpp`, and
+  `McAppStream.*` completely untouched (verified by timestamp & md5).
+- **`_$E` remap:** all 11 `_$E` rows shifted +1 in `members.json` (`_$E140→141`, `_$E142→143`, `_$E145→146`, `_$E147→148`, `_$E150→151`, `_$E153→154`, `_$E156→157`, `_$E159→160`, `_$E162→163`, `_$E165→166`, `_$E168→169`).
+- Before → after (build-a / build-b identical modulo 1-byte COFF timestamp on both `McAppUI.obj`
+  and `header.obj`): object **309/333** exact outside relocations (**19597/22563** B, 97 raw exact, 4365 reloc B), linked **97/333** exact (**3009** B; **97/333** padded, **3792** B), gaps **83/83** exact (1504 B, 13 layout diffs), data **37/59** exact outside relocs (20 raw exact, 428/428 B, 7148 reloc B);
+  0 object-field diffs, 0 summary diffs, 0 exact-linked or unmasked-data regressions, and 0 length changes across all 392 rows (412 `.text` sections, 32104 B identical; host-link address jitter moved ±1 B pointer-byte coincidences on 8 non-exact linked rows and added +1 masked pointer byte on `??_7TEvent@@6B@` for virtual `Process()`).
+- Input audit regenerated (`source_files=5`, `source_lines=3788`, `binary_inputs=2`, 0 byte arrays, 0 hex literals, 0 number arrays, 0 inline asm, 0 reference sequences/bytes; `strings=5/6` in reference — only `#include "tcommand.h"` new; `empty_bodies` 106→108). Drift check `hunt_drift.py` OK ×2. Canonical evidence regenerated (`mcappui-{a,b}.json`, `-public.json`, `reports-mcappui-{a,b}/`, `input_audit_mcappui_{private,public}.json`).
+- Canonical digests (`mcappui-{a,b}-public.json`): `identity.module` `0779960b0d1564876cbc0270551c77fb94c48d4afafae01160661de8fa5dac0d` (unchanged);
+  `build-a` object `9bdb736a9709910e00560bdca078b2a6b885bcc0f848c0f1c06854f0119c4077`, exe `cb62776b245d8613ff9ec6b42cd46d5f81d6b572aef3d7de25741b33c5c86558`;
+  `build-b` object `93f4954aebd88f9ef56cc1d5c2ed9842e1c016954e56ca0558db0c6d67b37c70`, exe `b88480877465f5357bf465a2204706481acc106581ab9f3b7b3de351bc5fb8ad`.
