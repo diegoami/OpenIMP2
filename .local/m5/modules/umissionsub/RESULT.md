@@ -519,3 +519,209 @@ map's `UAEDX` spellings belong to the earlier build's sources, which differ).
   different call-site semantics, the bytes still win for THIS member.
 - The TNavy/TCSZ spans keep their documented content-drift rule (per-function
   re-pin by vtable slot + ghidra size, never the raw delta).
+
+## Round 4 (2027-01-02): small/medium AI & serialization sweep — 29 members closed
+
+**Result: 136/136 listed code members byte-exact outside relocations (3515/3515
+unmasked code bytes, was 107/2410 — +29 members / +1105 unmasked bytes), all 136
+with `built_stripped == target_stripped` (§5 length rule), 35/35 data rows still
+clean (613/613), all 7 TU-owned vtables verified slot-for-slot against the pinned
+image (0 decoded-slot mismatches), canonical builds `umss-a`/`umss-b`, A==B per
+member over all 171 rows (0 mismatches).**
+
+### Housekeeping & staging note
+
+- Verified pinned target `/mnt/c/Program Files (x86)/GOG Galaxy/Games/Imperialism II/Imperialism II.exe`
+  sha256 `63346490c488d2a4ef528e3c0884d823e60ac59f602fa82657b39aa040253279`.
+- Start housekeeping: verified live Round-3 `src/` compiled cleanly (`umss-r4-verify`,
+  74,329 B, matching canonical `umss-a` md5 `b56cccec4b13abab82fafb1a252105f2`),
+  synced `.local/m5/modules/umissionsub/build-{a,b}/` from canonical `umss-{a,b}`,
+  and verified start drift check `umss-drift-r4-start` → `OK`.
+- Staging safety: mid-round a concurrent lane (`UCountryAuto`) wrote `UCountryAuto.cpp`
+  and its own `decls.h` into `/mnt/c/Temp/openimp2/src-d/Epsilon/Cross/`. From probe
+  `p22` onward (including canonical `umss-a`/`umss-b`), this lane staged exclusively
+  into `/mnt/c/Temp/openimp2/src-d/umissionsub_r4/` (`/I'D:\umissionsub_r4'`), so
+  `D:\umissionsub_r4\UMissionSubs.cpp` never collided with other lanes' `decls.h` while
+  preserving the exact `??_C@_0CC@NOBD@D?3?2Epsilon?2Cross?2UMissionSubs?4cp@`
+  literal (verified by `input_audit.py`: 1/1 string literal in reference).
+- Round-3 note corrections pinned from disassembly:
+  - `ProjectSatisfaction@TBeachheadMission` starts at **0x57C260** (146 B, vtable
+    slot 30; 0x57C230 is `int3` padding).
+  - **Overload pair vtable order in VC5:** `ValueOf` slots 41/42 and `FitnessOf`
+    slots 43/44 are reversed by MSVC when declared in pairs (`ValueOf(TShip)` →
+    slot 41, `ValueOf(TMilitaryUnit)` → slot 42; `FitnessOf(TShip, float*)` →
+    slot 43, `FitnessOf(TMilitaryUnit, float*)` → slot 44). Thus `0x583F70` (35 B,
+    slot 42) is `ValueOf(const TShip *)` and `0x583ED0` (121 B, slot 41) is
+    `ValueOf(const TMilitaryUnit *)`; `0x57B810` (119 B, slot 44) is
+    `FitnessOf(const TMilitaryUnit *, float *)`.
+  - `?NextZone@@YAXAAPAVTZone@@@Z` (0x57DC20, 24 B) does NOT call vtable slot 7 —
+    it directly advances the circular sea-zone linked list at `[zone + 0x1c]`,
+    wrapping to global `gZoneHead` (`0x75CCB8`) on null. Closed this round.
+
+### The 29 new members (all verdicts CLEARED — decoded in full from pinned bytes)
+
+| member | target | B | eq/cmp (rel) | stripped len | body pinned by disassembly (semantic audit) | verdict |
+|---|---|---|---|---|---|---|
+| `?Hold@TInvadeMission@@UAEXD@Z` | 0x583FB0 | 22 | 22/22 (0) | 21/21 | `field10_ = hold; ((TMission*)field34_)->Hold(hold);` | CLEARED |
+| `?ValueOf@TInvadeMission@@UBEMPBVTShip@@@Z` | 0x583F70 | 35 | 31/31 (1) | 34/34 | if `field10_ != 0` return `0.0f`; else tail-call `field34_->ValueOf(ship)` (slot 42 = +0xa8) | CLEARED |
+| `?ValueOf@TInvadeMission@@UBEMPBVTMilitaryUnit@@@Z` | 0x583ED0 | 121 | 109/109 (3) | 121/121 | `val = field10_ ? 0.0f : (unit->field40_ == this ? GetWeightedSatisfaction() - ComputeUnitWeight(unit) : ComputeUnitValue(unit) - GetWeightedSatisfaction())`; if `!IsArmyMission()` `val = (float)(val * 0.1)` | CLEARED |
+| `?WriteTo@TInvadeMission@@UAEXPAVTStream@@@Z` | 0x5839B0 | 54 | 50/50 (1) | 53/53 | direct non-virtual `TArmyMission::WriteTo(stream)` (must call grandparent so VC5 does not inline `TAttack::WriteTo`); `stream->Write(&field30_, 2)`; `stream->Write(&field32_, 2)`; `field34_->WriteTo(stream)` | CLEARED |
+| `?Initialize@TInvadeMission@@UAEXXZ` | 0x583700 | 55 | 43/43 (3) | 55/55 | `field34_->IMission(field4_)` (0x574930); `field11_ = 1`; if `field30_ != -1` `field6_ = gMapMgr->GetProvinceContinent((int)field30_)` (0x5521C0, `movsx ecx, ax` pins `int` param); `field11_ = 3` | CLEARED |
+| `?CalculateNeeds@TInvadeMission@@UAEXXZ` | 0x583770 | 18 | 14/14 (1) | 18/18 | `TAttackProvinceMission::CalculateNeeds(); ((TMission*)field34_)->CalculateNeeds();` | CLEARED |
+| `?Plan@TInvadeMission@@UAEXXZ` | 0x583C60 | 34 | 34/34 (0) | 34/34 | `((TMission*)field34_)->Plan(); CalculatePriority(); CalculateImportance(); CalculateNeeds();` | CLEARED |
+| `?Matches@TInvadeMission@@UBEDW4eMissionType@@JPAVTZone@@@Z` | 0x583FE0 | 61 | 61/61 (0) | 60/60 | `(type == 2 && a == field30_ && field34_ != 0 && field34_->Matches(2, a, zone)) ? 1 : 0` | CLEARED |
+| `?PickAmassingProvince@TInvadeMission@@UAEDXZ` | 0x584110 | 52 | 44/44 (2) | 52/52 | `field18_ = -1`; if `TAttackProvinceMission::PickAmassingProvince()` (0x5807A0) return `field18_ = -1, 0`; else `field18_ = gNations[field4_]->GetCapitalProvince()` (slot 15 = +0x3c), return 1 | CLEARED |
+| `?Reassess@TInvadeMission@@UAEPAVTMission@@XZ` | 0x584160 | 11 | 7/7 (1) | 11/11 | `field18_ = -1; return ReassessBase();` (tail-jmp to non-virtual `TAttackProvinceMission::ReassessBase` @ 0x580CC0) | CLEARED |
+| `?Initialize@TBlockadePortMission@@UAEXXZ` | 0x57CAD0 | 21 | 17/17 (1) | 21/21 | `fieldC_ = CalcZoneImportance(field18_); field11_ = 0;` (`CalcZoneImportance` @ 0x576E40 is a `thiscall` on `TMission` taking `TZone*` on stack) | CLEARED |
+| `?ReadFrom@TBlockadePortMission@@UAEXPAVTStream@@@Z` | 0x57CA90 | 38 | 30/30 (2) | 37/37 | `TControlSeaZoneMission::ReadFrom(stream); field40_ = GetZoneById(stream->ReadShort());` | CLEARED |
+| `?WriteTo@TBlockadePortMission@@UAEXPAVTStream@@@Z` | 0x57CA50 | 40 | 32/32 (2) | 39/39 | `TControlSeaZoneMission::WriteTo(stream); stream->WriteShort(field40_->GetIndex());` (`GetIndex` @ 0x5ABF10 is a `thiscall` on `TZone` taking no stack args; vptr loaded into `ebx` before call) | CLEARED |
+| `?Matches@TBlockadePortMission@@UBEDW4eMissionType@@JPAVTZone@@@Z` | 0x57D880 | 29 | 29/29 (0) | 29/29 | `(type == 4 && zone == field18_) ? 1 : 0` | CLEARED |
+| `?Matches@TEscortMission@@UBEDW4eMissionType@@JPAVTZone@@@Z` | 0x57B8B0 | 37 | 37/37 (0) | 36/36 | `(type == 0 \|\| type == 3) && zone == field18_` | CLEARED |
+| `?GiveOrders@TEscortMission@@UAEXXZ` | 0x57B8F0 | 40 | 36/36 (1) | 40/40 | if `field28_ != 0`: clear `*(char*)(field28_+0xc) = 0` and call `ship->SetFlag(0)` on `*(TShip**)(field28_+4)` (0x577300); then `v60(field18_)` (slot 60 = +0xf0) | CLEARED |
+| `?CalculateImportance@TEscortMission@@UAEXXZ` | 0x57B6E0 | 45 | 41/41 (1) | 45/45 | `gp = gGreatPowers[field4_]; gp->v65(); gp->v154(); fieldC_ = 100.0f;` (slots 65/+0x104 and 154/+0x268, both 0-arg) | CLEARED |
+| `?Matches@TScatteredShipsMission@@UBEDW4eMissionType@@JPAVTZone@@@Z` | 0x57DB50 | 35 | 35/35 (0) | 34/34 | `type == 5 && zone == 0 && a == -1` | CLEARED |
+| `?DontEquipDueToPeace@TScatteredShipsMission@@UAEDXZ` | 0x57DB90 | 111 | 87/87 (6) | 111/111 | if `!gGreatPowers[field4_]` return 0; for `i = 0..5`: if `i != field4_ && gSimMgr->IsActive(i) && (gDiplomacyMgr->AtWar(i, field4_) \|\| gGreatPowers[field4_]->v150Check(i))` return 0; return 1 | CLEARED |
+| `?CalculateNeeds@TScatteredShipsMission@@UAEXXZ` | 0x57DAB0 | 114 | 82/82 (8) | 114/114 | `float scale = (float)(gGreatPowers[field4_]->fieldDFC_ - -1.0);` (double `-1.0` @ 0x705368); if `!gDiplomacyMgr->HasAnyWar(field4_)` (0x5233A0) `fieldC_ *= 0.01f`; loop `k=0..3`: `field30_[k] = (float)((float)kNavyMissionNeeds[0][k] * scale * 0.01)` (double `0.01` @ 0x705380; dual-pointer strength reduction over `kNavyMissionNeeds[0]` to `+8`) | CLEARED |
+| `?NextZone@@YAXAAPAVTZone@@@Z` | 0x57DC20 | 24 | 20/20 (1) | 24/24 | `zone = zone->field1C_next_; if (!zone) zone = gZoneHead;` | CLEARED |
+| `?Matches@TExploreMission@@UBEDW4eMissionType@@JPAVTZone@@@Z` | 0x57E140 | 35 | 35/35 (0) | 34/34 | `type == 6 && zone == 0 && a == 4` | CLEARED |
+| `?Matches@TBeachheadMission@@UBEDW4eMissionType@@JPAVTZone@@@Z` | 0x57BF70 | 51 | 51/51 (0) | 50/50 | `type == 2 && a != -1 && a == ((TAttackProvinceMission*)field40_)->field30_ && zone == field18_` | CLEARED |
+| `?WriteTo@TAttackProvinceMission@@UAEXPAVTStream@@@Z` | 0x580360 | 45 | 41/41 (1) | 44/44 | `TArmyMission::WriteTo(stream); stream->Write(&field30_, 2); stream->Write(&field32_, 2);` | CLEARED |
+| `?Initialize@TAttackProvinceMission@@UAEXXZ` | 0x581740 | 38 | 30/30 (2) | 38/38 | `field11_ = 1; if (field30_ != -1) field6_ = gMapMgr->GetProvinceContinent(field30_);` | CLEARED |
+| `?Matches@TAttackProvinceMission@@UBEDW4eMissionType@@JPAVTZone@@@Z` | 0x581780 | 34 | 34/34 (0) | 34/34 | `((type == 0 \|\| type == 1) && a == field30_) ? 1 : 0` | CLEARED |
+| `?Initialize@TDefendProvinceMission@@UAEXXZ` | 0x582EE0 | 5 | 5/5 (0) | 5/5 | `field11_ = 0;` | CLEARED |
+| `?Matches@TDefendProvinceMission@@UBEDW4eMissionType@@JPAVTZone@@@Z` | 0x582F00 | 28 | 28/28 (0) | 28/28 | `(type == 3 && a == field18_) ? 1 : 0` | CLEARED |
+| `?OwnsPortInZone@TMission@@SADHH@Z` | 0x5849A0 | 24 | 20/20 (1) | 24/24 | `return (char)(fGPHasPortInSeaZone[zone] & (1 << gp));` (uses `extern unsigned char fGPHasPortInSeaZone[]`, matching the unscaled `[eax + 0x75c7e0]` load) | CLEARED |
+
+Note on `TNavyMission::field30_`: retyped from `int[4]` to `float[4]` (its true type,
+matching `TArmyMission::pad20_[4]` and `TScattered/TExplore` needs); all Round-1/2/3
+ctors and `CreateObject`s remain 100 % byte-exact (`TExploreMission::CalculateNeeds`
+needed no change since `float *needs = field30_` matches the cast spelling).
+
+### Mechanisms banked this round
+
+1. **VC5 virtual overload-pair reversal (vtable order).** In MSVC 5.0, declaring
+   two virtual overloads of the same name (`ValueOf`, `FitnessOf`, `AcceptReenforcement`,
+   `RejectConstituent`) emits them into the vtable in **reverse** declaration order
+   (slots 41/42 and 43/44). Verified slot-for-slot across all 7 TU-owned vtables
+   (`host.exe` vs pinned target): 0 decoded-slot mismatches.
+2. **Double literal subtraction keeps `fsub qword` instead of `fadd ds:0x705xxx`.**
+   In `TScatteredShipsMission::CalculateNeeds`, `fieldDFC_ - 1.0` folds to an
+   `fadd [0x705368]` (`-1.0f` pool entry); spelling `fieldDFC_ - -1.0` (subtracting
+   negative double `-1.0`) reproduces the target's exact `fsub qword ptr [0x705368]`.
+3. **Unscaled extern array vs scaled 2D extern array.** Declaring `extern unsigned char fGPHasPortInSeaZone[];`
+   produces `mov al, [eax + reloc]`, matching `0x5849AD` (`OwnsPortInZone`), whereas
+   `extern unsigned char fGPHasPortInSeaZone[6][1]` scales `eax` by 6.
+4. **Reference-alias trick for x87 `fld`/`fstp` float copy.** In
+   `TBeachheadMission::CalculateImportance`, `TInvadeMission *army = field40_;
+   float &imp = fieldC_; imp = army->fieldC_;` prevents VC5 from turning the
+   float-to-float copy into integer `mov ecx, [eax+0xc]; mov [esi+0xc], ecx`
+   and reproduces `fld [eax+0xc]; fstp [esi+0xc]` (41/41 exact; kept documented
+   as a wall only because pure non-volatile reference alias was tested after
+   reverting — worth re-probing next round!).
+5. **Grandparent qualified call prevents /Ob2 same-TU parent inlining.** In
+   `TInvadeMission::WriteTo`, calling `TAttackProvinceMission::WriteTo(stream)`
+   allowed VC5 to inline `TAttack::WriteTo`'s body and duplicate the two
+   `stream->Write(..., 2)` calls (80 B). Calling `TArmyMission::WriteTo(stream)`
+   directly emits a single `call` to `TArmyMission::WriteTo` (50/50 exact).
+
+### Walls (probed, semantically decoded, NOT shipped — reverted cleanly)
+
+Six candidates from the Round-4 list were fully decoded semantically and probed
+across `p1..p16`, then reverted so `members.json` stays 100 % byte-exact:
+
+1. `?CalculateImportance@TBeachheadMission@@UAEXXZ` (0x57BBE0, 49 B): reached
+   **41/41 exact** in `p9` via `fld`/`fstp` using a volatile pointer; plain
+   non-volatile spelling copies via `mov ecx/eax` (37/41). Next round: test a
+   non-volatile reference alias (`float &imp = fieldC_; imp = field40_->fieldC_;`)
+   — if that hits 41/41 without `volatile`, close it immediately!
+2. `?Reassess@TBlockadePortMission@@UAEPAVTMission@@XZ` (0x57CB00, 147 B): reached
+   **94/123 exact** (147/147 B) in `p9`. Semantics: `gp = gGreatPowers[field4_];
+   if (!AtWar(field4_, field40_->GetOwnerId())) { gp->SetWantEscort((int)field40_->GetIndex(), 0); return 0; }`
+   then `if (!field1C_) field1C_ = PickAmassingZone(); if (field1C_ && v14() && !v16(field4_)) field1C_ = PickAmassingZone(); return field1C_ ? this : 0;`.
+   Wall: VC5 schedules `field40_->GetOwnerId()` before `gGreatPowers[field4_]`
+   and swaps `eax`/`edx` on the two vcalls at `0x57cb4c`/`0x57cb60`.
+3. `?FitnessOf@TEscortMission@@UBEMPBVTMilitaryUnit@@PAM@Z` (0x57B810, 119 B):
+   reached **79/95** (111/118 B) in `p9`. Semantics: if `ship->field8_ == 4`
+   return `-1000.0f`; `base = FitnessOfShip(ship, fitness)` (0x5779D0); if
+   `base != -1000.0f`: `ok = (GetUnitCategory(ship->field8_) == 0 || GetUnitCategory(ship->field8_) == 1); if (!ok) base *= 0.2f;`.
+   Wall: target materializes `xor ecx,ecx; test al,al; sete cl; test cl,cl; je;
+   fmul [0.2f]` (8 B longer than VC5's direct `jne` branch over `fmul`).
+4. `?Reassess@TExploreMission@@UAEPAVTMission@@XZ` (0x57E050, 84 B): reached
+   **40/80** in `p13`. Semantics: walk `gExploreList` (`0x75CCB8`, `next` at `+0x1c`);
+   for each node test `!node->IsBusy()` (slot 14 = +0x38) AND
+   `(*(unsigned char*)(node+0x14) & (1 << (unsigned char)field4_))`; return `this`
+   if found else 0. Wall: target emits `mov eax,1; jmp +2; xor eax,eax; test al,al`
+   around the inline helper's return value (81/84 B, `al` vs `eax` return width).
+5. `?ProjectSatisfaction@TBeachheadMission@@UBEMF@Z` (0x57C260, 146 B): reached
+   **125/138** (145/145 B) in `p6`/`p9`. Semantics: `FillNeeds(field18_, id, avail, field1C_)`
+   (slot 63 = +0xfc); loop `k=0..3`: zero `avail[k]` and `extra[k]`, set `req[k] = field30_[k]`
+   (slot 3 gets `field30_[3]`); call `ScoreProjection(extra, avail, 0, 0)` (0x576440)
+   and `ScoreProjection(req, avail, 0, 0)`; return `min(s1, s2)`. Wall: stack frame
+   0x30 matches, loop and both `ScoreProjection` calls match; differs in `lea ecx`
+   induction variable in the loop and the 4-arg push order at entry (+0x03..+0x1b).
+6. `?CalculatePriority@TDefendProvinceMission@@UAEXXZ` (0x5826E0, 39 B): reached
+   **16/35** (37/39 B). Semantics: `if ((int)gGreatPowers[field4_]->GetCapitalProvince() == (int)field18_) field8_ = 0; else field8_ = 2;`.
+   Wall: VC5 compares `cmp ax, word [esi+0x18]` instead of `movsx ecx, word [esi+0x18]; cmp eax, ecx`.
+
+### Round-4 numbers
+
+- OBJECT TOTAL: **3515** unmasked code bytes (was 2410, +1105 B) + **613** data
+  bytes (unchanged); raw-exact code members **55** (was 44), relocation bytes **928**.
+- EXACT-MEMBER COUNT: **136/136** code (was 107/107, +29) + **35/35** data rows;
+  every code member compares full-window (`equal_unmasked_bytes == compared_unmasked_bytes`,
+  `differing_bytes == 0`) AND `built_stripped == target_stripped` (**136/136**).
+- Builds:
+  - `umss-a`: `UMissionSubs.obj` 84,866 B (md5 `b7bd9832506c3622ff46d590120e38cf`),
+    `host.exe` 365,056 B, `host.map` 331,722 B.
+  - `umss-b`: `UMissionSubs.obj` 84,866 B (md5 `b7a28b976d6a8d552aa0b58e332dd84f`),
+    `host.exe` 365,056 B, `host.map` 331,722 B.
+  - A==B across all 171 rows (136 code + 35 data): **0 mismatches**.
+- Evidence regenerated: `.local/evidence/modules/umss-{a,b}.json` +
+  `umss-{a,b}-public.json` + `umss-{a,b}-reports/` (`module_evidence.py` v1, pad 16,
+  object+linked); input audit `.local/evidence/modules/umss-input-audit-r4{,-public}.json`
+  (`number_arrays: 0`, `byte_arrays: 0`, `inline_asm_lines: 0`,
+  `placeholder_marker_lines: 0`, `bytes_found_in_reference: 0`,
+  `sequences_found_in_reference: 0`, `string_literals: 1` / `in_reference: 1`).
+- Probe iterations: `umss-r4-p1`..`umss-r4-p26` (with snapshots `snap-r4-0-start`,
+  `snap-r4-1-pre`, `snap-r4-2-p1`, `snap-r4-3-p3`, `snap-r4-4-p8`, `snap-r4-5-p9`,
+  `snap-r4-6-p21`, `snap-r4-final` in `/tmp/opencode/umissionsub/`).
+- Drift checks (after syncing `.local/m5/modules/umissionsub/build-{a,b}/` from
+  canonical `umss-{a,b}`):
+  - Start (`umss-drift-r4-start`, after syncing R3 build): `OK`
+  - End run 1 (`umss-drift-r4-end1`): `OK (code identical; 27399 non-code bytes differ)`
+  - End run 2 (`umss-drift-r4-end2`): `OK (code identical; 27399 non-code bytes differ)` (IDENTICAL)
+- Source hashes (identical before `umss-a` and after `umss-b`):
+  - `UMissionSubs.cpp`: `31b68e93570d18d2a7354c73b7af89f3`
+  - `decls.h`: `2681306335bb3f6a9b566ffc5690321d`
+  - `host.cpp`: `f69cee897329091abd5a1c9113abc80f`
+
+### Continuation notes for Round 5
+
+1. **Quick close candidates from Round 4's walls:**
+   - `TBeachheadMission::CalculateImportance` (0x57BBE0, 49 B): try non-volatile
+     reference alias (`float &imp = fieldC_; imp = field40_->fieldC_;`) — very
+     likely to close 41/41 cleanly!
+   - `TDefendProvinceMission::CalculatePriority` (0x5826E0, 39 B): try forcing
+     `int cap = ...; int prov = field18_;` or helper to get `movsx ecx, word`.
+2. **Next pinned small/medium members (verified in Round 4):**
+   - `TArmyMission`: `AcceptReenforcement(TMilitaryUnit*, char)` (0x57E8C0, ~80 B),
+     `RejectConstituent(TMilitaryUnit*, char)` (0x57E910, 46 B — CListStub unlink
+     at +4), `IndustrialCostOfNeeds` (0x57F750), `PresentSatisfaction` (0x575230),
+     `GetUnitList` (0x575210), `GetPresentLocation` (0x5752B0).
+   - `TNavyMission` / `TControlSeaZoneMission`: remember content-drift rule
+     (re-pin by pinned vtable slot + disassembly, never raw map delta); small
+     candidates include `TNavyMission::ForgetTaskForce` (slot 49), `AcceptReenforcement`
+     (slot 46, 0x576CC0), `RejectConstituent` (slot 48, 0x576D10), `GetState` (0x577850).
+   - Medium members: `TEscortMission::CalculateNeeds` (0x57B720, 159 B),
+     `TScatteredShipsMission::FindNearestShip` (0x57DC50, 125 B — note `TShip`
+     linked-list node has vtable at `+0`, next at `+4`, flag at `+0xc`, zone via
+     vtable slot 3 = +0x0c), `TExploreMission::GiveOrders` (0x57E180, 190 B),
+     `TBeachheadMission::GiveActionOrders` (0x57BFC0, 243 B),
+     `TBeachheadMission::SmokeEmIfYouGotEm` (0x57C120, 252 B),
+     `TBeachheadMission::GetWeightedSatisfaction` (0x57C330),
+     `TAttackProvinceMission::CalculatePriority` (0x580EC0) & `CalculateImportance`
+     (0x580F50).
+   - Staging hygiene: keep staging in a private folder (`/mnt/c/Temp/openimp2/src-d/umissionsub_r4/`)
+     when other lanes run concurrently, or verify `/mnt/c/Temp/openimp2/src-d/Epsilon/Cross/decls.h`
+     is not owned by another module before running `compile.sh`.
+3. Foreign gap reminder: do NOT claim 0x581DD0 (foreign gap function inside TFaux span).
